@@ -1,3 +1,11 @@
+## 2026-11-29 — Trip picture: amount to pay top right (DA 3ed224e)
+
+- **Saved trip picture:**
+  - the total box sits top right, beside the title and the method, the same as the page;
+  - a bank account goes below it;
+  - TH and EN.
+- **Deploy:** DA backend only.
+
 ## 2026-11-29 — Weekly full-system audit (scheduled task)
 
 - **Schedule:** "AJ weekly full-system audit" runs every Sunday 00:30 Bangkok, in a fresh session. The first run started 29/11/2026 00:30.
