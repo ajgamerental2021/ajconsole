@@ -1,3 +1,13 @@
+## 2026-11-29 — Weekly full-system audit (scheduled task)
+
+- **Schedule:** "AJ weekly full-system audit" runs every Sunday 00:30 Bangkok, in a fresh session. The first run started 29/11/2026 00:30.
+- **What it does:**
+  - reviews the last 7 days of commits in all three repos;
+  - runs every test, checks the public pages, the cards, Render config and security;
+  - fixes small and medium bugs with tests;
+  - writes the report (TH, then EN) to `docs/weekly-audit/YYYY-MM-DD.md` with deploy steps and recommendations.
+- **Never on its own:** deploys, customer messages, payment, schema or auth changes. Those are only proposed.
+
 ## 2026-11-28 — Trip page: amount to pay top right (DA 8909b5f)
 
 - **Payment card on the customer trip page:**
