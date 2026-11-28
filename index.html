@@ -2094,16 +2094,26 @@ body{background:#f7f8fa}
   // the move happens only once the domain is seen to answer from this device
   // (assets/reach.gif, 42 bytes, 2.5 s at most); otherwise the page stays here and
   // works as it is. `?stay=1` never moves: the link to send such a customer.
+  //
+  // 29/11/2026 (weekly audit): the answer can take up to 2.5 s while the page
+  // is already working, so a link that does something once (pay, connect
+  // LINE, the "paid" notice, the LINE return) stays on this address and
+  // finishes here instead of running a second time on the domain. And once
+  // the page has changed its own address (it consumed something), it stays.
   const CANONICAL_HOST = "ajgamerental.com";
   const CANONICAL_REDIRECT = true;
-  if(CANONICAL_REDIRECT && /\.onrender\.com$/i.test(location.hostname) && new URLSearchParams(location.search).get("stay") !== "1"){
+  const ONE_SHOT_PARAMS = ["checkout", "lineConnect", "lineSelection", "lineReturn", "paid", "paidAmount", "emailed", "code", "state"];
+  const entryParams = new URLSearchParams(location.search);
+  const entryIsOneShot = ONE_SHOT_PARAMS.some(key => entryParams.has(key)) || /(^|[#&])lineConnectionToken=/.test(location.hash);
+  if(CANONICAL_REDIRECT && /\.onrender\.com$/i.test(location.hostname) && entryParams.get("stay") !== "1" && !entryIsOneShot){
+    const entryHref = location.href;
     const target = `https://${CANONICAL_HOST}${location.pathname}${location.search}${location.hash}`;
     const probe = new Image();
     let settled = false;
     const done = reachable => {
       if(settled) return;
       settled = true;
-      if(reachable) location.replace(target);
+      if(reachable && location.href === entryHref) location.replace(target);
     };
     probe.onload = () => done(true);
     probe.onerror = () => done(false);
@@ -2167,7 +2177,7 @@ body{background:#f7f8fa}
 
   const CONFIG = {
     version: "index2-clean-1",
-    gamePickerVersion: "20261121-1",
+    gamePickerVersion: "20261129-1",
     defaultGistId: "4e8fb8c04f38df0538dc9172da99887a",
     gistFile: "aj_rental_data.json",
     defaultGistRawUrl: "https://gist.githubusercontent.com/ajgamerental2021/4e8fb8c04f38df0538dc9172da99887a/raw/aj_rental_data.json",
