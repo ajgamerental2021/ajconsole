@@ -1,3 +1,29 @@
+## 2026-11-29 — Weekly audit: status for every chat; reports by month and year (DA 1455973, Bot 5afebc5)
+
+- **Status:** every chat reads section 0 of DA `SHARED-WORKSPACE.md` ("งานตรวจระบบรายสัปดาห์"). It lists what the weekly audit fixed, what waits for the owner, and how to update it.
+- **Delivery App → Profile → 🩺:** browse by year, month and week; a whole month or year opens as one report and PDF.
+- **Bot 5afebc5:** the LINE contract page's guide pictures load from ajgamerental.com, not GitHub Pages.
+- **Before this repo goes private:** move the Delivery App APK download off this repo's GitHub Releases, and check that nothing still uses its GitHub Pages. Steps are in DA `SHARED-WORKSPACE.md` section 0.
+- **Deploy:**
+  - DA backend and web: up to 1455973.
+  - Bot: 5afebc5.
+
+## 2026-11-29 — Weekly audit done (first run)
+
+- **Report:** in the private DA repo, `backend/audit-reports/2026-11-29.md` (DA 706562e). Read it in Delivery App → Profile → 🩺. The details are not repeated here, because this repo is public.
+- **Fixes:**
+  - Bot: ea56fc6, d963baf.
+  - DA: 2e49e1c, e953100, 9abf87f.
+  - Website: 3ba02ea (one-time links stay on the Render address, game picker version bumped with a guard test) and bbcd36b ("Check the details" reaches the ID photos).
+- **Open:** items that need the owner's decision are listed in the report, sections 3 and 6.
+- **Deploy:**
+  - DA backend and web: cd1acb0 → 706562e.
+  - Bot: ea56fc6, d963baf.
+  - Website: 3ba02ea, bbcd36b.
+
+  They are independent; deploy the DA and the Bot first.
+- **Test suites:** Bot 935/935, DA backend 186/186, website 506/506, tsc on both DA packages.
+
 ## 2026-11-29 — Weekly audit reports in the Delivery App Profile (DA cd1acb0)
 
 - **Profile → "🩺 รายงานตรวจระบบประจำสัปดาห์":**
