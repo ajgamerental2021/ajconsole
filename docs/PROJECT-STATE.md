@@ -1,3 +1,13 @@
+## 2026-11-29 — Weekly audit reports in the Delivery App Profile (DA cd1acb0)
+
+- **Profile → "🩺 รายงานตรวจระบบประจำสัปดาห์":**
+  - lists the reports;
+  - "📖 อ่านรายงาน" shows one full screen;
+  - "📄 PDF" gives a Thai/English PDF through a 30-minute link.
+- **Where reports live:** the private DA repo, `backend/audit-reports/`. They never go in this public repo.
+- **Notice:** each new report is announced once, by web push and a LINE text to the shop admins (date and health only).
+- **Deploy:** DA backend and DA web.
+
 ## 2026-11-29 — Trip picture: amount to pay top right (DA 3ed224e)
 
 - **Saved trip picture:**
@@ -13,7 +23,7 @@
   - reviews the last 7 days of commits in all three repos;
   - runs every test, checks the public pages, the cards, Render config and security;
   - fixes small and medium bugs with tests;
-  - writes the report (TH, then EN) to `docs/weekly-audit/YYYY-MM-DD.md` with deploy steps and recommendations.
+  - writes the report (TH, then EN) to the private DA repo `backend/audit-reports/YYYY-MM-DD.md` (changed 29/11: this website repo is public, so reports never go here).
 - **Never on its own:** deploys, customer messages, payment, schema or auth changes. Those are only proposed.
 
 ## 2026-11-28 — Trip page: amount to pay top right (DA 8909b5f)
