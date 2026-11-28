@@ -7158,19 +7158,30 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     }
     return problems;
   }
+  // Where a problem shows on the page: most are their field; the signature
+  // and the ID photos are drawn as boxes. Weekly audit 29/11/2026: the ID
+  // photos' problem ("demoIdDocument") named no element, so "Check the
+  // details" neither scrolled to it nor marked it.
+  function problemBoxId(id){
+    return ({demoSignaturePad:"demoSignatureBox", demoIdDocument:"demoIdentityCard"})[id] || "";
+  }
+  function problemEl(id){
+    return byId(problemBoxId(id) || id);
+  }
   function showDemoStep3Problems(problems = demoStep3Problems(), scope = "#pane3"){
     document.querySelectorAll(`${scope} .field-error`).forEach(node => node.remove());
     document.querySelectorAll(`${scope} .is-invalid`).forEach(node => node.classList.remove("is-invalid"));
     for(const problem of problems){
-      const field = byId(problem.id);
+      const box = problemBoxId(problem.id) ? problemEl(problem.id) : null;
+      const field = box || byId(problem.id);
       if(!field) continue;
-      const target = field.type === "checkbox" || field.type === "file" ? field.closest("label") : (problem.id === "demoSignaturePad" ? byId("demoSignatureBox") : field);
+      const target = box || (field.type === "checkbox" || field.type === "file" ? field.closest("label") : field);
       target?.classList.add("is-invalid");
       const message = `<p class="field-error">${esc(problem.message)}</p>`;
-      if(problem.id === "demoSignaturePad") byId("demoSignatureBox")?.insertAdjacentHTML("afterend", message);
+      if(box) box.insertAdjacentHTML("afterend", message);
       else (field.closest(".field") || field.closest("label"))?.insertAdjacentHTML(field.closest(".field") ? "beforeend" : "afterend", message);
     }
-    const first = problems[0] && (problems[0].id === "demoSignaturePad" ? byId("demoSignatureBox") : byId(problems[0].id));
+    const first = problems[0] && problemEl(problems[0].id);
     if(first) first.scrollIntoView({behavior:"smooth", block:"center"});
     return problems.length === 0;
   }
@@ -11804,7 +11815,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   let progressProblemFocus = null;
   function progressProblemTarget(step, field){
     if(field === "startDate" || field === "endDate") return {el: byId(field), calendar: field === "startDate" ? "start" : "end"};
-    if(field) return {el: field === "demoSignaturePad" ? byId("demoSignatureBox") : byId(field)};
+    if(field) return {el: problemEl(field)};
     if(step === 1){
       if(!state.calc.consoleId) return {el: byId("calcConsole")};
       if(!state.calc.start) return {el: byId("startDate"), calendar: "start"};
@@ -11820,7 +11831,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     }
     if(step === 3 && UNIFIED_FLOW_DEMO){
       const problem = demoStep3Problems()[0];
-      return {el: problem ? (problem.id === "demoSignaturePad" ? byId("demoSignatureBox") : byId(problem.id)) : null};
+      return {el: problem ? problemEl(problem.id) : null};
     }
     return {el: null};
   }

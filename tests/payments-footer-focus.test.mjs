@@ -78,7 +78,7 @@ test('"ตรวจสอบข้อมูล" goes to the field: the right ste
       selectedDays: () => extra.days ?? 3, gameSelectionReady: () => extra.games ?? true,
       demoStep2Problems: () => extra.step2 || [], demoStep3Problems: () => extra.step3 || [],
     });
-    vm.runInContext(target + ';this.t = progressProblemTarget;', ctx);
+    vm.runInContext(fn('problemBoxId') + ';' + fn('problemEl') + ';' + target + ';this.t = progressProblemTarget;', ctx);
     return (step, field) => { const r = ctx.t(step, field); return {id: r.el?.id || null, calendar: r.calendar || ''}; };
   };
   assert.deepEqual(run({})(1), {id: 'calcConsole', calendar: ''}, 'no console: the console list');
@@ -89,6 +89,9 @@ test('"ตรวจสอบข้อมูล" goes to the field: the right ste
   assert.deepEqual(run({consoleId: 'ps5', start: '2026-12-01', end: '2026-12-04'}, {games: false})(1), {id: 'demoGameCard', calendar: ''});
   assert.deepEqual(run({}, {step2: [{id: 'demoEmail'}]})(2), {id: 'demoEmail', calendar: ''});
   assert.deepEqual(run({}, {step3: [{id: 'demoSignaturePad'}]})(3), {id: 'demoSignatureBox', calendar: ''});
+  // Weekly audit 29/11/2026: the ID photos' problem goes to the identity card.
+  assert.deepEqual(run({}, {step3: [{id: 'demoIdDocument'}]})(3), {id: 'demoIdentityCard', calendar: ''});
+  assert.deepEqual(run({})(3, 'demoIdDocument'), {id: 'demoIdentityCard', calendar: ''});
   assert.deepEqual(run({})(2, 'lineConnectBtn'), {id: 'lineConnectBtn', calendar: ''});
   assert.deepEqual(run({})(1, 'startDate'), {id: 'startDate', calendar: 'start'});
 
