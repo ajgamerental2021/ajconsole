@@ -1,3 +1,8 @@
+## 2026-11-29 — Buttons for delivery balance checkout
+
+- Delivery App uses the current booking balance and verified payments when a customer opens an existing delivery card or trip link. A recorded booking deposit with a partial ledger cannot block the outstanding delivery balance.
+- Bot commit `5819f66` forwards the signed checkout idempotency key for QR PromptPay, cards and e-wallets. Retries reuse the same Beam request. Delivery balances keep untimed links.
+
 ## 2026-11-29 — My rental guide and game profile cards
 
 - Delivery App `e1b0295` adds the Thai/English My rental guide and screenshots, and moves weekly reports below Web Notification with a collapsed default.
