@@ -1,3 +1,9 @@
+## 2026-11-29 — My rental guide and game profile cards
+
+- Delivery App `e1b0295` adds the Thai/English My rental guide and screenshots, and moves weekly reports below Web Notification with a collapsed default.
+- Bot `4247020` forwards the paid-chat message to Delivery App for the verified customer welcome. Delivery App also provides the Booking and delivery-queue actions for game profiles and additional controllers.
+- See Delivery App `SHARED-WORKSPACE.md` and `docs/WHATSAPP-TEMPLATES-2026-11-29.md` for the implementation and the two new WhatsApp templates under review.
+
 ## 2026-11-29 — Weekly audit: status for every chat; reports by month and year (DA 1455973, Bot 5afebc5)
 
 - **Status:** every chat reads section 0 of DA `SHARED-WORKSPACE.md` ("งานตรวจระบบรายสัปดาห์"). It lists what the weekly audit fixed, what waits for the owner, and how to update it.
