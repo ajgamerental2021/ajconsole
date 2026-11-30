@@ -1,3 +1,9 @@
+## 2026-11-30 — Lalamove note carries the address typed when booking (DA 35b83a9)
+
+- **Before:** the driver got only the map pin and the delivery instructions. The address the customer typed (house number, soi, village) was on the staff card only.
+- **Now:** the note starts with "ที่อยู่ปลายทาง:" on a delivery, or "ที่อยู่ต้นทาง:" on a return picked up at the same place. It is not repeated when a note or the staff's text already has it.
+- **Deploy:** DA backend.
+
 ## 2026-11-30 — Return-day card after a confirmed return: edit only (DA 3092145)
 
 - **When:** a customer confirmed the return on the day-before card ("พรุ่งนี้มีคิวคืนเครื่อง").
