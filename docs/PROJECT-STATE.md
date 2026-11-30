@@ -1,3 +1,10 @@
+## 2026-11-30 — Driver note: the customer's note or the typed address (DA 5ded96f)
+
+- **Customer's note:** if there is one, only it goes to the driver.
+- **No note:** the address typed when booking goes instead, at the same place only.
+- **Pickup moved:** never the typed address.
+- **Deploy:** DA backend.
+
 ## 2026-11-30 — Lalamove note carries the address typed when booking (DA 35b83a9)
 
 - **Before:** the driver got only the map pin and the delivery instructions. The address the customer typed (house number, soi, village) was on the staff card only.
