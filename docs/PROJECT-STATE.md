@@ -1,3 +1,12 @@
+## 2026-11-30 — Return-day card after a confirmed return: edit only (DA 3092145)
+
+- **When:** a customer confirmed the return on the day-before card ("พรุ่งนี้มีคิวคืนเครื่อง").
+- **Return-day card:** no "ยืนยันเวลาและสถานที่คืน" and no "เช่าต่อ" any more; only "แก้ไขเวลา/สถานที่คืน" and the line "ยืนยันแล้ว".
+- **Where:** the scheduled reminder and the staff's manual reminder, TH and EN.
+- **Comes back:** if the shop changes the time or place, the confirmation no longer matches and the buttons return.
+- **WhatsApp:** its return messages have only a Details button, so nothing changed.
+- **Deploy:** DA backend.
+
 ## 2026-11-29 — Buttons for delivery balance checkout
 
 - Delivery App uses the current booking balance and verified payments when a customer opens an existing delivery card or trip link. A recorded booking deposit with a partial ledger cannot block the outstanding delivery balance.
