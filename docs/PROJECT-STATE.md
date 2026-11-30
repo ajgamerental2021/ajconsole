@@ -7794,3 +7794,9 @@ paused job shows slightly old numbers rather than an empty section.
 - The dot row keeps its touch targets below the artwork. The measured image-to-booking gap fell from 58px to 30px for an enabled carousel.
 - Admin → Home starts with collapsed banner rows showing a thumbnail and localized caption. Opening a row reveals the full editor. Collapsing keeps the draft, moving a banner carries its open row with it, and validation opens the affected row and focuses its field. Reopening Admin starts with all rows collapsed.
 - Browser checks covered Thai on a 375px touch viewport and English at 1440px, including dot selection and banner editing, validation, upload, reorder and save with simulated Gist writes.
+
+## 30 November 2026 — Payment receipt before the booking welcome
+
+- Delivery App `c2a87b7` and LINE Bot `899fe42` gate the booking welcome, separate start-date reminder and thank-you sticker on both the customer's paid chat and the accepted payment receipt for the same rental and recipient. Migration 039 keeps the events across restarts. On LINE the Bot reports the receipt after a successful reply or push. WhatsApp uses its own chat and consent. When needed it sends the verified payment receipt first, then the booking card with its localized My rental button and image, reminder and a native WebP sticker in the open chat window.
+- Delivery App shares an adaptive Essentials route estimate per driver and stop. Refresh is 5 minutes/350 m when more than 10 minutes away, 2 minutes/200 m when 5–10 minutes away and 90 seconds/150 m within 5 minutes. The app reserves calls from 225/day for nearby arrivals. Its 275/day and 8,500/month limits and Cloud's 290/day cap still govern the calls.
+- Verified ordering in both directions and languages against disposable Postgres and simulated LINE/Gupshup responses. Real customers were not used to test or replay historic messages.
