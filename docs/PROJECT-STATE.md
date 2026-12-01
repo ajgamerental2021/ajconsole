@@ -7830,3 +7830,8 @@ paused job shows slightly old numbers rather than an empty section.
 
 - Before a delivery pickup, Delivery App requests a first Google route for the driver and then updates the staff marker, estimated distance and ETA from GPS. Once fresh GPS indicates roughly five minutes to the shop, the poller resumes shared route requests at most once per minute with 150 m of movement and sends the shop one preparation alert per driver.
 - After pickup, the customer route keeps the previous 5-minute, 2-minute and 60-second cadence. Return trips keep their previous opt-in rule.
+
+## 2026-12-01 — Longer delivery routes and Beam reservation validation
+
+- Only the stop after pickup heading to the customer uses the new 25/20/15/8/2/1-minute Google Routes cadence. The map falls back to the latest GPS estimate between road samples. Shop pickup and returns keep their prior rules.
+- Delivery App labels the combined Beam choice as a reservation and explains that it requires a remaining amount due on delivery before staff send or copy the link.
