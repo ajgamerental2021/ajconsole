@@ -1,3 +1,9 @@
+## 2026-12-01 — Homepage booking subtitle and banner uploads
+
+- Give the booking button subtitle enough line height for Thai vowel marks while keeping the subtitle on one line.
+- Accept JPG, PNG and WebP up to 20 MB at any aspect ratio. The uploader scales them within 1600 × 800, and the carousel keeps a 2:1 frame with the full image visible.
+- Tested the two supplied 1672 × 941 JPGs through the admin upload and English replacement against a mock Gist, and checked both languages at 375, 1024 and 1440 px.
+
 ## 2026-12-01 — Booking welcome for existing LINE chats (Bot 217058f, DA 530cf88)
 
 - After LINE accepts the website Beam receipt, the Bot reports whether it could verify an earlier message from the customer. Delivery App can then send the bilingual welcome for that booking without another tap. First-time chats still wait for the customer's payment message as well as the receipt.
