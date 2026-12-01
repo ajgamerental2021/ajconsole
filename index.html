@@ -1043,10 +1043,13 @@ body.unified-flow-demo .demo-deposit-note{margin:2px 0 0;color:#c00000;font-size
     .before-rent-panel:has(>.hero-carousel:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,32%);column-gap:16px;align-items:start}
     .before-rent-panel:has(>.hero-carousel:not([hidden]))>*{grid-column:1 / -1}
     .before-rent-panel>.hero-carousel:not([hidden]){grid-column:1}
-    .hero-carousel:not([hidden])+.before-rent-grid{grid-column:2;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:0}
-    .hero-carousel:not([hidden])+.before-rent-grid .before-rent-action{grid-column:1;min-height:68px;padding:12px;gap:10px}
-    .hero-carousel:not([hidden])+.before-rent-grid .before-rent-action.is-primary{padding-top:31px}
+    .hero-carousel:not([hidden])+.before-rent-grid{grid-column:2;align-self:stretch;contain:size;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.25fr) repeat(3,minmax(0,1fr));gap:10px;margin-top:0}
+    .hero-carousel:not([hidden])+.before-rent-grid .before-rent-action{grid-column:1;min-height:0;padding:9px 12px;gap:10px}
+    .hero-carousel:not([hidden])+.before-rent-grid .before-rent-action.is-primary{padding-top:23px;padding-bottom:7px}
     .hero-carousel:not([hidden])+.before-rent-grid .before-rent-icon{flex-basis:40px;width:40px;height:40px}
+    .hero-carousel:not([hidden])+.before-rent-grid .before-rent-copy{gap:3px;line-height:1.2}
+    .hero-carousel:not([hidden])+.before-rent-grid .before-rent-copy strong{font-size:17px}
+    .hero-carousel:not([hidden])+.before-rent-grid .before-rent-copy span{font-size:13px}
   }
   .before-rent-action:hover,.before-rent-action:focus-visible{border-color:#c90012;background:#fff8f8;box-shadow:0 0 0 3px rgba(201,0,18,.1)}
   .before-rent-action.is-primary{border:0;background:linear-gradient(135deg,#d1121f,#a3000f);color:#fff;box-shadow:0 12px 26px rgba(201,0,18,.28)}
@@ -1393,7 +1396,7 @@ body.unified-flow-demo .demo-notify-actions{display:flex;flex-wrap:wrap;gap:10px
   .before-rent-terms b{color:#c90012}
   .before-rent-copy{display:grid;min-width:0;gap:5px;overflow-wrap:anywhere}
   .before-rent-copy strong{font-size:18px}
-  .before-rent-copy span{color:#667085;font-size:14px}
+  .before-rent-copy span{color:#667085;font-size:14px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
   .before-rent-discovery{margin-top:18px;padding-top:18px;border-top:1px solid #e5e7eb}
   .before-rent-discovery-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;text-align:left}
   .before-rent-discovery-head h2{margin:4px 0 0;font-size:24px}
@@ -1645,20 +1648,20 @@ body{background:#f7f8fa}
         <div class="before-rent-grid">
           <button class="before-rent-action is-primary" id="beforeRentStart" type="button">
             <span class="before-rent-icon" data-icon="gamepad"></span>
-            <span class="before-rent-copy"><strong data-i18n="beforeRentRent">จองคิวเช่า</strong><span data-i18n="beforeRentRentSub">เลือกเครื่อง → เช็กวันว่าง → ดูราคา → จองคิว</span></span>
+            <span class="before-rent-copy"><strong data-i18n="beforeRentRent">จองคิวเช่า</strong><span data-i18n="beforeRentRentSub">เช็กวันว่าง ดูราคา และจอง</span></span>
             <span class="before-rent-flag" data-i18n="beforeRentStartHere">เริ่มที่นี่</span>
           </button>
           <button class="before-rent-action" id="beforeRentGames" type="button">
             <span class="before-rent-icon" data-icon="grid"></span>
-            <span class="before-rent-copy"><strong data-i18n="beforeRentGames">ดูเกมที่มีให้เลือก</strong><span data-i18n="beforeRentGamesSub">เช็กรายชื่อเกมของ PS5, Switch, Xbox และเครื่องอื่นๆ</span></span>
+            <span class="before-rent-copy"><strong data-i18n="beforeRentGames">ดูเกมที่มีให้เลือก</strong><span data-i18n="beforeRentGamesSub">PS5, Switch, Xbox และอื่น ๆ</span></span>
           </button>
           <button class="before-rent-action" id="beforeRentSteps" type="button">
             <span class="before-rent-icon" data-icon="book"></span>
-            <span class="before-rent-copy"><strong data-i18n="beforeRentSteps">วิธีเช่า</strong><span data-i18n="beforeRentStepsSub">ดูตั้งแต่จองจนถึงคืนเครื่อง</span></span>
+            <span class="before-rent-copy"><strong data-i18n="beforeRentSteps">วิธีเช่า</strong><span data-i18n="beforeRentStepsSub">ตั้งแต่จองถึงคืนเครื่อง</span></span>
           </button>
           <button class="before-rent-action" id="beforeRentFaq" type="button">
             <span class="before-rent-icon" data-icon="help"></span>
-            <span class="before-rent-copy"><strong data-i18n="beforeRentFaq">คำถามที่พบบ่อย</strong><span data-i18n="beforeRentFaqSub">การเช่า จัดส่ง ค่าประกัน และการคืน</span></span>
+            <span class="before-rent-copy"><strong data-i18n="beforeRentFaq">คำถามที่พบบ่อย</strong><span data-i18n="beforeRentFaqSub">ค่าส่ง ค่าประกัน และคืนเครื่อง</span></span>
           </button>
         </div>
         <div class="before-rent-trust" id="beforeRentTrust" hidden></div>
@@ -2623,15 +2626,15 @@ You may ask to access, correct, object to, restrict or delete your data, or with
       beforeRentSubtitle:"เลือกเครื่อง เช็กคิว ดูราคา และจองออนไลน์",
       beforeRentHeroTerms:"ขั้นต่ำ 3 วัน • ส่งกรุงเทพฯ – ปริมณฑล",
       beforeRentRent:"จองคิวเช่า",
-      beforeRentRentSub:"เลือกเครื่อง → เช็กวันว่าง → ดูราคา → จองคิว",
+      beforeRentRentSub:"เช็กวันว่าง ดูราคา และจอง",
       beforeRentStartHere:"เริ่มที่นี่",
       menuBookRental:"จองคิวเช่า",
       beforeRentGames:"ดูเกมที่มีให้เลือก",
-      beforeRentGamesSub:"เช็กรายชื่อเกมของ PS5, Switch, Xbox และเครื่องอื่นๆ",
+      beforeRentGamesSub:"PS5, Switch, Xbox และอื่น ๆ",
       beforeRentSteps:"วิธีเช่า",
-      beforeRentStepsSub:"ดูตั้งแต่จองจนถึงคืนเครื่อง",
+      beforeRentStepsSub:"ตั้งแต่จองถึงคืนเครื่อง",
       beforeRentFaq:"คำถามที่พบบ่อย",
-      beforeRentFaqSub:"การเช่า จัดส่ง ค่าประกัน และการคืน",
+      beforeRentFaqSub:"ค่าส่ง ค่าประกัน และคืนเครื่อง",
       beforeRentBack:"← กลับเมนูก่อนเช่า",
       beforeRentExploreTitle:"เครื่องเกมทั้งหมดและโปรโมชั่น",
       beforeRentFeatured:"โปรโมชั่น",
@@ -2814,15 +2817,15 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       beforeRentSubtitle:"Choose a console, check availability, see prices, and book online",
       beforeRentHeroTerms:"3-day minimum • Bangkok and surrounding provinces",
       beforeRentRent:"Book Now",
-      beforeRentRentSub:"Choose a console → Check dates → See prices → Book",
+      beforeRentRentSub:"Check dates and book",
       beforeRentStartHere:"START HERE",
       menuBookRental:"Book a rental",
       beforeRentGames:"See available games",
-      beforeRentGamesSub:"Games for PS5, Switch, Xbox & more",
+      beforeRentGamesSub:"PS5, Switch, Xbox & more",
       beforeRentSteps:"How to rent",
-      beforeRentStepsSub:"See everything from booking to returning the console",
+      beforeRentStepsSub:"From booking to return",
       beforeRentFaq:"FAQ",
-      beforeRentFaqSub:"Rental, delivery, deposit, and returns",
+      beforeRentFaqSub:"Fees, delivery & returns",
       beforeRentBack:"← Back to Before rent",
       beforeRentExploreTitle:"All consoles and promotions",
       beforeRentFeatured:"Promotions",

@@ -7820,3 +7820,8 @@ paused job shows slightly old numbers rather than an empty section.
 - Delivery App labels the start and next rollover for each Google Routes period in Bangkok time. Daily and monthly resets can coincide on the first of the month because the counter uses Pacific dates. The Stock monthly calendar pins weekday headings while scrolling through its grid.
 - The start-day unpaid LINE reminder now includes the same three editing buttons as the pre-payment summary in both languages.
 - From 900 px, the homepage puts the banner alongside the four primary actions, keeping the full 2:1 image visible. Narrower screens use a full-width banner above the actions.
+
+## 2026-12-01 — Align the homepage hero and update Wise payment requests
+
+- Homepage action buttons share the banner's top and bottom edges on desktop. The four descriptions fit on one line in Thai and English. The image is still 2:1.
+- Delivery App's Wise payment requests use the same verified shop QR and Wise Tag as rental extensions, with the Tag copy button in LINE and on the signed payment page. The signed page still checks the booking balance before showing payment instructions.
