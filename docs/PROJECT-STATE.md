@@ -1,3 +1,8 @@
+## 2026-12-01 — Booking welcome for existing LINE chats (Bot 217058f, DA 530cf88)
+
+- After LINE accepts the website Beam receipt, the Bot reports whether it could verify an earlier message from the customer. Delivery App can then send the bilingual welcome for that booking without another tap. First-time chats still wait for the customer's payment message as well as the receipt.
+- Tested on disposable Postgres with mock LINE delivery for both languages, first-time chats and repeated receipt events.
+
 ## 2026-12-01 — Payment fees on combined Booking Confirm (DA 7c9d204)
 
 - Amounts paid above one booking's charges no longer become payment fees. The combined preview and LINE card use payment records for the fee and count delivery once.
