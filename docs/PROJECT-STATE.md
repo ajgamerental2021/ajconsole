@@ -7814,3 +7814,9 @@ paused job shows slightly old numbers rather than an empty section.
 - Stock calendar in Delivery App highlights the hovered date cell and the date column in the per-unit grid. Booking details open the existing authenticated My rental link for that booking.
 - LINE pre-payment summaries in Thai and English add links to the existing equipment and games, customer details and rental-period editors. The website loads the signed unpaid rental before opening the selected editor. These links do not start checkout.
 - The homepage carousel is centered and capped at the smaller of 880 px and 92% of viewport height in width from 768 px up. Slides retain 2:1 and mobile is unchanged.
+
+## 2026-12-01 — Quota window labels, sticky weekdays and starting-day card actions
+
+- Delivery App labels the start and next rollover for each Google Routes period in Bangkok time. Daily and monthly resets can coincide on the first of the month because the counter uses Pacific dates. The Stock monthly calendar pins weekday headings while scrolling through its grid.
+- The start-day unpaid LINE reminder now includes the same three editing buttons as the pre-payment summary in both languages.
+- From 900 px, the homepage puts the banner alongside the four primary actions, keeping the full 2:1 image visible. Narrower screens use a full-width banner above the actions.
