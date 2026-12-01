@@ -7825,3 +7825,8 @@ paused job shows slightly old numbers rather than an empty section.
 
 - Homepage action buttons share the banner's top and bottom edges on desktop. The four descriptions fit on one line in Thai and English. The image is still 2:1.
 - Delivery App's Wise payment requests use the same verified shop QR and Wise Tag as rental extensions, with the Tag copy button in LINE and on the signed payment page. The signed page still checks the booking balance before showing payment instructions.
+
+## 2026-12-01 — Delivery driver's approach to the shop
+
+- Before a delivery pickup, Delivery App requests a first Google route for the driver and then updates the staff marker, estimated distance and ETA from GPS. Once fresh GPS indicates roughly five minutes to the shop, the poller resumes shared route requests at most once per minute with 150 m of movement and sends the shop one preparation alert per driver.
+- After pickup, the customer route keeps the previous 5-minute, 2-minute and 60-second cadence. Return trips keep their previous opt-in rule.
