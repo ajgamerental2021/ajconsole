@@ -7808,3 +7808,9 @@ paused job shows slightly old numbers rather than an empty section.
 - Delivery Queue shows today's Google Routes usage in its header (refreshes every 15 seconds while focused). Tap for the daily, weekly and monthly totals and warnings. The global auto-dispatch switch is inside the gear popup. The weekly figure is a planning threshold.
 - Return trips default to no repeated Google rerouting. The map and ETA can still use the carrier's GPS. Staff can enable rerouting per active return, with 10/3/2-minute intervals by proximity. The same existing daily and monthly cap governs both trip directions.
 - Identity verification links now use `app.ajgamerental.com`. Rental terms open in a bilingual dialog in the same form. The fixed upstream remains the Bot, which verifies the original signed token and handles submissions. The booking website accepts the branded and legacy origins and only processes verification completion from the open iframe. The public relay runs before the native app version gate so an ordinary browser can use it.
+
+## 2026-12-01 — Calendar highlights, payment card edits and banner size
+
+- Stock calendar in Delivery App highlights the hovered date cell and the date column in the per-unit grid. Booking details open the existing authenticated My rental link for that booking.
+- LINE pre-payment summaries in Thai and English add links to the existing equipment and games, customer details and rental-period editors. The website loads the signed unpaid rental before opening the selected editor. These links do not start checkout.
+- The homepage carousel is centered and capped at the smaller of 880 px and 92% of viewport height in width from 768 px up. Slides retain 2:1 and mobile is unchanged.

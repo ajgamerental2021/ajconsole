@@ -34,9 +34,9 @@ test('under the pay button: the email comes in 15 minutes, or has been sent (TH/
 test('opening the payment link checks the queue at once and says so in a pop-up', () => {
   // A direct Beam link skips this look: launchPayResume checks the authoritative queue itself (d3e5336).
   assert.match(html, /const queueReady = wantsBeam && startCheckout \? true : await checkPayResumeQueue\(startCheckout\);/);
-  const check = html.slice(html.indexOf('async function checkPayResumeQueue(requireFresh=false)'), html.indexOf('function payResumeContext('));
+  const check = html.slice(html.indexOf('async function checkPayResumeQueue('), html.indexOf('function payResumeContext('));
   assert.match(check, /evaluateAvailability\(ctx\)/);
-  assert.match(check, /showPayResumeQueuePopup\(await withOwnQueueCode\(r\.rentalCode, \(\) => queueFullText\(ctx, gate\)\)\)/);
+  assert.match(check, /if\(popup\) showPayResumeQueuePopup\(message\)/);
   assert.match(html, /คิวช่วงนี้ไม่ว่างแล้ว/);
   assert.match(html, /These dates are no longer available/);
   assert.match(html, /showPayResumeQueuePopup\(error\.message\)/);
@@ -90,7 +90,7 @@ test('the payment page lists the device\'s own lines, as the booking page does',
 
 test('the unpaid email page edits the same rental through the original step controls', () => {
   assert.match(html, /data-pay-resume-edit="\$\{esc\(kind\)\}"/);
-  assert.match(html, /openDemoEditModal\(kind === "customer" \? 2 : 1\)/);
+  assert.match(html, /openDemoEditModal\(section === "customer" \? 2 : 1\)/);
   assert.match(html, /openCalendar\("start", \{fromOrder:true\}\)/);
   assert.match(html, /if\(payResume\.active\) await savePayResumeEditModal\(\)/);
   assert.match(html, /payResume\.active && payResume\.code\) return payResume\.code/);
