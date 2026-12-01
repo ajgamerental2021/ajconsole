@@ -7835,3 +7835,7 @@ paused job shows slightly old numbers rather than an empty section.
 
 - Only the stop after pickup heading to the customer uses the new 25/20/15/8/2/1-minute Google Routes cadence. The map falls back to the latest GPS estimate between road samples. Shop pickup and returns keep their prior rules.
 - Delivery App labels the combined Beam choice as a reservation and explains that it requires a remaining amount due on delivery before staff send or copy the link.
+
+## 2026-12-01 — Full-balance PromptPay from Delivery App
+
+- Booking and Console Pending payment requests offer QR PromptPay (full balance). The Thai/English card and copied link lead to a signed payment summary that checks the balance before opening Beam with QR PromptPay as the only payment option. Thai bank transfer and the combined Beam reservation option retain their existing behavior.
