@@ -7807,4 +7807,4 @@ paused job shows slightly old numbers rather than an empty section.
 
 - Delivery Queue shows today's Google Routes usage in its header (refreshes every 15 seconds while focused). Tap for the daily, weekly and monthly totals and warnings. The global auto-dispatch switch is inside the gear popup. The weekly figure is a planning threshold.
 - Return trips default to no repeated Google rerouting. The map and ETA can still use the carrier's GPS. Staff can enable rerouting per active return, with 10/3/2-minute intervals by proximity. The same existing daily and monthly cap governs both trip directions.
-- Identity verification links now use `app.ajgamerental.com`. Rental terms open in a bilingual dialog in the same form. The fixed upstream remains the Bot, which verifies the original signed token and handles submissions.
+- Identity verification links now use `app.ajgamerental.com`. Rental terms open in a bilingual dialog in the same form. The fixed upstream remains the Bot, which verifies the original signed token and handles submissions. The booking website accepts the branded and legacy origins and only processes verification completion from the open iframe.

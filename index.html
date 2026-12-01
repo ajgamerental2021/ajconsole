@@ -13074,7 +13074,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     const source = payResume.rental?.identityUpgrade?.url;
     if(!source) return;
     const url = new URL(source);
-    if(url.origin !== new URL(CONFIG.apiBase).origin) return;
+    if(![new URL(CONFIG.apiBase).origin, "https://app.ajgamerental.com"].includes(url.origin)) return;
     url.searchParams.set("lang", state.lang);
     url.searchParams.set("embed", "1");
     byId("identityUpgradeTitle").textContent = state.lang === "en" ? "Verify to lower your deposit" : "ยืนยันตัวตนเพื่อลดค่าประกัน";
@@ -13082,7 +13082,8 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     byId("identityUpgradeModal").classList.add("open");
   }
   window.addEventListener("message", event => {
-    if(event.origin !== new URL(CONFIG.apiBase).origin || event.source !== byId("identityUpgradeFrame")?.contentWindow || event.data?.type !== "AJ_IDENTITY_UPGRADE_DONE") return;
+    const frame = byId("identityUpgradeFrame");
+    if(!frame || event.source !== frame.contentWindow || event.origin !== new URL(frame.src).origin || event.data?.type !== "AJ_IDENTITY_UPGRADE_DONE") return;
     closeIdentityUpgradeModal();
     if(payResume.active){
       openPayResume(payResume.code, payResume.token, {silent:true});
