@@ -2222,7 +2222,6 @@ body{background:#f7f8fa}
     paymentSuccessUrl: "https://ajgamerental.com/payment-success.html",
     paymentFailedUrl: "https://ajgamerental.com/payment-failed.html",
     paymentLinkBase: "https://pay.ajgamerental.com/demo-checkout",
-    reservationAmount: 200,
     reservationBankAccount: "8690576029",
     reservationBankNameTh: "กรุงไทย",
     reservationAccountName: "สมชาย เหมศิริ",
@@ -2357,6 +2356,19 @@ You may ask to access, correct, object to, restrict or delete your data, or with
     social: "aj_social_proof_v2"
   };
   const RENTAL_SESSION_KEY = "aj_rental_session_v1";
+  let reservationAmounts = {th:200,en:1000};
+  const reservationAmount = lang => reservationAmounts[lang === "en" ? "en" : "th"];
+  const validReservationAmounts = value => [value?.th,value?.en].every(amount => Number.isSafeInteger(amount) && amount > 0 && amount <= 1000000);
+  async function loadReservationAmounts(){
+    const response = await bookingFetch(`${CONFIG.apiBase}/api/reservation-amounts`, {cache:"no-store"}, 10000);
+    if(!response.ok) throw new Error("reservation_amounts_unavailable");
+    const amounts = await response.json();
+    if(!validReservationAmounts(amounts)) throw new Error("reservation_amounts_unavailable");
+    const changed = amounts.th !== reservationAmounts.th || amounts.en !== reservationAmounts.en;
+    reservationAmounts = amounts;
+    if(changed) render();
+    return changed;
+  }
   const RENTAL_SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 
   const SPEC = { PS4:1, PS5:11, PS5P:18, SW1:4, SW2:12, VLP:10, VLU:16, VB:17 };
@@ -2456,6 +2468,13 @@ You may ask to access, correct, object to, restrict or delete your data, or with
     area:{qTh:"พื้นที่ให้บริการ",aTh:"ให้บริการเช่าเฉพาะใน กรุงเทพฯ–ปริมณฑล (นครปฐม, สมุทรสาคร, สมุทรปราการ, ปทุมธานี, นนทบุรี)",qEn:"Service area",aEn:"Rental service is available only in Bangkok and the surrounding provinces: Nakhon Pathom, Samut Sakhon, Samut Prakan, Pathum Thani, and Nonthaburi."},
     pattaya:{qTh:"พัทยา/ชลบุรี เช่าได้ไหม",aTh:"สามารถเช่าได้ แต่ค่าจัดส่งทั้งหมดลูกค้าเป็นผู้รับผิดชอบเอง กดปุ่มเช็คค่าจัดส่งได้ด้วยตัวเอง",qEn:"Can I rent in Pattaya / Chonburi?",aEn:"Yes, but the customer pays all delivery costs. Check the delivery fee yourself with the button below."}
   };
+  const COUNT_RENTAL_DAYS_FAQ = {
+    kind:"count-rental-days",
+    qTh:"นับวันเช่าอย่างไร?",
+    aTh:"นับตามจำนวนวันเช่า โดยเริ่มนับจากวันที่รับเครื่องเป็นวันแรก และไม่นับรวมวันที่คืนเครื่อง\n\nตัวอย่าง\n• เช่า 3 วัน: รับเครื่องวันที่ 1 คืนเครื่องวันที่ 4\n• เช่า 7 วัน: รับเครื่องวันที่ 1 คืนเครื่องวันที่ 8\n• เช่า 15 วัน: รับเครื่องวันที่ 1 คืนเครื่องวันที่ 16\n\nหมายเหตุ: วันที่คืนเครื่องไม่นับเป็นวันเช่า และต้องคืนเครื่องภายในเวลาที่กำหนด",
+    qEn:"How are rental days counted?",
+    aEn:"The day you receive the equipment is day 1. The return date does not count as a rental day.\n\nExamples\n• 3-day rental: receive on the 1st, return on the 4th.\n• 7-day rental: receive on the 1st, return on the 8th.\n• 15-day rental: receive on the 1st, return on the 16th.\n\nReturn the equipment by the scheduled time on the return date."
+  };
   const DELIVERY_PROCESS_FAQ = {
     kind:"deliveryProcess",
     qTh:"ส่งเครื่องและคืนเครื่องอย่างไร",
@@ -2468,9 +2487,9 @@ You may ask to access, correct, object to, restrict or delete your data, or with
   const RESERVATION_FAQ = {
     kind:"reservation",
     qTh:"ต้องโอนจองไหม?",
-    aTh:"ค่าจองล็อกคิว: 200 บาท (โอนธนาคาร) หรือ สำหรับต่างชาติ 1,000 บาท (บัตรเครดิต/E-Wallet ไม่มีค่าธรรมเนียม)",
+    aTh:"ค่าจองล็อกคิว: ลูกค้าไทย {th} (โอนธนาคาร) และลูกค้าต่างชาติ {en} (บัตรเครดิต, E-Wallet หรือ QR ไทย ไม่มีค่าธรรมเนียม)",
     qEn:"Do I need to pay to reserve?",
-    aEn:"Queue reservation: ฿200 (bank transfer), or for international customers ฿1,000 (Credit Card/E-Wallet, no fee)."
+    aEn:"Reservation: {th} for Thai customers (bank transfer) and {en} for international customers (credit card, e-wallet or Thai QR, no fee)."
   };
   const DEPOSIT_RETURN_QUESTION = {
     th:"คืนค่าประกันเมื่อไหร่และอย่างไร?",
@@ -2742,7 +2761,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       bundle:"Bundle", accessories:"อุปกรณ์เสริม", noBundle:"ไม่เพิ่ม Bundle", noAccessory:"ไม่เพิ่มอุปกรณ์เสริม", contract:"ยืนยันตัวตน", contractHelp:"แนะนำสำหรับผู้เช่าครั้งแรก กรอกก่อนนัดส่งเครื่อง", contractAge:"*ผู้ยืนยันตัวตนต้องมีอายุ 20 ปีขึ้นไปเท่านั้น*", contractOpenTitle:"เลือกวิธียืนยันตัวตน", contractOpenMessage:"หากคุณใช้ LINE แนะนำให้เปิดผ่าน LINE เพื่อเชื่อมข้อมูลยืนยันตัวตนกับบัญชีของคุณ", contractOpenLine:"เปิดผ่าน LINE", contractOpenWeb:"ยืนยันตัวตนผ่านเว็บ", contractOpenNote:"ไม่มี LINE? สามารถยืนยันตัวตนผ่านเว็บได้ตามปกติ", contractOpenClose:"ปิดหน้าต่าง",
       masterAgreementTitle:"อ่านและยืนยันรายการเช่าครั้งนี้", masterAgreementLegacy:"ยืนยันสิทธิ์จากประวัติลูกค้าเก่าแล้ว (ข้อมูลเดิมไม่มีเลขที่ข้อตกลงหลัก)", masterAgreementIdentity:"ข้าพเจ้ายืนยันว่าข้อมูลระบุตัวตนและข้อมูลติดต่อไม่เปลี่ยนแปลง และยินยอมให้อ้างอิงข้อมูลลูกค้าเก่าที่ผ่านการยืนยัน", masterAgreementOrder:"ข้าพเจ้ายืนยันว่าข้อมูลระบุตัวตนและข้อมูลติดต่อไม่เปลี่ยนแปลง ยินยอมให้อ้างอิงข้อมูลลูกค้าเก่าที่ผ่านการยืนยัน และได้ตรวจสอบรายละเอียดการเช่าครั้งนี้ อ่านและยอมรับเงื่อนไขการเช่าแล้ว", masterAgreementConfirm:"ยอมรับและทำรายการต่อ", masterAgreementAcceptedChooseChannel:"ยืนยันแล้ว กรุณากดเลือกช่องทางจองด้านล่างเพื่อส่งข้อมูลให้ร้าน", masterAgreementExpired:"ข้อตกลงหลักหมดอายุแล้ว ต้องจัดทำข้อตกลงหลักใหม่โดยยืนยันตัวตนอีกครั้ง หรือเลือกเช่าโดยไม่ยืนยันตัวตน", masterAgreementId:"เลขที่ข้อตกลงหลัก", masterAgreementExpiry:"ใช้ได้ถึง", rentalOrderId:"เลขที่รายการเช่า",
       noContract:"เช่าโดยไม่ยืนยันตัวตน", noContractHelp:"ยังต้องอ่านและยอมรับเงื่อนไขการเช่า โดยค่าประกันจะปรับตามรุ่น: PS4, Nintendo Switch 1, XBOX Series S และ PS Portal: ฿2,000 → ฿5,000; รุ่นอื่นที่ค่าประกัน ฿2,000 → ฿10,000; ค่าประกัน ฿4,000 → ฿15,000; Bundle PS5 → ฿15,000", rentalTermsTitle:"เงื่อนไขการเช่า", rentalTermsAccept:"ข้าพเจ้าได้อ่าน เข้าใจ และยอมรับเงื่อนไขการเช่า การคืนล่าช้า ความเสียหาย การยกเลิก และการคืนเงินประกันทั้งหมดแล้ว", rentalTermsConfirm:"ยืนยันและทำรายการต่อ", rentalTermsCancel:"ยกเลิก", rentalTermsAccepted:"ลูกค้ารับทราบเงื่อนไขการเช่าแล้ว", rentalTermsRead:"อ่านเงื่อนไขการเช่า",
-      returning:"ลูกค้าเก่า (เท่านั้น) รับส่วนลด 10% ค่าเช่า", returningOnly:"ลูกค้าเก่าเท่านั้น", maps:"Google Maps ที่อยู่จัดส่ง", mapsHelp:"วิธีคัดลอกลิงก์ Google Maps", mapsInputHelp:"ใส่ลิงก์ Google Maps เพื่อเช็คค่าส่งเร็วขึ้น", mapsDeliveryArea:"* จัดส่งเฉพาะใน กรุงเทพฯ และ ปริมณฑล เท่านั้น", mapsDeliveryPromo:"🔥 โปรค่าส่ง: 3–6 วัน ฟรีขากลับ* | 7 วันขึ้นไป ฟรีไป-กลับ* | สูงสุด 100 บาท/เที่ยว", payment:"ช่องทางชำระเงิน", cash:"💸 โอนจองคิว ฿200 และชำระยอดที่เหลือปลายทาง", bank:"📱 QR PromptPay: ชำระเต็มจำนวน", wise:"Wise", credit:"💳 บัตรเครดิต: ชำระเต็มจำนวน + ค่าธรรมเนียม 3.50%", ewallet:"👛 E-Wallet: ชำระเต็มจำนวน + ค่าธรรมเนียม 2.95%",
+      returning:"ลูกค้าเก่า (เท่านั้น) รับส่วนลด 10% ค่าเช่า", returningOnly:"ลูกค้าเก่าเท่านั้น", maps:"Google Maps ที่อยู่จัดส่ง", mapsHelp:"วิธีคัดลอกลิงก์ Google Maps", mapsInputHelp:"ใส่ลิงก์ Google Maps เพื่อเช็คค่าส่งเร็วขึ้น", mapsDeliveryArea:"* จัดส่งเฉพาะใน กรุงเทพฯ และ ปริมณฑล เท่านั้น", mapsDeliveryPromo:"🔥 โปรค่าส่ง: 3–6 วัน ฟรีขากลับ* | 7 วันขึ้นไป ฟรีไป-กลับ* | สูงสุด 100 บาท/เที่ยว", payment:"ช่องทางชำระเงิน", cash:"💸 โอนจองคิว {reservation} และชำระยอดที่เหลือปลายทาง", bank:"📱 QR PromptPay: ชำระเต็มจำนวน", wise:"Wise", credit:"💳 บัตรเครดิต: ชำระเต็มจำนวน + ค่าธรรมเนียม 3.50%", ewallet:"👛 E-Wallet: ชำระเต็มจำนวน + ค่าธรรมเนียม 2.95%",
       wiseAvailabilityNote:"ไม่สามารถชำระผ่าน Wise ในวันเสาร์-อาทิตย์หรือวันหยุดธนาคารไทยได้ เนื่องจากเงินจะเข้าในวันทำการถัดไป", wiseUnavailableWeekend:"วันนี้ไม่สามารถเลือก Wise ได้ (วันเสาร์-อาทิตย์)", wiseUnavailableHoliday:"วันนี้ไม่สามารถเลือก Wise ได้ (วันหยุดธนาคารไทย)", returningVerifyTitle:"ยืนยันสิทธิ์ส่วนลดลูกค้าเก่า", returningVerifyHelp:"กรอกเบอร์โทรที่เคยใช้เช่า และเลขบัตรประชาชน 4 ตัวท้าย", returningVerifyPhone:"เบอร์โทรศัพท์", returningVerifyFirstName:"ชื่อจริง (ไม่ต้องใส่นามสกุล)", returningVerifyLast4:"เลขบัตรประชาชน 4 ตัวท้าย", returningVerifyNoIdentity:"ไม่เคยยืนยันตัวตน", returningVerifyHistoryHelp:"สำหรับลูกค้าเก่าที่ไม่เคยยืนยันตัวตน กรุณาใช้ชื่อจริงร่วมกับรหัสการเช่าครั้งก่อนหรือเบอร์โทรศัพท์เพื่อยืนยัน ไม่ต้องใส่นามสกุล", returningVerifyRentalSuffix:"Rental ID 5 ตัวท้าย", returningVerifyUsePhone:"ใช้เบอร์โทรแทน", returningVerifyHistoryPhone:"เบอร์โทรศัพท์ที่เคยส่งให้ทางร้าน", returningVerifyFindRentalId:"วิธีการหา Rental ID", returningVerifySubmit:"ตรวจสอบสิทธิ์", returningVerifyCancel:"ยกเลิก", returningVerifyChecking:"กำลังตรวจสอบ...", returningVerifySuccess:"ยืนยันสิทธิ์ลูกค้าเก่าเรียบร้อย", returningVerifyNotFound:"ไม่พบประวัติ Confirmed ที่ชื่อจริงและข้อมูลยืนยันตรงกัน กรุณาตรวจสอบข้อมูลหรือติดต่อ AJ", returningVerifyError:"ตรวจสอบสิทธิ์ไม่ได้ในขณะนี้ กรุณาลองใหม่ภายหลัง", returningVerifyInvalid:"กรุณากรอกเบอร์โทร 10 หลัก และเลขบัตร 4 ตัวท้าย", returningVerifyHistoryInvalid:"กรุณากรอกชื่อจริง และ Rental ID 5 ตัวท้ายหรือเบอร์โทรศัพท์ที่ถูกต้อง", returningLineVerifiedTitle:"ตรวจพบประวัติลูกค้าเก่า ใช้ส่วนลดค่าเช่า 10% แล้ว", returningLineVerifiedDetail:"ยืนยันสิทธิ์ผ่านบัญชี LINE และเลือกส่วนลดให้อัตโนมัติแล้ว",
       returningVerifyPrivacy:"ใช้ข้อมูลนี้เพื่อตรวจสิทธิ์ส่วนลดเท่านั้น หน้าเว็บจะไม่แสดงเลขบัตรหรือประวัติการเช่าของลูกค้ารายอื่น",
       sitePaymentsPowered:"ระบบชำระเงินโดย", sitePaymentsAccepted:"ช่องทางชำระเงินที่รองรับ",
@@ -2959,7 +2978,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   const $ = (sel, root=document) => root.querySelector(sel);
   const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
   const byId = id => document.getElementById(id);
-  const tr = key => key === "beforeRentNoteContract" ? pricingExplanation(state.lang) : key === "noContractHelp" ? `${state.lang === "en" ? "You must still read and accept the Rental Terms. " : "ยังต้องอ่านและยอมรับเงื่อนไขการเช่า "}${pricingExplanation(state.lang)}` : (I18N[state.lang] && I18N[state.lang][key]) || key;
+  const tr = key => key === "beforeRentNoteContract" ? pricingExplanation(state.lang) : key === "noContractHelp" ? `${state.lang === "en" ? "You must still read and accept the Rental Terms. " : "ยังต้องอ่านและยอมรับเงื่อนไขการเช่า "}${pricingExplanation(state.lang)}` : key === "cash" ? I18N[state.lang].cash.replace("{reservation}", money(reservationAmount(state.lang))) : (I18N[state.lang] && I18N[state.lang][key]) || key;
   const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const individualRateNoticeHtml = () => `<div class="individual-rate-notice" role="note">${esc(tr("individualRateBefore"))}<a href="https://lin.ee/VLB7CBe" target="_blank" rel="noopener noreferrer">@ajgame</a>${esc(tr("individualRateAfter"))}</div>`;
   const safeHref = (value, fallback="#") => {
@@ -4628,6 +4647,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     normalized.splice(gamesAt >= 0 ? gamesAt + 1 : normalized.length, 0, {...GAMES_UPDATE_FAQ});
     // "How do I pay the balance?" right under "Do I need to pay to reserve?".
     normalized = normalized.filter(faq => faq.kind !== BALANCE_PAYMENT_FAQ.kind);
+    if(!normalized.some(faq => faq.kind === RESERVATION_FAQ.kind)) normalized.push({...RESERVATION_FAQ});
     const reservationIndex = normalized.findIndex(faq => faq.kind === RESERVATION_FAQ.kind);
     normalized.splice(reservationIndex >= 0 ? reservationIndex + 1 : normalized.length, 0, {...BALANCE_PAYMENT_FAQ});
     if(!normalized.some(faq => matches(faq, /^(อายุไม่ถึง|อายุต่ำกว่า)\s*20\s*ปี/, /(?:under|younger than|at least)\s*20|minimum age/i))){
@@ -4645,6 +4665,9 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       if(normalized.some(faq => matches(faq, th, en))) return;
       normalized.splice(++deliveryInfoIndex, 0, {...fallback});
     });
+    normalized = normalized.filter(faq => faq.kind !== COUNT_RENTAL_DAYS_FAQ.kind && !matches(faq, /^นับวันเช่าอย่างไร/, /^How are rental days counted/i));
+    const preparationIndex = normalized.findIndex(faq => matches(faq, /^ระยะเวลาในการเตรียมเครื่องก่อนจัดส่ง/, /^How long does device preparation take/i));
+    normalized.splice(preparationIndex + 1, 0, {...COUNT_RENTAL_DAYS_FAQ});
     const deliveryMethodIndex = normalized.findIndex(faq => matches(faq, /^จัดส่งอย่างไร/, /^How do you deliver/i));
     if(!normalized.some(faq => faq.kind === DELIVERY_PROCESS_FAQ.kind || matches(faq, /^ส่งเครื่องและคืนเครื่องอย่างไร/, /^How are the console delivery and return arranged/i))){
       normalized.splice(deliveryMethodIndex >= 0 ? deliveryMethodIndex + 1 : normalized.length, 0, {...DELIVERY_PROCESS_FAQ});
@@ -8538,20 +8561,20 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     return `<span class="summary-list">${list.map(esc).map(x => `<span>${x}</span>`).join("")}</span>`;
   }
   function paymentOptionLabelEn(){
-    return {cash:"💵 Pay ฿1,000 by Credit Card, E-Wallet or Thai QR scan to reserve (no fee); pay the balance on delivery", bank:"📱 QR PromptPay: pay full amount", wise:"🌍 Wise: pay full amount", credit:tr("credit"), ewallet:tr("ewallet")}[state.calc.payment] || tr("cash");
+    return {cash:`💵 Pay ${money(reservationAmount("en"))} by Credit Card, E-Wallet or Thai QR scan to reserve (no fee); pay the balance on delivery`, bank:"📱 QR PromptPay: pay full amount", wise:"🌍 Wise: pay full amount", credit:tr("credit"), ewallet:tr("ewallet")}[state.calc.payment] || tr("cash");
   }
   function paymentOptionLabelTh(){
     return {cash:tr("cash"), bank:tr("bank"), credit:tr("credit"), ewallet:tr("ewallet")}[state.calc.payment] || tr("cash");
   }
   function paymentOptionMessageLabelEn(){
-    if(state.calc.payment === "cash") return "Pay ฿1,000 by Credit Card, E-Wallet or Thai QR scan to reserve (no fee) + balance on delivery";
+    if(state.calc.payment === "cash") return `Pay ${money(reservationAmount("en"))} by Credit Card, E-Wallet or Thai QR scan to reserve (no fee) + balance on delivery`;
     if(state.calc.payment === "bank") return "QR PromptPay: pay full amount before delivery (no fee)";
     if(state.calc.payment === "credit") return "Credit Card: pay full amount before delivery (+3.50% fee)";
     if(state.calc.payment === "ewallet") return "E-Wallet: pay full amount before delivery (+2.95%)";
     return paymentOptionLabelEn();
   }
   function paymentOptionMessageLabelTh(){
-    if(state.calc.payment === "cash") return "โอนจองคิว ฿200 และชำระยอดที่เหลือปลายทาง";
+    if(state.calc.payment === "cash") return `โอนจองคิว ${money(reservationAmount("th"))} และชำระยอดที่เหลือปลายทาง`;
     if(state.calc.payment === "bank") return "QR PromptPay: ชำระเต็มจำนวน (ไม่มีค่าธรรมเนียม)";
     if(state.calc.payment === "credit") return "บัตรเครดิต: ชำระเต็มจำนวนก่อนจัดส่ง (+ค่าธรรมเนียม 3.50%)";
     if(state.calc.payment === "ewallet") return "E-Wallet: ชำระเต็มจำนวนก่อนจัดส่ง (+ค่าธรรมเนียม 2.95%)";
@@ -8589,7 +8612,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   // redrawn every few seconds (queue holds, delivery quote), and the redraw
   // used to snap "Pay the full amount" shut while they were choosing a method.
   const paymentGroupOpened = {};
-  function paymentPickerHtml({disabled = "", wiseStatus = null, selected = state.calc.payment, amountHtml = paymentOptionAmountHtml, choiceAttr = "data-payment-choice", inputName = "paymentChoice", allowWise = state.lang === "en", deliveryReady = demoDelivery.status === "ready"} = {}){
+  function paymentPickerHtml({disabled = "", wiseStatus = null, selected = state.calc.payment, amountHtml = paymentOptionAmountHtml, choiceAttr = "data-payment-choice", inputName = "paymentChoice", allowWise = state.lang === "en", deliveryReady = demoDelivery.status === "ready", reservation = reservationAmount(state.lang)} = {}){
     const en = state.lang === "en";
     const status = wiseStatus || (en ? wisePaymentAvailability() : {available:true, reason:"", iso:bangkokNow().iso});
     const wiseDisabled = disabled || !status.available ? "disabled" : "";
@@ -8604,8 +8627,8 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     // "E-Wallet" is kept whole so a phone never breaks it after "E-", and the
     // Thai amount stays on the same line as the words before it.
     const reservationTitle = en
-      ? `Pay ฿1,000 by Credit Card, <span class="nowrap">E-Wallet</span> or Thai QR scan to reserve (no fee)`
-      : `ชำระปลายทาง <span class="nowrap">(โอนจองคิว ฿200)</span>`;
+      ? `Pay ${money(reservation)} by Credit Card, <span class="nowrap">E-Wallet</span> or Thai QR scan to reserve (no fee)`
+      : `ชำระปลายทาง <span class="nowrap">(โอนจองคิว ${money(reservation)})</span>`;
     const fullPaymentTitle = en ? "Pay the full amount before delivery" : "ชำระเต็มจำนวนก่อนจัดส่ง";
     const recommended = en ? "Recommended" : "แนะนำ";
     // One group is open at a time so the list reads as a short choice. The
@@ -8620,7 +8643,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       ${deliveryNote}
       <div class="payment-group ${fullSelected ? "is-collapsed" : ""}">
         <button class="payment-group-title" type="button" data-payment-group="reservation" aria-expanded="${!fullSelected}">${caret(!fullSelected)}<span class="payment-group-label">${reservationTitle}</span><span class="payment-group-actions"><span class="payment-recommended">${recommended}</span></span></button>
-        <div class="payment-group-body">${option("cash", cashDeliveryOptionHtml())}</div>
+        <div class="payment-group-body">${option("cash", cashDeliveryOptionHtml(reservation))}</div>
       </div>
       <div class="payment-group ${fullSelected ? "" : "is-collapsed"}">
         <button class="payment-group-title" type="button" data-payment-group="full" aria-expanded="${fullSelected}">${caret(fullSelected)}<span class="payment-group-label">${fullPaymentTitle}</span></button>
@@ -8635,7 +8658,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     const basisPoints = method === "credit" ? 350 : (method === "ewallet" ? 295 : 0);
     const fee = basisPoints ? Math.ceil((base * basisPoints) / 10000) : 0;
     const total = base + fee;
-    const reservation = state.lang === "en" ? 1000 : CONFIG.reservationAmount;
+    const reservation = reservationAmount(state.lang);
     const payNow = method === "cash" ? Math.min(reservation, total) : total;
     return {base, fee, total, payNow, onDelivery:Math.max(0, total - payNow)};
   }
@@ -8651,10 +8674,10 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       ${amounts.fee ? `<small>${esc(en ? `Includes ${money(amounts.fee)} fee` : `รวมค่าธรรมเนียม ${money(amounts.fee)} แล้ว`)}</small>` : ""}
     </span>`;
   }
-  function cashDeliveryOptionHtml(){
+  function cashDeliveryOptionHtml(reservation = reservationAmount(state.lang)){
     const title = state.lang === "en"
       ? "💵 Balance on delivery"
-      : `💸 ชำระค่าจอง ${money(CONFIG.reservationAmount)} และที่เหลือปลายทาง`;
+      : `💸 ชำระค่าจอง ${money(reservation)} และที่เหลือปลายทาง`;
     const firstLine = state.lang === "en" ? "Thai QR scan (no fee)" : "เงินโอน (ไม่มีค่าธรรมเนียม)";
     const secondLine = state.lang === "en" ? "Credit Card (+3.50%) or E-Wallet (+2.95%)" : "บัตรเครดิต (+3.50%) หรือ E-Wallet (+2.95%)";
     return `<span class="payment-option-copy"><span>${title}</span><small>${firstLine}</small><small>${secondLine}</small>${paymentReservationBadgesHtml()}${paymentRefundNoteHtml()}</span>`;
@@ -8722,7 +8745,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       if(UNIFIED_FLOW_TEST_CHARGE) return 1;
       return state.calc.payment === "wise" ? 0 : paymentAmountsFor(state.calc.payment, summary).payNow;
     }
-    if(state.lang === "en" && state.calc.payment === "cash") return Math.min(1000, Number(summary.total) || 0);
+    if(state.lang === "en" && state.calc.payment === "cash") return Math.min(reservationAmount("en"), Number(summary.total) || 0);
     return ["credit","ewallet"].includes(state.calc.payment) ? Number(summary.total) || 0 : 0;
   }
   // The line the renter reads on Beam's checkout. Every method that reaches
@@ -8923,6 +8946,10 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     }, 25000);
     const data = await response.json().catch(() => ({}));
     if(String(data.error || "").startsWith("special_")) handleSpecialRefusal(data.error);
+    if(data.error === "reservation_amount_changed" && validReservationAmounts(data.reservationAmounts)){
+      reservationAmounts = data.reservationAmounts;
+      render();
+    }
     if(!response.ok || !data.url) throw Object.assign(new Error(data.error || "Beam payment link unavailable"), {code:data.error || "", result:data});
     state.calc.beamPaymentLink = data.url;
     state.calc.beamPaymentKey = key;
@@ -9413,7 +9440,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     const total = subtotalBeforePaymentFee + paymentFee;
     // Reservation payment differs by language; every full-payment option is
     // collected before delivery.
-    let upfront = state.lang === "en" ? Math.min(1000, total) : Math.min(CONFIG.reservationAmount, total);
+    let upfront = Math.min(reservationAmount(state.lang), total);
     let onDelivery = Math.max(0, total - upfront);
     if(state.calc.payment !== "cash"){
       upfront = total;
@@ -9498,6 +9525,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   /** An FAQ answer as the page and the FAQ popup both draw it. */
   function faqAnswerHtml(f, answer){
     if(f.kind === NO_CONTRACT_FAQ.kind) return pricingFaqMarkup(state.lang);
+    if(f.kind === RESERVATION_FAQ.kind) answer = answer.replace("{th}",money(reservationAmount("th"))).replace("{en}",money(reservationAmount("en")));
     return `<div class="faq-a">${esc(answer)}</div>${f.kind === PAYMENT_METHODS_FAQ.kind ? paymentMethodsFaqHtml(state.lang) : ""}`;
   }
   function renderFAQ(){
@@ -11124,6 +11152,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     showModal(tr("lineHelpTitle"), `<div class="line-booking-guide"><div class="line-guide-content">${tr("lineHelpSteps")}</div><div class="line-guide-actions">${saved ? `<p><b>${esc(saved.code)}</b></p><a class="btn primary" data-line-booking-launch href="${esc(saved.url)}">${esc(tr("lineOpenBooking"))}</a>` : `<p role="status">${esc(tr(activeShareStatus()?.phase === "preparing" ? "linePreparingLink" : "lineNoLaunch"))}</p>`}</div></div>`);
   }
   async function prepareContractHandoff(code, contractMode="line"){
+    if(state.calc.payment === "cash") await loadReservationAmounts();
     const data = bookingStructured(code);
     const fallbackUrl = rentalContractLink(code, contractMode);
     const fallbackMessage = bookingMessage(code, fallbackUrl);
@@ -11367,7 +11396,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       `✅เลขบัญชี : ${CONFIG.reservationBankAccount}`,
       `✅ธนาคาร : ${CONFIG.reservationBankNameTh}`,
       `✅ชื่อบัญชี : ${CONFIG.reservationAccountName}`,
-      ...(state.calc.payment === "cash" ? ["", "กรุณาโอนค่าจองคิว 200 บาทหลังทางร้านยืนยันค่าส่ง แล้วส่งสลิปในแชทที่ติดต่อกับทางร้าน"] : [])
+      ...(state.calc.payment === "cash" ? ["", `กรุณาโอนค่าจองคิว ${money(s.upfront)} หลังทางร้านยืนยันค่าส่ง แล้วส่งสลิปในแชทที่ติดต่อกับทางร้าน`] : [])
     ] : [];
     const paymentSummaryLinesTh = isCashPayment ? [
       `💳 ช่องทางชำระ: ${paymentOptionTh}`,
@@ -11385,7 +11414,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       ...(s.onDelivery > 0 ? [`🚚 ${payOnDeliveryLabel()}: ${money(s.onDelivery)}`] : [])
     ];
     const paymentSummaryLinesEn = isCashPayment ? [
-      "💳 Payment option: Pay ฿1,000 by Credit Card, E-Wallet or Thai QR scan to reserve (no fee)",
+      `💳 Payment option: Pay ${money(s.upfront)} by Credit Card, E-Wallet or Thai QR scan to reserve (no fee)`,
       ...paymentLinkLinesEn,
       ...(s.onDelivery > 0 ? [
         `🚚 Pay on delivery: ${money(s.onDelivery)}`,
@@ -11467,7 +11496,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       ...contractLinesTh,
       ...agreementLinesTh,
       "",
-      ...(isCashPayment ? ["🚫 ยกเลิกโดยลูกค้า → ไม่คืนเงินจอง 200 บาท"] : []),
+      ...(isCashPayment ? [`🚫 ยกเลิกโดยลูกค้า → ไม่คืนเงินจอง ${money(s.upfront)}`] : []),
       "🚫 คืนก่อนกำหนด → ไม่คืนเงินส่วนต่าง",
       "✅ ค่าประกัน คืน 100% เมื่อได้รับเครื่องกับอุปกรณ์ครบถ้วนและใช้งานได้ปกติ",
       "",
@@ -11498,7 +11527,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       ...contractLinesEn,
       ...agreementLinesEn,
       "",
-      ...(isCashPayment ? ["🚫 Customer cancellation → Reservation deposit of ฿1,000 is non-refundable"] : []),
+      ...(isCashPayment ? [`🚫 Customer cancellation → Reservation deposit of ${money(s.upfront)} is non-refundable`] : []),
       "🚫 Early return → No refund for the unused rental period",
       "✅ Deposit refunded 100% when the console and accessories are returned complete and in working order",
       "",
@@ -12375,6 +12404,12 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       ? (state.lang === "en" ? "Confirming your queue for Wise…" : "กำลังยืนยันคิวสำหรับ Wise…")
       : (state.lang === "en" ? "Opening the payment page…" : "กำลังเปิดหน้าชำระเงิน…"));
     try{
+      if(state.calc.payment === "cash" && await loadReservationAmounts()){
+        hideDemoBusy();
+        renderDemoOrderPage();
+        toast(state.lang === "en" ? "The reservation fee changed. Review the new amount before paying." : "ค่าจองมีการเปลี่ยนแปลง กรุณาตรวจยอดใหม่ก่อนชำระ");
+        return;
+      }
       // A disabled button is not a security boundary; recheck at launch. A
       // price older than its 30 minutes is asked for again first, and a
       // changed price is shown before anything is charged.
@@ -12488,6 +12523,11 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       }
       if(error?.code === "start_date_passed"){
         if(showStartPassedPopup("order", calcRentalContext(), error.result?.earliestStart)) return;
+      }
+      if(error?.code === "reservation_amount_changed"){
+        renderDemoOrderPage();
+        toast(state.lang === "en" ? "The reservation fee changed. Review the new amount before paying." : "ค่าจองมีการเปลี่ยนแปลง กรุณาตรวจยอดใหม่ก่อนชำระ");
+        return;
       }
       if(error?.code === "delivery_quote_changed"){
         showDeliveryQuoteChanged(error, () => launchDemoBeamPayment());
@@ -13107,7 +13147,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
           ${paidRows.length ? `<div class="demo-total-group">${paidRows.join("")}</div>` : ""}
         </div></section>
         ${individualRateNoticeHtml()}
-        ${canPay ? `<section class="demo-order-section" id="payResumePayment"><h3>${en ? "Choose payment method" : "เลือกช่องทางชำระเงิน"}</h3>${paymentPickerHtml({selected:payResume.method, amountHtml:payResumeAmountHtml, choiceAttr:"data-pay-resume-choice", inputName:"payResumeChoice", allowWise:en && !!r.plan?.methods?.wise, deliveryReady:true})}<div class="demo-payment-launch">${payResume.queueBlocked ? `<p class="field-error" role="alert">${esc(payResume.queueBlocked)} ${esc(payResume.editorReady
+        ${canPay ? `<section class="demo-order-section" id="payResumePayment"><h3>${en ? "Choose payment method" : "เลือกช่องทางชำระเงิน"}</h3>${paymentPickerHtml({selected:payResume.method, amountHtml:payResumeAmountHtml, choiceAttr:"data-pay-resume-choice", inputName:"payResumeChoice", allowWise:en && !!r.plan?.methods?.wise, deliveryReady:true,reservation:r.plan?.methods?.cash?.payNow})}<div class="demo-payment-launch">${payResume.queueBlocked ? `<p class="field-error" role="alert">${esc(payResume.queueBlocked)} ${esc(payResume.editorReady
   ? (en ? "Use Edit details under Rental period to choose new dates." : "กด \"แก้ไขข้อมูล\" ที่หัวข้อช่วงเวลาเพื่อเลือกวันเช่าใหม่")
   : (en ? "Please message AJ on LINE @ajgame." : "กรุณาทักร้านทาง LINE @ajgame"))}</p>` : ""}<button class="btn primary demo-pay-btn" id="payResumePay" type="button" ${payResume.queueBlocked ? "disabled" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5" fill="currentColor"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>${en ? "Pay now" : "ชำระเงิน"}</span></button></div></section>`
           : r.paid ? `<p class="hint">${esc(en ? "This rental has been paid. Thank you." : "รายการนี้ชำระเงินเรียบร้อยแล้ว ขอบคุณที่ใช้บริการ")}</p>` : ""}
@@ -16323,6 +16363,7 @@ We apologize for the inconvenience and hope everyone stays safe.`
     // A token the Bot no longer accepts comes back 401 and every admin call
     // then forgets it and opens the sign-in instead.
     if(!force && !state.adminToken){ openAdminLogin(); return; }
+    void loadReservationAmounts().then(changed => { if(changed && byId("adminOverlay").classList.contains("open")) renderAdmin(); }).catch(() => {});
     byId("adminOverlay").classList.add("open");
     renderAdmin();
     fetchQueueClosuresForAdmin();
@@ -17222,6 +17263,43 @@ We apologize for the inconvenience and hope everyone stays safe.`
       else if(status) status.textContent = error.message;
     }
   }
+  let reservationDraft = {};
+  document.addEventListener("input", event => {
+    const lang = event.target?.dataset?.reservationAmount;
+    if(lang) reservationDraft[lang] = event.target.value;
+  });
+  function reservationAmountsAdminHtml(en){
+    const field = (lang,label) => `<label class="field">${label}<input class="input" data-reservation-amount="${lang}" type="number" min="1" max="1000000" step="1" required value="${esc(reservationDraft[lang] ?? reservationAmount(lang))}"></label>`;
+    return `<div class="card"><h3>${en?"Reservation fee":"ค่าจองล็อกคิว"}</h3>
+      <p class="hint">${en?"Applies to new reservation quotes. Existing payment links keep their agreed amount.":"ใช้กับยอดจองใหม่ ลิงก์ชำระที่ออกแล้วใช้ยอดเดิม"}</p>
+      <div class="grid2">${field("th",en?"Thai customers (฿)":"ลูกค้าไทย (บาท)")}${field("en",en?"International customers (฿)":"ลูกค้าต่างชาติ / ภาษาอังกฤษ (บาท)")}</div>
+      <button class="btn primary" id="saveReservationAmounts" type="button">${en?"Save reservation fees":"บันทึกค่าจอง"}</button>
+      <p id="reservationAmountsStatus" role="status"></p></div>`;
+  }
+  async function saveReservationAmountsFromAdmin(){
+    const button = byId("saveReservationAmounts");
+    const amounts = Object.fromEntries($$("[data-reservation-amount]").map(input => [input.dataset.reservationAmount,input.valueAsNumber]));
+    if(!validReservationAmounts(amounts)){
+      byId("reservationAmountsStatus").textContent = state.lang === "en" ? "Enter whole amounts between 1 and 1,000,000 baht." : "กรอกยอดเต็มบาทระหว่าง 1–1,000,000 บาท";
+      return;
+    }
+    button.disabled = true;
+    try{
+      const response = await bookingFetch(`${CONFIG.apiBase}/api/admin/reservation-amounts`,{
+        method:"PUT",headers:{"Content-Type":"application/json",Authorization:`Bearer ${state.adminToken}`},body:JSON.stringify(amounts)
+      },15000);
+      if(!response.ok) throw new Error("reservation_amounts_save_failed");
+      const saved = await response.json();
+      if(!validReservationAmounts(saved)) throw new Error("reservation_amounts_save_failed");
+      reservationAmounts = saved;
+      reservationDraft = {};
+      render();
+      renderAdmin();
+      byId("reservationAmountsStatus").textContent = state.lang === "en" ? "Reservation fees saved" : "บันทึกค่าจองแล้ว";
+    }catch{
+      byId("reservationAmountsStatus").textContent = state.lang === "en" ? "Could not save reservation fees. Try again." : "บันทึกค่าจองไม่สำเร็จ กรุณาลองใหม่";
+    }finally{ button.disabled = false; }
+  }
   function adminPricingHtml(){
     const en = state.lang === "en";
     const policy = pricingForAdmin();
@@ -17234,7 +17312,7 @@ We apologize for the inconvenience and hope everyone stays safe.`
     });
     const tierRows = [...groups.values()].map(group => `<div class="admin-item"><b>${esc(group.names.join(", "))}</b><div class="grid2"><label class="field">${en?"Normal deposit":"ค่าประกันปกติ"}<input class="input" type="number" min="1" data-tier-normal="${group.indexes.join(",")}" value="${group.normal}"></label><label class="field">${en?"Without identity":"ไม่ยืนยันตัวตน"}<input class="input" type="number" min="1" data-tier-noid="${group.indexes.join(",")}" value="${group.noIdentity}"></label></div><button class="btn" type="button" data-apply-pricing-tier="${group.indexes.join(",")}">${en?"Apply to this tier":"ใช้กับกลุ่มนี้"}</button></div>`).join("");
     const rows = policy.devices.map((device,index) => `<div class="admin-item"><b>${esc(device.name)}</b><div class="grid2"><label class="field">${en?"Daily rate":"ค่าเช่ารายวัน"}<input class="input" type="number" min="0" data-price="${index}:dailyRate" value="${device.dailyRate}"></label><label class="field">${en?"Weekly rate":"ค่าเช่ารายสัปดาห์"}<input class="input" type="number" min="0" data-price="${index}:weeklyRate" value="${device.weeklyRate}"></label><label class="field">${en?"Normal deposit":"ค่าประกันปกติ"}<input class="input" type="number" min="1" data-price="${index}:securityDeposit" value="${device.securityDeposit}"></label><label class="field">${en?"Without identity":"ไม่ยืนยันตัวตน"}<input class="input" type="number" min="1" data-price="${index}:noIdentityDeposit" value="${device.noIdentityDeposit}"></label></div></div>`).join("");
-    return `<div class="card"><h3>${en?"Deposit tiers":"กลุ่มค่าประกัน"}</h3><p>${en?"Apply a tier, then save all prices below.":"ปรับยอดกลุ่ม แล้วกดใช้กับกลุ่มนี้ ก่อนบันทึกราคาทั้งหมด"}</p>${tierRows}<label class="field">${en?"Bundle deposit without identity":"ค่าประกัน Bundle ไม่ยืนยันตัวตน"}<input class="input" type="number" min="1" id="pricingBundle" value="${policy.bundleNoIdentityDeposit}"></label></div><div class="card"><h3>${en?"Device prices":"ราคาแต่ละเครื่อง"}</h3>${rows}<button class="btn primary" id="savePricingPolicy" type="button">${en?"Save and sync all systems":"บันทึกและซิงก์ทุกระบบ"}</button><div id="pricingSaveStatus" role="status"></div></div>`;
+    return reservationAmountsAdminHtml(en) + `<div class="card"><h3>${en?"Deposit tiers":"กลุ่มค่าประกัน"}</h3><p>${en?"Apply a tier, then save all prices below.":"ปรับยอดกลุ่ม แล้วกดใช้กับกลุ่มนี้ ก่อนบันทึกราคาทั้งหมด"}</p>${tierRows}<label class="field">${en?"Bundle deposit without identity":"ค่าประกัน Bundle ไม่ยืนยันตัวตน"}<input class="input" type="number" min="1" id="pricingBundle" value="${policy.bundleNoIdentityDeposit}"></label></div><div class="card"><h3>${en?"Device prices":"ราคาแต่ละเครื่อง"}</h3>${rows}<button class="btn primary" id="savePricingPolicy" type="button">${en?"Save and sync all systems":"บันทึกและซิงก์ทุกระบบ"}</button><div id="pricingSaveStatus" role="status"></div></div>`;
   }
   // The Bot only saves prices the Delivery App has taken. When it has not, say
   // why in words the owner can act on, not the bare error code.
@@ -18876,6 +18954,7 @@ We apologize for the inconvenience and hope everyone stays safe.`
       if(targetId === "saveHome") saveHomeFromAdmin();
       if(targetId === "addFaq"){ readFaqDraftIntoState(); state.faq.push({qTh:"",aTh:"",qEn:"",aEn:""}); saveAndRenderAdmin("FAQ added"); }
       if(targetId === "saveFaq") saveFaqFromAdmin();
+      if(targetId === "saveReservationAmounts") void saveReservationAmountsFromAdmin();
       if(targetId === "savePricingPolicy") void savePricingPolicyFromAdmin();
       if(targetId === "addRentalPromotion"){ promotionEditingId = "new"; renderAdmin(); return; }
       if(targetId === "cancelRentalPromotion"){ promotionEditingId = ""; renderAdmin(); return; }
@@ -19415,6 +19494,7 @@ We apologize for the inconvenience and hope everyone stays safe.`
       .then(() => { if(lineConnectReturn) void pollLineConnectHandoff(); })
       .then(() => keepManualReturning ? false : detectLineReturningEligibility().catch(() => false));
     gistFetch().then(data => { if(data) applyRemoteData(data); }).catch(() => {});
+    loadReservationAmounts().catch(() => {});
     loadPricingPolicy().catch(error => console.warn("Pricing policy unavailable",error));
     loadDeviceRegistry().catch(error => console.warn("Device registry unavailable",error));
     loadRentalPromotions().catch(error => console.warn("Rental promotions unavailable",error));
@@ -19427,6 +19507,7 @@ We apologize for the inconvenience and hope everyone stays safe.`
     };
     document.addEventListener("visibilitychange", () => {
       if(!document.hidden){
+        loadReservationAmounts().catch(() => {});
         loadRentalPromotions().catch(error => console.warn("Rental promotions unavailable",error));
         refreshBrowseAvailability();
       }

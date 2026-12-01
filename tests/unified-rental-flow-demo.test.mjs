@@ -220,7 +220,7 @@ test('the demo and the booking page share one payment picker', () => {
   assert.match(html, /function demoPaymentOptionsHtml\(\)\{\n\s*return paymentPickerHtml\(\);/);
   assert.doesNotMatch(html, /via Beam \(test charge/);
   assert.match(html, /payment-wise-logo/);
-  assert.match(html, /ชำระค่าจอง \$\{money\(CONFIG\.reservationAmount\)\} และที่เหลือปลายทาง/);
+  assert.match(html, /ชำระค่าจอง \$\{money\(reservation\)\} และที่เหลือปลายทาง/);
 });
 
 test('a live Master Agreement replaces identity verification for the rental', () => {

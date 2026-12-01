@@ -31,6 +31,7 @@ test('an opened payment group stays open when the page redraws', () => {
   const context = {
     state: { lang: 'en', calc: { payment: 'cash' } },
     demoDelivery: { status: 'ready' },
+    reservationAmount: () => 1100, money: value => '฿' + value,
     wisePaymentAvailability: () => ({ available: true }),
     bangkokNow: () => ({ iso: '2026-10-16' }),
     cashDeliveryOptionHtml: () => 'cash', bankQrOptionHtml: () => 'bank', creditOptionHtml: () => 'credit', ewalletOptionHtml: () => 'ewallet', wiseOptionHtml: () => 'wise',

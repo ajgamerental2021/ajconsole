@@ -1,3 +1,9 @@
+## 2026-12-01 — Reservation fees and rental-day FAQ
+
+- Website Admin → Pricing stores separate Thai and international reservation fees through the Bot's authenticated reservation settings. Defaults are ฿200 and ฿1,000.
+- The website FAQ and checkout, Bot checkout and cards, and Delivery App's new payment requests read the policy. Saved quotes, issued links and recorded payments keep the booking's own amounts. WhatsApp payment requests link to the same signed payment terms as LINE.
+- The FAQ explains rental-day counting directly below the preparation-time answer in both languages.
+
 ## 2026-12-01 — Homepage booking subtitle and banner uploads
 
 - Give the booking button subtitle enough line height for Thai vowel marks while keeping the subtitle on one line.

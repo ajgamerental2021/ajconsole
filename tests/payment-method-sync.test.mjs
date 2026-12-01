@@ -28,5 +28,5 @@ test('booking viewer reads the latest server row and never recovers an old Beam 
 test('website fees use the same basis-point ceiling formula as the Bot', () => {
   assert.match(html, /basisPoints = state\.calc\.payment === "credit" \? 350 : \(state\.calc\.payment === "ewallet" \? 295 : 0\)/);
   assert.match(html, /Math\.ceil\(\(\(Number\(amount\) \|\| 0\) \* basisPoints\) \/ 10000\)/);
-  assert.match(html, /state\.lang === "en" && state\.calc\.payment === "cash"\) return Math\.min\(1000, Number\(summary\.total\) \|\| 0\)/);
+  assert.match(html, /state\.lang === "en" && state\.calc\.payment === "cash"\) return Math\.min\(reservationAmount\("en"\), Number\(summary\.total\) \|\| 0\)/);
 });
