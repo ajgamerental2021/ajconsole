@@ -1,3 +1,8 @@
+## 2026-12-01 — Payment fees on combined Booking Confirm (DA 7c9d204)
+
+- Amounts paid above one booking's charges no longer become payment fees. The combined preview and LINE card use payment records for the fee and count delivery once.
+- Tested Thai and English with simulated PromptPay and card payments. No customer payment records were changed.
+
 ## 2026-11-30 — Driver note: the customer's note or the typed address (DA 5ded96f)
 
 - **Customer's note:** if there is one, only it goes to the driver.
