@@ -7871,3 +7871,8 @@ paused job shows slightly old numbers rather than an empty section.
 
 - Delivery App can notify a renter of games that did not fit. The Thai/English My rental page offers an equal-count swap or acknowledgement when allowed. Delivery-day swaps require accepting a three-hour delay before the shared delivery task changes.
 - The Bot sends the bilingual email with the My rental link and relays the LINE acknowledgement button. The WhatsApp template drafts are tracked in Delivery App docs. The booking website requires no UI change for this flow.
+
+## 2026-12-02 — Fixed staff extension totals
+
+- Delivery App staff can set the final payable amount for a rental extension, even when the automatic quote is zero. LINE, copied details, the signed customer page and settlement use that saved total without a second discount or payment surcharge.
+- The Bot accepts the exact total only on a signed staff extension checkout. Deploy the Bot first. The booking website itself needs no feature changes.
