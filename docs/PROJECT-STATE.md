@@ -7876,3 +7876,7 @@ paused job shows slightly old numbers rather than an empty section.
 
 - Delivery App staff can set the final payable amount for a rental extension, even when the automatic quote is zero. LINE, copied details, the signed customer page and settlement use that saved total without a second discount or payment surcharge.
 - The Bot accepts the exact total only on a signed staff extension checkout. Deploy the Bot first. The booking website itself needs no feature changes.
+
+## 2026-12-02 — LINE card readability
+
+- The Bot leaves extra space before the game list in the Thai and English pending-payment card. The Delivery App’s game-installation notice greets the customer by the name on the booking and uses a warmer storage explanation in both languages.
