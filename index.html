@@ -2199,6 +2199,7 @@ body{background:#f7f8fa}
     contractUrl: "https://liff.line.me/2010196202-iYu3RKIb/",
     contractWebUrl: "https://aj-line-oa-bot.onrender.com/liff/",
     apiBase: "https://aj-line-oa-bot.onrender.com",
+    accessoryAvailabilityApi: "https://app.ajgamerental.com/api/public/accessories",
     availabilityApi: "https://aj-line-oa-bot.onrender.com/api/availability",
     availabilityUrl: "https://script.google.com/macros/s/AKfycbwQezV-pML5afGWg18P5exdH6mVVCdBJxAExvt8YiF8IRwF6Pu4u6aTnlIUqefDedD2BA/exec",
     lineGamePickerCardApi: "https://aj-line-oa-bot.onrender.com/api/line/game-picker-card",
@@ -2389,6 +2390,11 @@ You may ask to access, correct, object to, restrict or delete your data, or with
   const DEFAULT_ACCESSORIES = [
     {id:"vdock", th:"Viture Mobile Dock", en:"Viture Mobile Dock", daily:200, weekly:200, consoleIds:["10","16","17"]}
   ];
+  const ACCESSORY_STOCK = {
+    pad1:{pool:"ps", quantity:1}, pad2:{pool:"ps", quantity:2}, joy2:{pool:"joy", quantity:1},
+    ringfit:{pool:"ringfit", quantity:1}, taiko:{pool:"taiko", quantity:1}, vdock:{pool:"vdock", quantity:1}
+  };
+  let accessoryStockState = {key:"", status:"", stock:null, at:0};
   const BG_SYNC = {
     sheetId: "1V26nwz19jFAPbNR14n-yCUxV_4S6kh3dTooRnS4BiIY",
     sheets: ["BoardGames"]
@@ -2777,6 +2783,12 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       summaryTitle:"สรุปค่าเช่า", summaryEmpty:"เลือกเครื่องและวันที่เพื่อดูสรุป", rental:"ค่าเช่า", discount:"ส่วนลด", promo:"โปรโมชัน", total:"ยอดรวม", grandTotal:"ยอดรวมก่อนค่าจัดส่ง", upfront:"โอนล่วงหน้า", upfrontConfirm:"โอนล่วงหน้า (ยืนยันการจอง)", fullPaymentConfirm:"ชำระยอดเต็ม (เพื่อยืนยันการจอง)", onDelivery:"จ่ายตอนของถึง", payOnDelivery:"จ่ายตอนของถึง", delivery:"ค่าส่งแจ้งทางแชท", finalActionHelp:"ตรวจสอบข้อมูลแล้ว กดจองผ่านช่องทางแชทที่คุยกับร้านเพื่อส่งรายละเอียด",
       returningDiscount:"ส่วนลดลูกค้าเก่า 10%", consoleDiscount:"ส่วนลดเครื่องเกม", boardGameDiscount:"ส่วนลดบอร์ดเกม", boardGameDeposit:"ค่าประกันบอร์ดเกม", rentalDays:"จำนวนวันเช่า", boardGameRental:"ค่าเช่าบอร์ดเกม", boardGameList:"รายการบอร์ดเกม",
       equipmentDetails:"รายละเอียดอุปกรณ์", selectedGamesHeading:"เกมที่เลือก", noSelectedGames:"ไม่มีรายชื่อเกมที่เลือก", payResumeEdit:"แก้ไข", payResumeEditDetails:"แก้ไขข้อมูล", payResumeEditHelp:"ต้องการเปลี่ยนข้อมูล? กดปุ่มแก้ไขสีฟ้าด้านล่างที่หัวข้อนั้นๆได้ก่อนชำระเงิน", payResumeSaveSuccess:"บันทึกการแก้ไขและอัปเดตให้ร้านแล้ว", payResumeSaveFailed:"บันทึกการแก้ไขไม่สำเร็จ กรุณาลองอีกครั้ง", payResumeRentalEditTitle:"แก้ไขเครื่อง อุปกรณ์ และเกม", players:"จำนวนผู้เล่น", playTime:"เวลาเล่น", age:"อายุแนะนำ", packageRental:"ค่าเช่าตามแพ็ก", oneDay:"1 วัน", threeDays:"3 วัน", sevenDays:"7 วัน", howToPlay:"วิธีเล่นคร่าว ๆ", noContractDepositNote:"ค่าประกัน (ไม่ยืนยันตัวตน)", noContractLabel:"ไม่ยืนยันตัวตน", standardTier:"เรทมาตรฐาน", planning:"วางแผน", recommendedChannel:"ช่องทางแนะนำ", identityUpgradeUnavailable:"ระบบกำลังบันทึกรายการเช่า กรุณาลองยืนยันตัวตนอีกครั้งในอีกสักครู่ รูปและลายเซ็นยังอยู่ครบ และยังไม่มีการส่งสัญญาหรือชำระเงิน", identityUpgradePaymentNext:"ยืนยันตัวตนแล้ว ค่าประกันลดลง กรุณาเลือกช่องทางชำระเงินด้านล่าง ระบบจะส่งสัญญา PDF หลังชำระเงิน",
+      accessoryChooseDates:"เลือกวันเริ่มและวันคืนเพื่อเช็กสต็อก",
+      accessoryChecking:"กำลังเช็กสต็อกอุปกรณ์เสริม",
+      accessoryCheckFailed:"ตรวจสต็อกอุปกรณ์เสริมไม่สำเร็จ กรุณาลองใหม่",
+      accessoryCannotAdd:"ไม่สามารถเพิ่มอุปกรณ์นี้ได้สำหรับช่วงวันที่เลือก",
+      controllerCannotAdd:"ไม่สามารถเพิ่มจอยจำนวนนี้ได้ในช่วงวันที่เลือก",
+      accessoryConflict:"อุปกรณ์เสริมที่เลือกไม่ว่างในช่วงนี้ กรุณาตรวจตัวเลือกอุปกรณ์เสริมอีกครั้ง",
       copy:"📋 Copy ข้อความจองเช่า", line:"จองผ่าน Line", whatsapp:"จองผ่าน WhatsApp", messenger:"จองผ่าน Messenger", copied:"คัดลอกแล้ว", minDays:"ขั้นต่ำ 3 วัน", busy:"เครื่องอาจไม่ว่างในช่วงนี้", queueFull:"เครื่องรุ่นนี้ไม่ว่างในช่วงวันที่เลือก (นับวันคืนเครื่องด้วย) กรุณาเลือกวันอื่น", available:"ช่วงนี้ผ่านการเช็คคิวแล้ว", checking:"กำลังเช็คคิว...", checkingAgain:"กำลังเช็คคิวอีกครั้ง...", queueCheckingCell:"เช็กคิว", queueError:"ตรวจสอบคิวไม่สำเร็จ กรุณาลองใหม่", retryQueue:"ลองเช็คคิวอีกครั้ง", queueRetryCell:"ลองเช็คใหม่", queueClosed:"ปิดคิวในช่วงเวลานี้", bookingHold:"มี 1 คิวกำลังทำรายการ กรุณาเช็คคิวใหม่ใน {minutes} นาที", bookingHoldCell:"กำลังจอง · เช็คใหม่ใน {minutes} นาที", bookingHoldLost:"มีลูกค้ารายอื่นกำลังจองเครื่องนี้ กรุณาเช็คคิวใหม่ใน {minutes} นาที", stepNeedConsole:"เลือกเครื่องเกมก่อนเพื่อเริ่มเช็คคิว", stepNeedStart:"เลือกวันที่เริ่มเช่า", stepNeedEnd:"เลือกวันคืนเครื่อง", stepNeedMinDays:"เลือกช่วงเช่าอย่างน้อย 3 วัน", stepQueueChecking:"กำลังตรวจสอบคิว กรุณารอสักครู่", stepQueueUnavailable:"ช่วงวันที่เลือกยังไม่พร้อมให้จอง", stepReadyDates:"เครื่องและช่วงวันที่พร้อม ไปขั้นตอนถัดไปได้", stepNeedGames:"เลือกรายชื่อเกม หรือเลือกแจ้งรายชื่อเกมภายหลัง", stepReadyGames:"ข้อมูลเกมพร้อมแล้ว ไปขั้นตอนถัดไปได้", stepReadyReview:"ตรวจสอบช่องทางชำระเงิน สัญญา และแผนที่ แล้วดูสรุปได้",
       shareConfirmTitle:"ยืนยันส่งข้อความจอง", shareConfirmMessage:"คุณกำลังจะส่งข้อความจองเช่าผ่าน {channel}", shareConfirmNote:"เพื่อป้องกันการส่งซ้ำ ระบบจะกันการกดซ้ำชั่วคราวหลังยืนยันส่ง", shareConfirmContractNote:"ลูกค้าใหม่ควรยืนยันตัวตนก่อนส่งข้อความจอง เพื่อให้ข้อมูลไม่หลุดและลดการส่งซ้ำ", shareConfirmMessengerNote:"Messenger ไม่สามารถใส่ข้อความให้อัตโนมัติ กรุณาคัดลอกข้อความ แล้วเปิดแชท AJ เพื่อวางและกดส่ง", shareConfirmSend:"ยืนยันส่งข้อความจอง", shareContractFirst:"ยืนยันตัวตนก่อน", shareCancel:"ยกเลิก", shareCooldown:"กำลังเตรียมหรือเพิ่งเปิดข้อความจอง กรุณารอสักครู่ก่อนกดซ้ำ", sharePreparing:"กำลังเตรียมข้อความจองสำหรับ {channel} กรุณาอย่ากดซ้ำ", shareReady:"ข้อความพร้อมแล้ว กรุณาคัดลอกและเปิด Messenger", shareOpened:"เปิด {channel} แล้ว กรุณากดส่งข้อความในแชท และรอสักครู่ก่อนกดซ้ำ", messengerHandoffTitle:"ส่งข้อความผ่าน Messenger", messengerHandoffHelp:"1. กดคัดลอกข้อความ  2. เปิด Messenger  3. วางข้อความในแชทและกดส่ง", messengerCopy:"คัดลอกข้อความ", messengerOpen:"เปิด Messenger", messengerCopied:"คัดลอกข้อความแล้ว กรุณาเปิด Messenger และวางในแชท",
       bookingFallbackTitle:"ส่งรายการจองอัตโนมัติไม่สำเร็จ", bookingFallbackHelp:"ระบบเตรียมข้อความจองไว้ให้แล้ว กรุณากดคัดลอก แล้วนำไปวางและส่งในแชทที่ติดต่อกับร้าน AJ", bookingFallbackCopy:"คัดลอกข้อความจอง", bookingFallbackOpen:"เปิด {channel}", bookingFallbackCopied:"คัดลอกแล้ว กรุณาวางข้อความและกดส่งในแชท",
@@ -2968,6 +2980,12 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       summaryTitle:"Rental Summary", summaryEmpty:"Choose a console and dates to see summary.", rental:"Rental", discount:"Discount", promo:"Promotion", total:"Total", grandTotal:"Total before delivery", upfront:"Transfer before delivery", upfrontConfirm:"Transfer before delivery (booking confirmation)", fullPaymentConfirm:"Full payment (to confirm booking)", onDelivery:"Pay on delivery", payOnDelivery:"Pay on delivery", delivery:"Delivery cost via chat", paymentFee:"Payment fee", cardDeposit:"Credit Card / E-Wallet / Thai QR reservation (no fee)", paymentLink:"Payment link", finalActionHelp:"Review the details, then book via the same chat channel to send them to AJ.",
       returningDiscount:"Returning customer 10% discount", consoleDiscount:"Console discount", boardGameDiscount:"Board game discount", boardGameDeposit:"Board game deposit", rentalDays:"Rental days", boardGameRental:"Board game rental", boardGameList:"Board game list",
       equipmentDetails:"Equipment details", selectedGamesHeading:"Selected games", noSelectedGames:"No games selected", payResumeEdit:"Edit", payResumeEditDetails:"Edit details", payResumeEditHelp:"Need to change anything? Use the blue Edit button under the relevant section before paying.", payResumeSaveSuccess:"Changes saved and updated for AJ", payResumeSaveFailed:"Changes could not be saved. Please try again.", payResumeRentalEditTitle:"Edit equipment and games", players:"Players", playTime:"Play time", age:"Recommended age", packageRental:"Package rental", oneDay:"1 day", threeDays:"3 days", sevenDays:"7 days", howToPlay:"Quick how to play", noContractDepositNote:"Deposit (no identity verification)", noContractLabel:"No identity verification", standardTier:"Standard tier", planning:"Planning", recommendedChannel:"Recommended", identityUpgradeUnavailable:"The booking is still being saved. Please try verification again shortly; your photos and signature are still here. No payment or agreement was submitted.", identityUpgradePaymentNext:"Identity verified. Your deposit has been reduced; choose a payment method below. The agreement PDF follows payment.",
+      accessoryChooseDates:"Choose the start and return dates to check stock",
+      accessoryChecking:"Checking accessory stock",
+      accessoryCheckFailed:"Could not check accessory stock. Please try again.",
+      accessoryCannotAdd:"This accessory cannot be added for the selected dates",
+      controllerCannotAdd:"This many extra controllers are unavailable for the selected dates",
+      accessoryConflict:"The selected accessories are unavailable for these dates. Please review your accessory choices.",
       copy:"📋 Copy booking message", line:"Book via LINE", whatsapp:"Book via WhatsApp", messenger:"Book via Messenger", copied:"Copied", minDays:"Minimum 3 days", busy:"The console may be unavailable in this range.", queueFull:"No unit of this console is free for these dates (the return day included). Please choose other dates.", available:"This range passed queue check.", checking:"Checking queue...", checkingAgain:"Checking the queue again...", queueCheckingCell:"Checking", queueError:"Unable to check the queue. Please try again.", retryQueue:"Retry queue check", queueRetryCell:"Retry check", queueClosed:"Queue closed during this period", bookingHold:"1 customer is completing this booking. Check again in {minutes} minutes.", bookingHoldCell:"In progress · retry in {minutes} min", bookingHoldLost:"Another customer is booking this console. Check again in {minutes} minutes.", stepNeedConsole:"Choose a console to start the queue check.", stepNeedStart:"Choose the rental start date.", stepNeedEnd:"Choose the return date.", stepNeedMinDays:"Choose a rental period of at least 3 days.", stepQueueChecking:"Checking the queue. Please wait a moment.", stepQueueUnavailable:"The selected dates are not ready to book.", stepReadyDates:"Console and dates are ready. You can continue.", stepNeedGames:"Choose games or select Send game list later.", stepReadyGames:"Game selection is ready. You can continue.", stepReadyReview:"Review payment, contract and map options, then continue to the summary.",
       shareConfirmTitle:"Confirm booking message", shareConfirmMessage:"You are about to send this booking message via {channel}.", shareConfirmNote:"To prevent duplicate messages, the buttons will be briefly locked after confirmation.", shareConfirmContractNote:"First-time customers should verify their identity before sending the booking message, so the details do not get missed or duplicated.", shareConfirmMessengerNote:"Messenger cannot prefill this message. Please copy it, open AJ's chat, paste it, and tap Send.", shareConfirmSend:"Confirm and send", shareContractFirst:"Verify identity first", shareCancel:"Cancel", shareCooldown:"Your booking message is being prepared or was just opened. Please wait before trying again.", sharePreparing:"Preparing your booking message for {channel}. Please do not tap again.", shareReady:"Your message is ready. Copy it and open Messenger.", shareOpened:"{channel} opened. Please send the message in the chat and wait before trying again.", messengerHandoffTitle:"Send via Messenger", messengerHandoffHelp:"1. Copy the message  2. Open Messenger  3. Paste it into the chat and tap Send", messengerCopy:"Copy message", messengerOpen:"Open Messenger", messengerCopied:"Message copied. Open Messenger and paste it into the chat.",
       bookingFallbackTitle:"Automatic booking delivery failed", bookingFallbackHelp:"Your booking message is ready. Copy it, then paste and send it in the chat you use to contact AJ.", bookingFallbackCopy:"Copy booking message", bookingFallbackOpen:"Open {channel}", bookingFallbackCopied:"Copied. Paste the message into the chat and tap Send.",
@@ -8226,6 +8244,60 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       : "";
     renderAvailabilityHint();
   }
+  function trackedAccessoryId(item, consoleId){
+    const id = String(item?.id || "").toLowerCase();
+    if(ACCESSORY_STOCK[id]) return id;
+    if(id === "ps_joy1") return "pad1";
+    if(id === "ps_joy2") return "pad2";
+    if(["joy", "extra-controllers"].includes(id)) return "joy2";
+    if(id === "taiko-drum") return "taiko";
+    if(id === "viture-mobile-dock") return "vdock";
+    const label = [item?.th, item?.en, id].join(" ");
+    if([SPEC.PS5,SPEC.PS5P].includes(Number(consoleId))){
+      const count = label.match(/เพิ่มจอย\s*([12])|add\s*([12])\s*controller|controller-([12])/i);
+      if(count) return "pad" + (count[1] || count[2] || count[3]);
+    }
+    return "";
+  }
+  function requestedStockIds(ctx){
+    const console = consoleById(ctx.consoleId);
+    const choices = console ? extrasForConsole(console) : [];
+    return [...new Set((ctx.accessoryIds || []).map(id => trackedAccessoryId(
+      choices.find(item => String(item.id) === String(id)) || {id}, ctx.consoleId)).filter(Boolean))];
+  }
+  function accessoryCheckKey(){
+    const start = parseDate(state.calc.start), end = parseDate(state.calc.end);
+    return start && end && end >= start
+      ? [fmtIso(start), fmtIso(end), state.calc.rentalCode || "", bookingHoldHolderId()].join("|")
+      : "";
+  }
+  function fetchAccessoryStock(key, force=false){
+    if(!key) return;
+    if(accessoryStockState.key === key && (accessoryStockState.status === "loading" ||
+       (!force && Date.now() - accessoryStockState.at < 15000))) return;
+    const [start, end, rental, holder] = key.split("|");
+    const request = {key, status:"loading", stock:accessoryStockState.key === key ? accessoryStockState.stock : null, at:Date.now()};
+    accessoryStockState = request;
+    const query = new URLSearchParams({start,end,rental,holder});
+    void bookingFetch(CONFIG.accessoryAvailabilityApi + "?" + query, {cache:"no-store"}, 10000)
+      .then(async response => {
+        const body = await response.json();
+        if(!response.ok || !body?.stock) throw new Error("accessory_stock");
+        if(accessoryStockState !== request || accessoryCheckKey() !== key) return;
+        accessoryStockState = {key, status:"ready", stock:body.stock, at:Date.now()};
+        renderBundleCard();
+      }).catch(() => {
+        if(accessoryStockState !== request || accessoryCheckKey() !== key) return;
+        accessoryStockState = {key, status:"error", stock:null, at:Date.now()};
+        renderBundleCard();
+      });
+  }
+  setInterval(() => {
+    if(document.visibilityState === "visible" && byId("accessoryBlock")?.getClientRects().length){
+      fetchAccessoryStock(accessoryCheckKey());
+    }
+  }, 15000);
+
   function renderBundleCard(){
     const c = consoleById(state.calc.consoleId);
     const host = byId("bundleCard");
@@ -8249,7 +8321,21 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       const noExtra = single
         ? `<label class="option-row"><input type="radio" name="singleExtra" data-extra="" ${state.calc.extras.length ? "" : "checked"}><div><b>${tr("noAccessory")} <span class="option-note-highlight">${includedNote}</span></b></div></label>`
         : "";
-      parts.push(`<div class="option-block" id="accessoryBlock" style="margin-top:12px"><h3>${tr("accessories")}</h3><div class="bundle-list">${noExtra}${extras.map(x => `<label class="option-row"><input type="${single ? "radio" : "checkbox"}" ${single ? `name="singleExtra"` : ""} data-extra="${esc(x.id)}" ${state.calc.extras.includes(x.id)?"checked":""}><div><b>${esc(state.lang==="en"?x.en:x.th)}</b><div class="hint">${esc(accessoryPriceHint(x))}</div></div></label>`).join("")}</div></div>`);
+      const key = accessoryCheckKey();
+      if(extras.some(item => trackedAccessoryId(item, c.id))) fetchAccessoryStock(key);
+      const stock = accessoryStockState.key === key ? accessoryStockState.stock : null;
+      const stockStatus = accessoryStockState.key === key ? accessoryStockState.status : "";
+      const rows = extras.map(item => {
+        const id = trackedAccessoryId(item, c.id);
+        const rule = ACCESSORY_STOCK[id];
+        const selected = state.calc.extras.includes(item.id);
+        const unavailable = !!rule && (!stock || !(Number(stock[rule.pool]) >= rule.quantity));
+        const disabled = unavailable && !selected;
+        const notice = !unavailable ? "" : stock ? tr(["ps","joy"].includes(rule.pool) ? "controllerCannotAdd" : "accessoryCannotAdd")
+          : tr(!key ? "accessoryChooseDates" : stockStatus === "error" ? "accessoryCheckFailed" : "accessoryChecking");
+        return `<label class="option-row ${unavailable ? "unavailable" : ""}"><input type="${single ? "radio" : "checkbox"}" ${single ? 'name="singleExtra"' : ""} data-extra="${esc(item.id)}" ${selected ? "checked" : ""} ${disabled ? "disabled" : ""}><div><b>${esc(state.lang==="en" ? item.en : item.th)}</b><div class="hint">${esc(accessoryPriceHint(item))}</div>${notice ? `<div class="hint">${esc(notice)}</div>` : ""}</div></label>`;
+      }).join("");
+      parts.push(`<div class="option-block" id="accessoryBlock" style="margin-top:12px"><h3>${tr("accessories")}</h3><div class="bundle-list">${noExtra}${rows}</div></div>`);
     }
     host.innerHTML = parts.join("") || "";
   }
@@ -8804,7 +8890,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   // The rental the queue is checked for: the one being booked, or one passed
   // in — the pay-later page checks a rental saved earlier the same way.
   function calcRentalContext(){
-    return {consoleId:state.calc.consoleId, start:state.calc.start, end:state.calc.end, bundleId:state.calc.bundleId};
+    return {consoleId:state.calc.consoleId, start:state.calc.start, end:state.calc.end, bundleId:state.calc.bundleId, accessoryIds:[...(state.calc.extras || [])]};
   }
   function selectedBundleHoldDevice(ctx = calcRentalContext()){
     if(Number(ctx.consoleId) !== SPEC.PS5 || !ctx.bundleId) return null;
@@ -8846,10 +8932,17 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
         endDate:fmtIso(end),
         capacity:devices[0]?.capacity || 1,
         devices,
+        accessoryIds:requestedStockIds(ctx),
         ...((ctx.useSpecialRate ?? specialModeOn()) && specialRate.campaign ? {specialToken:specialRate.token} : {})
       })
     });
     const result = await response.json().catch(() => ({}));
+    if(result?.error === "accessories_unavailable" || result?.error === "accessories_unavailable_to_check"){
+      fetchAccessoryStock(accessoryCheckKey(), true);
+      const error = new Error(tr(result.error === "accessories_unavailable" ? "accessoryConflict" : "accessoryCheckFailed"));
+      error.code = "booking_hold_conflict";
+      throw error;
+    }
     if(response.status === 409 && String(result?.error || "").startsWith("special_")){
       handleSpecialRefusal(result.error);
       const error = new Error(specialErrorText(result.error) || result.error);
@@ -12896,7 +12989,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   function payResumeContext(rental){
     const wanted = norm(rental.deviceName);
     const item = consoleById(rental.consoleId) || state.consoles.find(c => [c.name, c.nameEn, cName(c)].some(name => norm(name) === wanted));
-    return {item, ctx:{consoleId:item ? String(item.id) : "", start:payResumeIso(rental.startIso, rental.startDate), end:payResumeIso(rental.endIso, rental.endDate), bundleId:String(rental.bundleId || ""), useSpecialRate:false}};
+    return {item, ctx:{consoleId:item ? String(item.id) : "", start:payResumeIso(rental.startIso, rental.startDate), end:payResumeIso(rental.endIso, rental.endDate), bundleId:String(rental.bundleId || ""), accessoryIds:[...(rental.accessoryIds || []), ...payResumeNamedIds(rental.extras, item ? extrasForConsole(item) : [], extra => [extra.th, extra.en])], useSpecialRate:false}};
   }
   function payResumeAmountHtml(method){
     const amounts = payResume.rental?.plan?.methods?.[method];
@@ -13306,6 +13399,10 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
           if(!gate.pass) throw Object.assign(new Error(queueFullText(ctx, gate)), {code:"booking_hold_conflict"});
           await ensureBookingHold(r.rentalCode, ctx, {requireAuthoritativeQueue});
         });
+      }
+      if(r.specialRate?.campaignId){
+        const {ctx} = await loadPayResumeContext(r);
+        if(requestedStockIds(ctx).length) await acquireBookingHold(r.rentalCode, { ...ctx, useSpecialRate:false });
       }
       if(payResume.method === "wise"){
         if(!en || !wisePaymentAvailability().available) throw Object.assign(new Error("wise_unavailable"), {code:"wise_unavailable"});

@@ -7861,3 +7861,8 @@ paused job shows slightly old numbers rather than an empty section.
 ## 2026-12-01 — Full-balance PromptPay from Delivery App
 
 - Booking and Console Pending payment requests offer QR PromptPay (full balance). The Thai/English card and copied link lead to a signed payment summary that checks the balance before opening Beam with QR PromptPay as the only payment option. Thai bank transfer and the combined Beam reservation option retain their existing behavior.
+
+## 2026-12-02 — Shared accessory stock
+
+- Thai and English booking pages check the selected dates against Delivery App stock. PS5 and PS5 Pro share four extra controllers. Nintendo Switch 1 and 2 share four Joy-Con pairs and one each of Ring Fit Adventure and Taiko Drum. Viture models that offer Mobile Dock share one dock.
+- The Bot holds the selected accessories during website checkout. Delivery App checks stock again on Booking changes and releases returned items when staff complete the return. Deploy Delivery App and its migration before the Bot and live booking page.
