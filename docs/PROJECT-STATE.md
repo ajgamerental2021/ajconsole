@@ -7866,3 +7866,8 @@ paused job shows slightly old numbers rather than an empty section.
 
 - Thai and English booking pages check the selected dates against Delivery App stock. PS5 and PS5 Pro share four extra controllers. Nintendo Switch 1 and 2 share four Joy-Con pairs and one each of Ring Fit Adventure and Taiko Drum. Viture models that offer Mobile Dock share one dock.
 - The Bot holds the selected accessories during website checkout. Delivery App checks stock again on Booking changes and releases returned items when staff complete the return. Deploy Delivery App and its migration before the Bot and live booking page.
+
+## 2026-12-02 — Game installation updates
+
+- Delivery App can notify a renter of games that did not fit. The Thai/English My rental page offers an equal-count swap or acknowledgement when allowed. Delivery-day swaps require accepting a three-hour delay before the shared delivery task changes.
+- The Bot sends the bilingual email with the My rental link and relays the LINE acknowledgement button. The WhatsApp template drafts are tracked in Delivery App docs. The booking website requires no UI change for this flow.
