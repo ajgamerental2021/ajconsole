@@ -3,6 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<script>
+(function(){
+  var requested = new URLSearchParams(location.search).get("lang");
+  var language = requested === "en" || requested === "th" ? requested : "th";
+  if(!requested){ try { if(localStorage.getItem("aj_lang") === "en") language = "en"; } catch {} }
+  document.documentElement.lang = language;
+  var preload = document.createElement("link");
+  preload.rel = "preload";
+  preload.as = "image";
+  preload.href = "assets/home-banner-" + language + ".jpeg";
+  document.head.appendChild(preload);
+})();
+</script>
 <title>AJ Game Rental - เช่าเครื่องเกม</title>
 <!-- What a link to the site shows in LINE, Messenger and other apps. -->
 <meta property="og:type" content="website">
@@ -997,19 +1010,21 @@ body.unified-flow-demo .demo-deposit-note{margin:2px 0 0;color:#c00000;font-size
   .before-rent-section>.container{width:100%;max-width:1200px;min-width:0}
   .before-rent-panel{width:100%;min-width:0;border:3px solid #c90012;border-radius:16px;background:#fff;padding:26px;box-shadow:0 16px 40px rgba(15,23,42,.08)}
   .hero-carousel{min-width:0}
-  .hero-carousel[hidden]{display:none}
   .hero-carousel-image{display:block;width:100%;aspect-ratio:2 / 1;border-radius:16px;overflow:hidden;background:#17191f;touch-action:pan-y pinch-zoom}
+  .hero-carousel-image.is-fallback{background:#fff2f0 url("assets/home-banner-th.jpeg") center / contain no-repeat}
+  html[lang="en"] .hero-carousel-image.is-fallback{background-image:url("assets/home-banner-en.jpeg")}
+  .hero-carousel img[hidden]{display:none}
   .hero-carousel-image:focus-visible{outline:3px solid #fff;outline-offset:-5px}
   .hero-carousel img{display:block;width:100%;height:100%;object-fit:contain}
 
-  .hero-carousel-dots{display:flex;justify-content:center;flex-wrap:wrap}
+  .hero-carousel-dots{display:flex;justify-content:center;flex-wrap:wrap;min-height:24px}
   .hero-carousel-dots button{display:grid;place-items:center;width:30px;height:24px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer}
   .hero-carousel-dots button::before{content:"";width:8px;height:8px;border-radius:50%;background:#758196}
   .hero-carousel-dots button[aria-current="true"]::before{width:10px;height:10px;background:#c90012}
   .hero-carousel-dots button:focus-visible{outline:2px solid #c90012;outline-offset:-3px}
-  .hero-carousel:not([hidden])+.before-rent-grid{margin-top:6px}
+  .hero-carousel+.before-rent-grid{margin-top:6px}
   #payResume-rental,#payResume-customer,#payResume-dates{scroll-margin-top:90px}
-  .before-rent-head.has-hero-carousel{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}
+  .before-rent-panel>.before-rent-head{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}
   .hero-admin-slider{display:grid;gap:12px;margin-top:12px}
   .hero-admin-summary{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 12px;cursor:pointer;list-style:none}
   .hero-admin-summary::-webkit-details-marker{display:none}
@@ -1040,16 +1055,16 @@ body.unified-flow-demo .demo-deposit-note{margin:2px 0 0;color:#c00000;font-size
   .before-rent-action:nth-child(3),.before-rent-action:nth-child(4){grid-column:span 5;min-height:80px;padding:15px 20px}
   .before-rent-action:nth-child(3) .before-rent-icon,.before-rent-action:nth-child(4) .before-rent-icon{flex-basis:44px;width:44px;height:44px}
   @media(min-width:900px){
-    .before-rent-panel:has(>.hero-carousel:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,32%);column-gap:16px;align-items:start}
-    .before-rent-panel:has(>.hero-carousel:not([hidden]))>*{grid-column:1 / -1}
-    .before-rent-panel>.hero-carousel:not([hidden]){grid-column:1}
-    .hero-carousel:not([hidden])+.before-rent-grid{grid-column:2;align-self:stretch;contain:size;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.25fr) repeat(3,minmax(0,1fr));gap:10px;margin-top:0}
-    .hero-carousel:not([hidden])+.before-rent-grid .before-rent-action{grid-column:1;min-height:0;padding:9px 12px;gap:10px}
-    .hero-carousel:not([hidden])+.before-rent-grid .before-rent-action.is-primary{padding-top:23px;padding-bottom:7px}
-    .hero-carousel:not([hidden])+.before-rent-grid .before-rent-icon{flex-basis:40px;width:40px;height:40px}
-    .hero-carousel:not([hidden])+.before-rent-grid .before-rent-copy{gap:3px;line-height:1.2}
-    .hero-carousel:not([hidden])+.before-rent-grid .before-rent-copy strong{font-size:17px}
-    .hero-carousel:not([hidden])+.before-rent-grid .before-rent-copy span{font-size:13px}
+    .before-rent-panel:has(>.hero-carousel){display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,32%);column-gap:16px;align-items:start}
+    .before-rent-panel:has(>.hero-carousel)>*{grid-column:1 / -1}
+    .before-rent-panel>.hero-carousel{grid-column:1}
+    .hero-carousel+.before-rent-grid{grid-column:2;align-self:stretch;contain:size;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.25fr) repeat(3,minmax(0,1fr));gap:10px;margin-top:0}
+    .hero-carousel+.before-rent-grid .before-rent-action{grid-column:1;min-height:0;padding:9px 12px;gap:10px}
+    .hero-carousel+.before-rent-grid .before-rent-action.is-primary{padding-top:23px;padding-bottom:7px}
+    .hero-carousel+.before-rent-grid .before-rent-icon{flex-basis:40px;width:40px;height:40px}
+    .hero-carousel+.before-rent-grid .before-rent-copy{gap:3px;line-height:1.2}
+    .hero-carousel+.before-rent-grid .before-rent-copy strong{font-size:17px}
+    .hero-carousel+.before-rent-grid .before-rent-copy span{font-size:13px}
   }
   .before-rent-action:hover,.before-rent-action:focus-visible{border-color:#c90012;background:#fff8f8;box-shadow:0 0 0 3px rgba(201,0,18,.1)}
   .before-rent-action.is-primary{border:0;background:linear-gradient(135deg,#d1121f,#a3000f);color:#fff;box-shadow:0 12px 26px rgba(201,0,18,.28)}
@@ -1644,7 +1659,10 @@ body{background:#f7f8fa}
           <p data-i18n="beforeRentSubtitle">เลือกเครื่อง เช็กคิว ดูราคา และจองออนไลน์</p>
           <p class="before-rent-hero-terms" data-i18n="beforeRentHeroTerms">ขั้นต่ำ 3 วัน • ส่งกรุงเทพฯ – ปริมณฑล</p>
         </div>
-        <div id="homeHeroCarousel" class="hero-carousel" role="region" hidden></div>
+        <div id="homeHeroCarousel" class="hero-carousel" role="region">
+          <a class="hero-carousel-image is-fallback"></a>
+          <div class="hero-carousel-dots"></div>
+        </div>
         <div class="before-rent-grid">
           <button class="before-rent-action is-primary" id="beforeRentStart" type="button">
             <span class="before-rent-icon" data-icon="gamepad"></span>
@@ -5334,7 +5352,6 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   function renderHeroCarousel(){
     const carousel = state.home.carousel;
     const host = byId("homeHeroCarousel");
-    const heading = $(".before-rent-head");
     const language = state.lang;
     const configurationKey = JSON.stringify(carousel);
     const key = JSON.stringify([language,configurationKey]);
@@ -5345,20 +5362,16 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     heroRequest++;
     heroVisibilityChanged = () => {};
     clearTimeout(heroTimer);
-    heading.classList.remove("has-hero-carousel");
-    host.hidden = true;
-    host.replaceChildren();
-    if(!carousel.enabled || !carousel.items.length) return;
-
-    const length = carousel.items.length;
+    const length = carousel.enabled ? carousel.items.length : 0;
     let gesture;
     let suppressClickUntil = 0;
     host.setAttribute("aria-label", tr("heroCarousel"));
-    patchHTML(host, `<a class="hero-carousel-image"><img width="1600" height="800" alt="" draggable="false"></a>
-      <div class="hero-carousel-dots">${carousel.items.map((_,index) => {
+    patchHTML(host, `<a class="hero-carousel-image is-fallback"><img width="1600" height="800" alt="" draggable="false" hidden></a>
+      <div class="hero-carousel-dots">${Array.from({length},(_,index) => {
         const label = tr("heroSlideLabel").replace("{number}",index+1).replace("{total}",length);
         return `<button type="button" data-hero-dot="${index}" aria-label="${esc(label)}"></button>`;
       }).join("")}</div>`);
+    if(!length) return;
     const imageLink = host.querySelector(".hero-carousel-image");
     const img = imageLink.querySelector("img");
     const dots = [...host.querySelectorAll("[data-hero-dot]")];
@@ -5391,13 +5404,13 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
           else dot.removeAttribute("aria-current");
         });
         heroSlide = next;
-        host.hidden = false;
-        heading.classList.add("has-hero-carousel");
+        img.hidden = false;
+        imageLink.classList.remove("is-fallback");
         setTimer();
       }catch{
         if(sequence !== heroRequest) return;
         if(retries+1 < length) void show(index+direction,direction,retries+1);
-        else if(!host.hidden) setTimer();
+        else if(!img.hidden) setTimer();
       }
     }
     dots.forEach((dot,index) => { dot.onclick = () => void show(index); });

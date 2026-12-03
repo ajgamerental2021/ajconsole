@@ -7880,3 +7880,8 @@ paused job shows slightly old numbers rather than an empty section.
 ## 2026-12-02 — LINE card readability
 
 - The Bot leaves extra space before the game list in the Thai and English pending-payment card. The Delivery App’s game-installation notice greets the customer by the name on the booking and uses a warmer storage explanation in both languages.
+
+## 2026-12-03 — Homepage first render and game installation notices
+
+- The live homepage renders its carousel layout immediately, with a local first banner per language while GitHub Gist settings and remote artwork load.
+- Delivery staff can resend an existing game installation notice or send a revised list. The Booking queue shows previously submitted notices. The Bot sends a matching email heading in Thai or English for revisions. Deploy the Bot before Delivery.
