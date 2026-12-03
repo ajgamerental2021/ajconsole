@@ -7885,3 +7885,7 @@ paused job shows slightly old numbers rather than an empty section.
 
 - The live homepage renders its carousel layout immediately, with a local first banner per language while GitHub Gist settings and remote artwork load.
 - Delivery staff can resend an existing game installation notice or send a revised list. The Booking queue shows previously submitted notices. The Bot sends a matching email heading in Thai or English for revisions. Deploy the Bot before Delivery.
+
+## 2026-12-03 — Paid rental chat acknowledgement
+
+- In LINE and WhatsApp, private text messages and stickers can open the chat without the payment shortcut. The booking-complete message waits until the verified payment receipt has been accepted on the same channel. Delivery App migration 045 tracks chat activity separately. Deploy Delivery App before the LINE Bot.
