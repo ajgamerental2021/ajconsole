@@ -84,6 +84,14 @@ test('the calendar explains the automatic second check in Thai and English', () 
   assert.match(html, /calendarStatus\.textContent = state\.availability\.loading\s*\? tr\(state\.availability\.retrying \? "checkingAgain" : "checking"\)/);
 });
 
+test('manual calendar retry uses the sticky footer until a fresh queue is available', () => {
+  assert.match(html, /class="cal-footer"[^>]*>[\s\S]*?id="calendarApply"[^>]*>[\s\S]*?id="calendarRetry"[^>]*data-availability-retry/);
+  assert.match(html, /retryQueue:"ลองเช็คคิวอีกครั้ง"/);
+  assert.match(html, /retryQueue:"Retry queue check"/);
+  assert.match(html, /const needsQueue = Boolean\(selectedConsole && !activeSpecial\(\) && !hasRecentAvailabilitySnapshot\(\)\);/);
+  assert.match(html, /apply\.classList\.toggle\("hide", needsQueue\);\s*retry\.classList\.toggle\("hide", !needsQueue\);\s*retry\.disabled = state\.availability\.loading;/);
+});
+
 // 10/11/2026: one failed round no longer ends in "could not check the queue".
 test('the queue check tries a second round before showing the error', () => {
   const fetchStart = html.indexOf('  function fetchAvailability(requireFresh = false){');

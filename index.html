@@ -1888,7 +1888,7 @@ body{background:#f7f8fa}
         <div class="cal-pick"><small id="calEndLabel">วันคืนเครื่อง</small><b id="calEndValue">-</b><span id="calEndSub">เลือกแล้ว</span></div>
       </div>
       <div class="cal-top">
-        <div><div id="calendarStatus" class="hint"></div><button class="btn" id="calendarClear" type="button">ล้างวันที่ที่เลือก</button></div>
+        <div><div id="calendarStatus" class="hint" role="status"></div><button class="btn" id="calendarClear" type="button">ล้างวันที่ที่เลือก</button></div>
         <div style="display:flex;gap:8px"><button class="btn" id="prevMonth" type="button">&lt;</button><button class="btn" id="nextMonth" type="button">&gt;</button></div>
       </div>
       <div class="cal-legend" id="calendarLegend"></div>
@@ -1896,6 +1896,7 @@ body{background:#f7f8fa}
       <div class="cal-footer">
         <div class="date-summary hide" id="calendarPicked"></div>
         <button class="btn primary" id="calendarApply" type="button" disabled>ตกลง</button>
+        <button class="btn primary hide" id="calendarRetry" type="button" data-availability-retry></button>
       </div>
     </div>
   </div>
@@ -10384,12 +10385,13 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     byId("calStartSub").textContent = state.calendar.draftStart ? tr("calStartSub") : tr("startDate");
     byId("calEndSub").textContent = state.calendar.draftEnd ? tr("calEndSub") : tr("selectReturnDate");
     const calendarStatus = byId("calendarStatus");
+    const needsQueue = Boolean(selectedConsole && !activeSpecial() && !hasRecentAvailabilitySnapshot());
     if(!selectedConsole && !state.calendar.fromOrder){
       calendarStatus.className = "hint calendar-status-error";
       calendarStatus.innerHTML = `<span>${esc(tr("chooseConsoleFirst"))}</span><button class="btn availability-retry" type="button" data-cal-choose-console>${esc(tr("chooseConsoleButton"))}</button>`;
-    }else if(!state.availability.loading && (state.availability.error || !hasRecentAvailabilitySnapshot())){
+    }else if(!state.availability.loading && needsQueue){
       calendarStatus.className = "hint calendar-status-error";
-      calendarStatus.innerHTML = `<span>${esc(tr("queueError"))}</span><button class="btn availability-retry" type="button" data-availability-retry>${tr("retryQueue")}</button>`;
+      calendarStatus.textContent = tr("queueError");
     }else{
       calendarStatus.className = "hint";
       calendarStatus.textContent = state.availability.loading
@@ -10410,7 +10412,12 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       {cls:"ring-blue", label:tr("calEndDay")}
     ].map(item => `<span><i class="${esc(item.cls || "")}" style="${item.color ? `background:${item.color}` : ""}"></i>${esc(item.label)}</span>`).join("");
     const apply = byId("calendarApply");
-    apply.disabled = !(Number.isFinite(days) && days >= 3 && rangeAvailable && specialDatesOk(state.calendar.draftStart, state.calendar.draftEnd, dateLock));
+    const retry = byId("calendarRetry");
+    apply.classList.toggle("hide", needsQueue);
+    retry.classList.toggle("hide", !needsQueue);
+    retry.disabled = state.availability.loading;
+    retry.textContent = tr(state.availability.loading ? (state.availability.retrying ? "checkingAgain" : "checking") : "retryQueue");
+    apply.disabled = !(Number.isFinite(days) && days >= 3 && rangeAvailable && specialDatesOk(state.calendar.draftStart, state.calendar.draftEnd, dateLock)) || needsQueue;
     const selectedDayCount = Number.isFinite(days) && days > 0 ? days : 0;
     apply.textContent = state.lang === "en"
       ? `${tr("confirmRange")} (${selectedDayCount} ${selectedDayCount === 1 ? "day" : "days"} rental)`

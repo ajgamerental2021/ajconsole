@@ -7889,3 +7889,7 @@ paused job shows slightly old numbers rather than an empty section.
 ## 2026-12-03 — Paid rental chat acknowledgement
 
 - In LINE and WhatsApp, private text messages and stickers can open the chat without the payment shortcut. The booking-complete message waits until the verified payment receipt has been accepted on the same channel. Delivery App migration 045 tracks chat activity separately. Deploy Delivery App before the LINE Bot.
+
+## 2026-12-03 — Calendar queue retry
+
+- If the calendar has no recent queue data, its sticky footer shows a retry action in Thai or English. It checks the selected console again in place and restores the normal confirmation button when queue data returns.
