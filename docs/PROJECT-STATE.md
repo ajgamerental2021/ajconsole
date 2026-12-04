@@ -1,3 +1,9 @@
+## 2026-12-04 — FAQ: same-day receipt question
+
+- New built-in FAQ right under the 1–2 day question: "เริ่มเช่าวันนี้ จะได้รับเครื่องภายในวันนี้เลยไหม?" / "If my rental starts today, will I receive the equipment today?" Thai and English. normalizeFaq keeps one copy in place, like the rental-day count question.
+- Tests 508/508; checked both languages in the FAQ popup at 390 px.
+- **Deploy:** website only.
+
 ## 2026-12-04 — Payment request balance, device name in email, identity link retry (DA 39c4b3e, 8af8503, 7c2f9f6; Bot 4923f11, a4af1cb)
 
 - **Payment request with an on-delivery part:** sending it records the whole outstanding amount in ยอดโอนก่อนส่ง when that field is empty, so the pay-now payment leaves the on-delivery amount. Thai and English.
