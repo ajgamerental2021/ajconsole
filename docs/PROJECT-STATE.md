@@ -1,3 +1,11 @@
+## 2026-12-04 — Payment request balance, device name in email, identity link retry (DA 39c4b3e, 8af8503, 7c2f9f6; Bot 4923f11, a4af1cb)
+
+- **Payment request with an on-delivery part:** sending it records the whole outstanding amount in ยอดโอนก่อนส่ง when that field is empty, so the pay-now payment leaves the on-delivery amount. Thai and English.
+- **Confirmation email:** the subject and rented-device row use the Inventory device name, not the unit code. The payment summary page and card use the same name.
+- **Identity link:** the Bot asks the Delivery App again on a missed answer, and the page retries twice before showing the error.
+- **Tests:** Bot 951/951; DA backend suites green after the 01–04/12 changes.
+- **Deploy:** DA backend (39c4b3e, 8af8503, 7c2f9f6), then the Bot (4923f11, a4af1cb).
+
 ## 2026-12-01 — Reservation fees and rental-day FAQ
 
 - Website Admin → Pricing stores separate Thai and international reservation fees through the Bot's authenticated reservation settings. Defaults are ฿200 and ฿1,000.
