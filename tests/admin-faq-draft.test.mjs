@@ -46,7 +46,7 @@ test('the panel redraw keeps drafts, and a sync does not overwrite them', () => 
 
 test('the travel question is always in the FAQ, in Thai and English, once', () => {
   const ctx = vm.createContext({});
-  vm.runInContext(['RENTAL_CHANGE_FAQ', 'TRAVEL_FAQ', 'DELIVERY_FAQS', 'COUNT_RENTAL_DAYS_FAQ', 'DELIVERY_PROCESS_FAQ', 'RESERVATION_FAQ', 'BALANCE_PAYMENT_FAQ', 'PAYMENT_METHODS_FAQ', 'CASH_FAQ', 'GAMES_UPDATE_FAQ', 'DEPOSIT_RETURN_QUESTION', 'NO_CONTRACT_FAQ', 'IDENTITY_HOW_FAQ', 'AGE_FAQ'].map(constant).join('\n')
+  vm.runInContext(['RENTAL_CHANGE_FAQ', 'TRAVEL_FAQ', 'DELIVERY_FAQS', 'COUNT_RENTAL_DAYS_FAQ', 'SAME_DAY_START_FAQ', 'DELIVERY_PROCESS_FAQ', 'RESERVATION_FAQ', 'BALANCE_PAYMENT_FAQ', 'PAYMENT_METHODS_FAQ', 'CASH_FAQ', 'GAMES_UPDATE_FAQ', 'DEPOSIT_RETURN_QUESTION', 'NO_CONTRACT_FAQ', 'IDENTITY_HOW_FAQ', 'AGE_FAQ'].map(constant).join('\n')
     + source.slice(source.indexOf('  const DEFAULT_FAQ = ['), source.indexOf('\n  ];', source.indexOf('  const DEFAULT_FAQ = [')) + 5)
     + fn('normalizeFaq') + ';this.normalizeFaq = normalizeFaq; this.TRAVEL_FAQ = TRAVEL_FAQ;', ctx);
   const stored = [
@@ -65,7 +65,7 @@ test('the travel question is always in the FAQ, in Thai and English, once', () =
 
 test('"ต้องโอนจองไหม" is rewritten and "ชำระส่วนที่เหลืออย่างไร" sits right under it (TH/EN)', () => {
   const ctx = vm.createContext({});
-  vm.runInContext(['RENTAL_CHANGE_FAQ', 'TRAVEL_FAQ', 'DELIVERY_FAQS', 'COUNT_RENTAL_DAYS_FAQ', 'DELIVERY_PROCESS_FAQ', 'RESERVATION_FAQ', 'BALANCE_PAYMENT_FAQ', 'PAYMENT_METHODS_FAQ', 'CASH_FAQ', 'GAMES_UPDATE_FAQ', 'DEPOSIT_RETURN_QUESTION', 'NO_CONTRACT_FAQ', 'IDENTITY_HOW_FAQ', 'AGE_FAQ'].map(constant).join('\n')
+  vm.runInContext(['RENTAL_CHANGE_FAQ', 'TRAVEL_FAQ', 'DELIVERY_FAQS', 'COUNT_RENTAL_DAYS_FAQ', 'SAME_DAY_START_FAQ', 'DELIVERY_PROCESS_FAQ', 'RESERVATION_FAQ', 'BALANCE_PAYMENT_FAQ', 'PAYMENT_METHODS_FAQ', 'CASH_FAQ', 'GAMES_UPDATE_FAQ', 'DEPOSIT_RETURN_QUESTION', 'NO_CONTRACT_FAQ', 'IDENTITY_HOW_FAQ', 'AGE_FAQ'].map(constant).join('\n')
     + source.slice(source.indexOf('  const DEFAULT_FAQ = ['), source.indexOf('\n  ];', source.indexOf('  const DEFAULT_FAQ = [')) + 5)
     + fn('normalizeFaq') + ';this.normalizeFaq = normalizeFaq;', ctx);
   const stored = [
@@ -92,7 +92,7 @@ test('"ต้องโอนจองไหม" is rewritten and "ชำระ�
 
 test('"คืนค่าประกันเมื่อไหร่" becomes "คืนค่าประกันเมื่อไหร่และอย่างไร?" / "When and how is the deposit returned?", answer kept', () => {
   const ctx = vm.createContext({});
-  vm.runInContext(['RENTAL_CHANGE_FAQ', 'TRAVEL_FAQ', 'DELIVERY_FAQS', 'COUNT_RENTAL_DAYS_FAQ', 'DELIVERY_PROCESS_FAQ', 'RESERVATION_FAQ', 'BALANCE_PAYMENT_FAQ', 'PAYMENT_METHODS_FAQ', 'CASH_FAQ', 'GAMES_UPDATE_FAQ', 'DEPOSIT_RETURN_QUESTION', 'NO_CONTRACT_FAQ', 'IDENTITY_HOW_FAQ', 'AGE_FAQ'].map(constant).join('\n')
+  vm.runInContext(['RENTAL_CHANGE_FAQ', 'TRAVEL_FAQ', 'DELIVERY_FAQS', 'COUNT_RENTAL_DAYS_FAQ', 'SAME_DAY_START_FAQ', 'DELIVERY_PROCESS_FAQ', 'RESERVATION_FAQ', 'BALANCE_PAYMENT_FAQ', 'PAYMENT_METHODS_FAQ', 'CASH_FAQ', 'GAMES_UPDATE_FAQ', 'DEPOSIT_RETURN_QUESTION', 'NO_CONTRACT_FAQ', 'IDENTITY_HOW_FAQ', 'AGE_FAQ'].map(constant).join('\n')
     + source.slice(source.indexOf('  const DEFAULT_FAQ = ['), source.indexOf('\n  ];', source.indexOf('  const DEFAULT_FAQ = [')) + 5)
     + fn('normalizeFaq') + ';this.normalizeFaq = normalizeFaq;', ctx);
   const answerEn = 'Once all equipment is returned and inspected, the deposit will be refunded the same day via Thai bank transfer or Wise for international customers.';
@@ -113,7 +113,7 @@ test('"คืนค่าประกันเมื่อไหร่" becomes 
 // ID card on the Thai page, the passport on the English page.
 test('"ยืนยันตัวตนยังไง?" is right above the no-identity question, once, TH/EN with example photos', () => {
   const ctx = vm.createContext({});
-  vm.runInContext(['RENTAL_CHANGE_FAQ', 'TRAVEL_FAQ', 'DELIVERY_FAQS', 'COUNT_RENTAL_DAYS_FAQ', 'DELIVERY_PROCESS_FAQ', 'RESERVATION_FAQ', 'BALANCE_PAYMENT_FAQ', 'PAYMENT_METHODS_FAQ', 'CASH_FAQ', 'GAMES_UPDATE_FAQ', 'DEPOSIT_RETURN_QUESTION', 'NO_CONTRACT_FAQ', 'IDENTITY_HOW_FAQ', 'AGE_FAQ'].map(constant).join('\n')
+  vm.runInContext(['RENTAL_CHANGE_FAQ', 'TRAVEL_FAQ', 'DELIVERY_FAQS', 'COUNT_RENTAL_DAYS_FAQ', 'SAME_DAY_START_FAQ', 'DELIVERY_PROCESS_FAQ', 'RESERVATION_FAQ', 'BALANCE_PAYMENT_FAQ', 'PAYMENT_METHODS_FAQ', 'CASH_FAQ', 'GAMES_UPDATE_FAQ', 'DEPOSIT_RETURN_QUESTION', 'NO_CONTRACT_FAQ', 'IDENTITY_HOW_FAQ', 'AGE_FAQ'].map(constant).join('\n')
     + source.slice(source.indexOf('  const DEFAULT_FAQ = ['), source.indexOf('\n  ];', source.indexOf('  const DEFAULT_FAQ = [')) + 5)
     + fn('normalizeFaq') + ';this.normalizeFaq = normalizeFaq;', ctx);
   const list = ctx.normalizeFaq([
@@ -137,4 +137,31 @@ test('"ยืนยันตัวตนยังไง?" is right above the no-
   assert.match(source, /selfie: \{file:"selfie-example-en\.png", button:"🖼️ Example: selfie with passport"/);
   assert.match(fn('showIdentityFaqExample'), /data-identity-example-close>\$\{en \? "Close" : "ปิด"\}<\/button>/);
   assert.equal((source.match(/: f\.kind === IDENTITY_HOW_FAQ\.kind \? identityFaqExampleButtons\(\)/g) || []).length, 2, 'on the page and in the FAQ popup');
+});
+
+test('"เริ่มเช่าวันนี้ จะได้รับเครื่องภายในวันนี้เลยไหม?" sits right under the 1–2 day question, once, in Thai and English', () => {
+  const ctx = vm.createContext({});
+  vm.runInContext(['RENTAL_CHANGE_FAQ', 'TRAVEL_FAQ', 'DELIVERY_FAQS', 'COUNT_RENTAL_DAYS_FAQ', 'SAME_DAY_START_FAQ', 'DELIVERY_PROCESS_FAQ', 'RESERVATION_FAQ', 'BALANCE_PAYMENT_FAQ', 'PAYMENT_METHODS_FAQ', 'CASH_FAQ', 'GAMES_UPDATE_FAQ', 'DEPOSIT_RETURN_QUESTION', 'NO_CONTRACT_FAQ', 'IDENTITY_HOW_FAQ', 'AGE_FAQ'].map(constant).join('\n')
+    + source.slice(source.indexOf('  const DEFAULT_FAQ = ['), source.indexOf('\n  ];', source.indexOf('  const DEFAULT_FAQ = [')) + 5)
+    + fn('normalizeFaq') + ';this.normalizeFaq = normalizeFaq;', ctx);
+  const stored = [
+    {qTh: 'อายุไม่ถึง 20 ปีบริบูรณ์ เช่าได้ไหม?', aTh: 'x', qEn: 'Under 20?', aEn: 'x'},
+    {qTh: 'เช่าแค่ 1 หรือ 2 วัน ได้ไหม ?', aTh: 'ต้องขออภัยด้วยครับ เรามีขั้นต่ำ 3 วัน', qEn: 'Can I rent for just 1 or 2 days?', aEn: 'Sorry, the minimum is 3 days.'},
+    {qTh: 'เวลาส่ง-รับคืนเครื่อง', aTh: 'x', qEn: 'Delivery and return pickup times', aEn: 'x'},
+  ];
+  const list = ctx.normalizeFaq(stored);
+  const at = list.findIndex((f) => f.kind === 'same-day-start');
+  assert.equal(list.filter((f) => f.kind === 'same-day-start').length, 1);
+  assert.match(list[at - 1].qTh, /^เช่าแค่ 1 หรือ 2 วัน/, 'right under the 1–2 day question');
+  assert.equal(list[at].qTh, 'เริ่มเช่าวันนี้ จะได้รับเครื่องภายในวันนี้เลยไหม?');
+  assert.equal(list[at].aTh, 'เริ่มเช่าวันไหน ทางร้านจะจัดส่งและลูกค้าจะได้รับเครื่องภายในวันนั้นเลยครับ');
+  assert.equal(list[at].qEn, 'If my rental starts today, will I receive the equipment today?');
+  assert.match(list[at].aEn, /we deliver on that day and you receive the equipment the same day/);
+  const again = ctx.normalizeFaq(list);
+  assert.equal(again.filter((f) => f.kind === 'same-day-start').length, 1, 'normalising again adds no second copy');
+  assert.equal(again.findIndex((f) => f.kind === 'same-day-start'), at, 'and keeps its place');
+  const fallback = ctx.normalizeFaq([]);
+  assert.equal(fallback.filter((f) => f.kind === 'same-day-start').length, 1, 'the default list has it too');
+  const min = fallback.findIndex((f) => /^ขั้นต่ำเช่ากี่วัน/.test(f.qTh));
+  if (min >= 0) assert.equal(fallback[min + 1].kind, 'same-day-start');
 });

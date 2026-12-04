@@ -140,7 +140,7 @@ test('the games pill reads "รวม 10 เกม" / "Incl. 10 games" and is ne
 
 test('FAQ "อัปเดตรายการเกมได้ไหม?": yes, and what a list sent after hours does to the delivery (TH/EN)', () => {
   const ctx = vm.createContext({});
-  vm.runInContext(['RENTAL_CHANGE_FAQ', 'TRAVEL_FAQ', 'DELIVERY_FAQS', 'COUNT_RENTAL_DAYS_FAQ', 'DELIVERY_PROCESS_FAQ', 'RESERVATION_FAQ', 'BALANCE_PAYMENT_FAQ', 'PAYMENT_METHODS_FAQ', 'CASH_FAQ', 'GAMES_UPDATE_FAQ', 'DEPOSIT_RETURN_QUESTION', 'NO_CONTRACT_FAQ', 'IDENTITY_HOW_FAQ', 'AGE_FAQ'].map(constant).join('\n')
+  vm.runInContext(['RENTAL_CHANGE_FAQ', 'TRAVEL_FAQ', 'DELIVERY_FAQS', 'COUNT_RENTAL_DAYS_FAQ', 'SAME_DAY_START_FAQ', 'DELIVERY_PROCESS_FAQ', 'RESERVATION_FAQ', 'BALANCE_PAYMENT_FAQ', 'PAYMENT_METHODS_FAQ', 'CASH_FAQ', 'GAMES_UPDATE_FAQ', 'DEPOSIT_RETURN_QUESTION', 'NO_CONTRACT_FAQ', 'IDENTITY_HOW_FAQ', 'AGE_FAQ'].map(constant).join('\n')
     + constant('DEFAULT_FAQ') + fn('normalizeFaq') + ';this.normalizeFaq = normalizeFaq;', ctx);
   const list = ctx.normalizeFaq([
     {qTh: 'มีเกมติดตั้งมาในเครื่องเลยไหม', aTh: 'มี', qEn: 'Are games installed?', aEn: 'Yes'},
