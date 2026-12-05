@@ -1,3 +1,18 @@
+## 2026-12-05 — Render bandwidth over the 5 GB plan (Bot 5b66777, DA 087f526, website 2ad2c6b)
+
+- Render emailed on 05/12 that the workspace used all 5 GB of included bandwidth. Extra usage is billed at $0.15/GB and the count resets on the 1st.
+- **What one visit used:** a first website visit pulled about 4.4 MB. About 2.3 MB came from Render (website about 1.5 MB, Bot about 0.8 MB). The Bot's 300 KB logo loaded four times per visit, three of them from the rental-terms frame. Images had max-age=0.
+- **LINE cards:** a 1 MB Krungthai mark (payment cards) and 1.5–1.9 MB game-account pictures went out in LINE cards.
+- **Fixes:**
+  - Every served image is shrunk and kept small by tests.
+  - Bot /assets and DA /c/assets images are cached for a day.
+  - The Wise QR is unchanged.
+- **Owner, in the Render dashboard:**
+  1. See which service uses the most bandwidth.
+  2. On the website static site, add the header `/assets/*` → `Cache-Control: public, max-age=604800`.
+  3. Optionally move the website to Cloudflare Pages (free bandwidth; the domain is already on Cloudflare).
+- **Deploy:** Bot, DA backend, website.
+
 ## 2026-12-05 — Identity photo failures and the "confirmed with different details" dead end (website b92f23c, Bot 8df9f89)
 
 - **Rental ID:** choosing Verify later after a failed photo upload no longer counts as a rental change, so the Rental ID stays.
