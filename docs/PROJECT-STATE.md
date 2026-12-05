@@ -1,3 +1,11 @@
+## 2026-12-05 — Returning-customer prompt, slip account match, quote button hover (DA 02e6bab, Bot 70cfa19, website 821b913)
+
+- **Returning customer:** a customer whose returning discount was verified at booking no longer gets the "tap to confirm" card after paying. The booking welcome follows the receipt by itself, in Thai or English.
+- **Slip check:** when EasySlip cannot tie a slip to a registered account, the masked account printed on the slip is now checked against the shop's accounts. An unmatched slip gets a calm reply ("the shop is checking, the card follows, don't pay again"). The shop alert adds the receiving bank, masked account and checker.
+- **Quick quote:** "calculate delivery" is blue. Both buttons lift on hover, press down on click, and show a focus ring.
+- **Tests:** Bot 955/955, website 508/508, DA welcome test passes.
+- **Deploy:** DA backend (02e6bab), Bot (70cfa19), website (821b913).
+
 ## 2026-12-05 — Same-day delivery time later only; quote buttons (DA e52dbc2, website e67c35e)
 
 - **Same-day delivery time:** a rental-day time set for games, or for a booking made on the delivery day, is now the earliest time and no longer frozen. The edit page offers that time or later, never earlier, and saving refuses earlier times. Thai and English; LINE and WhatsApp use the same page.
