@@ -37,8 +37,6 @@
   .chip.on { border-color:var(--red); color:var(--red); background:#fff5f5; }
   .btn { width:100%; margin-top:12px; padding:13px; border:0; border-radius:12px; background:var(--red); color:#fff; font-size:16px; font-weight:800; font-family:inherit; cursor:pointer; }
   a.btn { display:block; text-align:center; text-decoration:none; }
-  .btn.line { background:#06c755; }
-  .btn.secondary { background:#fff; color:var(--ink); border:1px solid #d7dbe3; }
   .btn[disabled] { opacity:.6; cursor:default; }
   .hint { color:var(--muted); font-size:12.5px; margin:6px 0 0; line-height:1.5; }
   .hint.found { color:#067647; font-weight:700; }
@@ -124,8 +122,6 @@
     <p class="perks" data-t="perks"></p>
     <p class="note" data-t="note"></p>
     <a class="btn book" id="book" href="#" data-t="book"></a>
-    <a class="btn line" id="sendLine" href="#" target="_top" rel="noopener" data-t="sendLine"></a>
-    <button class="btn secondary" id="copy" type="button" data-t="copy"></button>
   </div>
 </div>
 
@@ -157,7 +153,7 @@
       foundPlace: '📍 ส่งไปที่: {place} (กดเพื่อเปิดดูใน Google Maps) — ถ้าไม่ใช่ พิมพ์ใหม่แล้วเลือกจากรายการ',
       quoteBtn: 'คำนวณค่าส่ง', quoting: 'กำลังคำนวณค่าส่ง…', summary: 'สรุปค่าใช้จ่ายโดยประมาณ',
       rental: 'ค่าเช่า', deposit: 'ค่าประกัน (คืนเมื่อคืนเครื่อง)', depositNoId: 'ค่าประกัน ไม่ยืนยันตัวตน (คืนเมื่อคืนเครื่อง)',
-      book: 'เช็คคิวและจองเครื่องนี้', sendLine: 'ส่งราคานี้ให้ร้านทาง LINE', lineHead: 'สนใจเช่าตามราคานี้ครับ/ค่ะ',
+      book: 'เช็คคิวและจองเครื่องนี้',
       noIdAsk: 'ไม่ยืนยันตัวตน', noIdHint: 'ค่าประกันเพิ่มเป็น {deposit} (ปกติ {normal})',
       delivery: 'ค่าจัดส่งไป-กลับ', vehicle: 'ประเภทรถ', car: 'รถยนต์', moto: 'มอเตอร์ไซค์', deliveryDiscount: 'ส่วนลดค่าจัดส่งจากร้าน',
       outsideMetro: 'นอกพื้นที่กรุงเทพฯและปริมณฑล ใช้รถยนต์ขนส่งทุกกรณี',
@@ -172,8 +168,6 @@
       // than the one a new customer will get.
       perks: '🎁 ลูกค้าเก่าลด 10% · รีวิวลดเพิ่ม — ยืนยันสิทธิได้ตอนกดจอง',
       readyOn: 'พร้อมวันที่', queueClosed: 'ปิดคิวในช่วงเวลานี้',
-      sectionRental: 'ค่าเช่าและค่าประกัน', sectionDelivery: 'ค่าจัดส่ง', bookAt: 'เช็คคิวและจองได้ที่', quoteCode: 'รหัสใบเสนอราคา',
-      copy: 'คัดลอกสรุปราคา', copied: '✓ คัดลอกแล้ว', copyHead: 'AJ เช่าเครื่องเกม · ราคาโดยประมาณ',
       promoAsk: 'เริ่มเช่าวันจันทร์หรืออังคาร (โปร After Work 3 Nights)', promoHint: 'เช่า 3 วัน เริ่มวันจันทร์หรืออังคาร ราคาโปร {price}',
       promoLine: 'โปรโมชั่น After Work 3 Nights (ราคาโปร {price})',
       campaignHint: 'เช่า {days} วัน · ราคาโปร {price}', campaignDates: ' · เริ่มเช่า {start}–{end}', campaignLine: 'โปรโมชั่น {name} (ราคาโปร {price})',
@@ -189,7 +183,7 @@
       foundPlace: '📍 Delivering to: {place} (tap to open in Google Maps). Not right? Type again and choose from the list.',
       quoteBtn: 'Get delivery fee', quoting: 'Getting the delivery fee…', summary: 'Estimated cost',
       rental: 'Rental', deposit: 'Security deposit (refunded on return)', depositNoId: 'Deposit without identity verification (refunded on return)',
-      book: 'Check the queue and book this', sendLine: 'Send this quote to AJ on LINE', lineHead: 'I am interested in renting at this price.',
+      book: 'Check the queue and book this',
       noIdAsk: 'No identity verification', noIdHint: 'The deposit goes up to {deposit} (normally {normal})',
       delivery: 'Round-trip delivery', vehicle: 'Vehicle', car: 'Car', moto: 'Motorcycle', deliveryDiscount: 'AJ delivery discount',
       outsideMetro: 'Outside Bangkok and the surrounding provinces, both delivery trips use a car.',
@@ -201,8 +195,6 @@
       note: 'An estimate including the selected promotion. Returning-customer and review discounts are not included, and the queue is not checked. The delivery fee is today\'s price and may change by the time of booking.',
       perks: '🎁 Returning customers save 10% · reviews save more — claim them when you book',
       readyOn: 'Available from', queueClosed: 'Queue closed during this period',
-      sectionRental: 'Rental and deposit', sectionDelivery: 'Delivery', bookAt: 'Check the queue and book:', quoteCode: 'Quote code',
-      copy: 'Copy the quote', copied: '✓ Copied', copyHead: 'AJ Game Rental · estimated price',
       promoAsk: 'Starts on a Monday or Tuesday (After Work 3 Nights)', promoHint: '3 days starting Monday or Tuesday, promo price {price}',
       promoLine: 'After Work 3 Nights promotion (promo price {price})',
       campaignHint: '{days}-day rental · promo price {price}', campaignDates: ' · rental start {start}–{end}', campaignLine: '{name} promotion (promo price {price})',
@@ -425,8 +417,8 @@
     var noId = $('noId').checked;
     var deposit = noId ? noIdDepositFor(normalDeposit, !!terms.bundle, selected()) : normalDeposit;
     var tier = tierOf(n, terms.rate, terms.weekly);
-    // Each row: label, amount, how it is styled here, and what it is (for the
-    // copied text's emoji and the LINE card).
+    // Each row: label, amount, how it is styled here, and
+    // the row kind (rent, delivery, discount ...).
     var out = [[t('rental') + ' ' + terms.name + ' · ' + n + ' ' + t('dayUnit') + (tier ? ' (' + tier + ')' : ''), money(rent), '', 'rent']];
     var total = rent + deposit;
     // The promotion is on the console's own rental, as on the booking site.
@@ -643,64 +635,14 @@
     }, extra || {});
     try { fetch(API + '/api/analytics/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true }); } catch (e) {}
   }
-  // The copied / LINE text: a heading, the money in sections, the total on a
-  // line of its own, then the discounts to claim and where to book.
-  var ROW_EMOJI = { rent: '🎮', promo: '🏷️', extra: '➕', deposit: '🔒', delivery: '🚚', discount: '🏷️', pay: '✅' };
-  var RULE = '━━━━━━━━━━━━';
   function bookUrl() {
     var c = selected();
     return c ? 'https://ajgamerental.com/?consoleId=' + encodeURIComponent(c.id) + '&lang=' + lang + '&utm_source=quick_quote'
       + (quotedMapsLink && quote ? '&maps=' + encodeURIComponent(quotedMapsLink) : '') : '';
   }
-  function quoteText() {
-    var L = lines();
-    if (!L) return '';
-    var money_ = L.rows.filter(function (r) { return r[3] !== 'delivery' && r[3] !== 'discount' && r[3] !== 'pay'; });
-    var delivery = L.rows.filter(function (r) { return r[3] === 'delivery' || r[3] === 'discount' || r[3] === 'pay'; });
-    var item = function (r) { return (ROW_EMOJI[r[3]] || '•') + ' ' + r[0] + ': ' + r[1]; };
-    var out = ['🧮 ' + t('copyHead'), RULE, '💵 ' + t('sectionRental')].concat(money_.map(item));
-    out.push('', '🚚 ' + t('sectionDelivery'));
-    out = out.concat(delivery.length ? delivery.map(item) : ['• ' + t('deliveryNone')]);
-    out.push(RULE, '💰 ' + (quote ? t('total') : t('totalNoDelivery')) + ': ' + money(L.total), RULE, t('perks'));
-    if (bookUrl()) out.push('📅 ' + t('bookAt') + ' ' + bookUrl());
-    return out.join('\n');
-  }
-  // A code for this exact quote (QQ-XXXXXX), new whenever the quote changes.
-  // It ends the LINE message; the Bot finds the saved quote by it and answers
-  // with the quote as a card.
-  var CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  var quoteCode = '', codedText = '';
-  function codeFor(text) {
-    if (text === codedText && quoteCode) return quoteCode;
-    var bytes = new Uint8Array(6);
-    try { crypto.getRandomValues(bytes); } catch (e) { for (var i = 0; i < 6; i++) bytes[i] = Math.floor(Math.random() * 256); }
-    quoteCode = 'QQ-' + Array.prototype.map.call(bytes, function (b) { return CODE_CHARS[b % CODE_CHARS.length]; }).join('');
-    codedText = text;
-    return quoteCode;
-  }
-  function savedQuote() {
-    var L = lines();
-    if (!L) return null;
-    return {
-      id: codeFor(quoteText()), lang: lang, source: SOURCE, deviceName: L.c.name || L.c.nameEn, days: L.n,
-      rows: L.rows.map(function (r) { return { label: r[0], value: r[1], kind: r[3] || '' }; }),
-      totalLabel: quote ? t('total') : t('totalNoDelivery'), total: money(L.total), deliveryIncluded: !!quote, bookUrl: bookUrl(), mapsUrl: chosenPlace ? quotedMapsLink : ''
-    };
-  }
-  // AJ's LIFF app (its id from the Bot): LINE signs the customer in, and the
-  // Bot sends the quote card into their chat with the shop. Without it, the
-  // quote goes as a typed LINE message with its code, as before.
-  var liffId = '';
-  fetch(API + '/api/config', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; })
-    .then(function (config) { liffId = /^\d+-[A-Za-z0-9]+$/.test(String(config && config.liffId || '')) ? config.liffId : ''; renderLinks(); })
-    .catch(function () {});
+  // The booking button carries the device (and the quoted place) to the booking page.
   function renderLinks() {
     $('book').href = bookUrl() || '#';
-    var text = quoteText();
-    var code = codeFor(text);
-    $('sendLine').href = liffId
-      ? 'https://liff.line.me/' + liffId + '/?qq=' + encodeURIComponent(code) + '&lang=' + lang
-      : 'https://line.me/R/oaMessage/%40ajgame/?' + encodeURIComponent(t('lineHead') + '\n\n' + text + '\n\n🔖 ' + t('quoteCode') + ' ' + code);
   }
   // A device chosen for the page: ?device= or the booking page's card button.
   var wantedDevice = String(params.get('device') || '');
@@ -713,21 +655,6 @@
     quote = null; picked = []; $('bundle').value = '';
     renderAddOns(); render();
   }
-  function saveForLine() {
-    var body = savedQuote();
-    if (!body) return;
-    try { fetch(API + '/api/quick-quote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true }); } catch (e) {}
-  }
-  function copyText() {
-    var L = lines();
-    if (!L) return;
-    track('quick_quote_copied');
-    var text = quoteText() + '\n\nℹ️ ' + t('note');
-    var done = function () { $('copy').textContent = t('copied'); setTimeout(function () { $('copy').textContent = t('copy'); }, 1800); };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () {});
-    else { var el = document.createElement('textarea'); el.value = text; document.body.appendChild(el); el.select(); try { document.execCommand('copy'); done(); } catch (e) {} document.body.removeChild(el); }
-  }
-
   $('lang').addEventListener('click', function () { lang = lang === 'th' ? 'en' : 'th'; applyLanguage(); });
   $('device').addEventListener('change', function () { quote = null; picked = []; $('bundle').value = ''; renderAddOns(); render(); scheduleAutoQuote(300); });
   $('bundle').addEventListener('change', function () { quote = null; render(); scheduleAutoQuote(300); });
@@ -771,7 +698,6 @@
     render();
   });
   $('noId').addEventListener('change', render);
-  $('copy').addEventListener('click', copyText);
   // In the booking page's pop-up the booking carries on right there: the
   // pop-up closes and step 1 opens with this device (and bundle) chosen. On
   // its own the page opens the booking page in the same tab.
@@ -787,7 +713,6 @@
       place: quote && chosenPlace ? { name: chosenPlace.name || '', address: chosenPlace.address || '', lat: chosenPlace.lat, lng: chosenPlace.lng, lang: chosenPlace.lang || lang, link: quotedMapsLink } : null
     }, '*');
   });
-  $('sendLine').addEventListener('click', function () { saveForLine(); track('quick_quote_line_clicked'); });
 
   applyLanguage();
   track('quick_quote_opened');

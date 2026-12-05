@@ -7,7 +7,7 @@ const page = readFileSync(new URL('../quote/index.html', import.meta.url), 'utf8
 
 test('the quick quote lives on the booking site at /quote/, calling the Bot for the live parts', () => {
   assert.match(page, /var API = 'https:\/\/aj-line-oa-bot\.onrender\.com';/);
-  for (const path of ['delivery/quote', 'analytics/event', 'quick-quote']) assert.ok(page.includes(`fetch(API + '/api/${path}'`), path);
+  for (const path of ['delivery/quote', 'analytics/event']) assert.ok(page.includes(`fetch(API + '/api/${path}'`), path);
   assert.match(page, /<meta name="robots" content="noindex,nofollow">/);
 });
 
@@ -78,13 +78,12 @@ test('every PS5 bundle without identity verification holds ฿15,000', () => {
   assert.match(page, /noIdDepositFor\(normalDeposit, !!terms\.bundle, selected\(\)\)/);
 });
 
-test('book and LINE buttons, and anonymous events for the analytics page', () => {
+test('the book button, and anonymous events for the analytics page', () => {
   assert.match(page, /https:\/\/ajgamerental\.com\/\?consoleId=/);
-  assert.match(page, /https:\/\/line\.me\/R\/oaMessage\/%40ajgame\/\?/);
-  for (const event of ['quick_quote_opened', 'quick_quote_calculated', 'quick_quote_book_clicked', 'quick_quote_line_clicked', 'quick_quote_copied', 'quick_quote_delivery_failed']) {
+  for (const event of ['quick_quote_opened', 'quick_quote_calculated', 'quick_quote_book_clicked', 'quick_quote_delivery_failed']) {
     assert.ok(page.includes(`'${event}'`), event);
   }
-  assert.doesNotMatch(page.slice(page.indexOf('function track('), page.indexOf('function quoteText(')), /\$\('maps'\)|mapsUrl|\.phone\b/, 'no map link or phone in the events');
+  assert.doesNotMatch(page.slice(page.indexOf('function track('), page.indexOf('function bookUrl(')), /\$\('maps'\)|mapsUrl|\.phone\b/, 'no map link or phone in the events');
 });
 
 test('a Logitech G29, alone or in the PS5 + Logitech G29 bundle, is quoted for a car', () => {
@@ -97,15 +96,18 @@ test('under the total: the returning and review discounts are named, claimed on 
   assert.match(page, /<div id="rows"><\/div>\n    <p class="perks" data-t="perks"><\/p>/);
   assert.match(page, /perks: '🎁 ลูกค้าเก่าลด 10% · รีวิวลดเพิ่ม — ยืนยันสิทธิได้ตอนกดจอง'/);
   assert.match(page, /perks: '🎁 Returning customers save 10% · reviews save more — claim them when you book'/);
-  assert.match(page, /money\(L\.total\), RULE, t\('perks'\)\)/, 'in the copied / LINE text too');
   assert.doesNotMatch(page, /id="returning"|id="review"/, 'no tick boxes: nothing is discounted on this page');
 });
 
-test('the page: a code per quote at the end of the LINE message, saved as LINE opens', () => {
-  assert.match(page, /'\\n\\n🔖 ' \+ t\('quoteCode'\) \+ ' ' \+ code\);/);
-  assert.match(page, /\$\('sendLine'\)\.addEventListener\('click', function \(\) \{ saveForLine\(\);/);
-  assert.match(page, /fetch\(API \+ '\/api\/quick-quote', \{ method: 'POST'[^\n]*keepalive: true \}\)/);
-  assert.match(page, /var CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';/);
+// 05/12/2026 (owner): no "send this price on LINE" and no "copy the quote";
+// booking is the one way on from the price, in Thai and English.
+test('the price leads to booking only: no LINE or copy button, nor their code (TH/EN)', () => {
+  assert.doesNotMatch(page, /id="sendLine"|id="copy"/);
+  assert.doesNotMatch(page, /sendLine:|lineHead:|copyHead:|quoteCode:|copied:/);
+  assert.doesNotMatch(page, /oaMessage|liff\.line\.me|\/api\/quick-quote|\/api\/config|navigator\.clipboard/);
+  assert.match(page, /<p class="note" data-t="note"><\/p>\n    <a class="btn book" id="book" href="#" data-t="book"><\/a>\n  <\/div>/);
+  assert.match(page, /book: 'เช็คคิวและจองเครื่องนี้'/);
+  assert.match(page, /book: 'Check the queue and book this'/);
 });
 
 test('the booking page\'s order: brand, then its own order, then the higher rate', () => {
@@ -135,12 +137,6 @@ test('a shared link shows what the page is, not "Google Maps"', () => {
   assert.match(page, /<meta property="og:description" content="เช็คราคาเช่าเครื่องเกมคร่าวๆ ด้วยตัวเอง/);
   assert.match(page, /<meta name="description" content="เช็คราคาเช่าเครื่องเกมคร่าวๆ/);
   assert.ok(page.includes('og:image" content="https://ajgamerental.com/assets/aj-share-logo.jpg"'));
-});
-
-test('"send this price on LINE" goes through AJ\'s LIFF app, which proves the LINE account before the card is sent', () => {
-  assert.match(page, /fetch\(API \+ '\/api\/config'/);
-  assert.match(page, /'https:\/\/liff\.line\.me\/' \+ liffId \+ '\/\?qq=' \+ encodeURIComponent\(code\) \+ '&lang=' \+ lang/);
-  assert.match(page, /id="sendLine" href="#" target="_top"/);
 });
 
 test('a device can be chosen for the page: ?device= or a message from the booking page', () => {
