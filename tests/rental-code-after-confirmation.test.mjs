@@ -38,7 +38,7 @@ test('an older preview request cannot replace an identity or agreement Rental ID
   const ctx = vm.createContext({state, calcSummary:()=>({}), rentalSignature:()=> 'new',
     nextRentalCode:()=>{allocations++; return new Promise(resolve=>{finish=resolve;});},
     saveLocal(){}, renderSummary(){}, SESSION_RENTAL_CODES:new Set(), localStorage:{getItem:()=>null}});
-  vm.runInContext('let rentalCodeRequest=null;'+fn('allocateRentalCodeForDraft', true),ctx);
+  vm.runInContext('let rentalCodeRequest=null;'+fn('identityChoiceOnly')+fn('allocateRentalCodeForDraft', true),ctx);
   const request = ctx.allocateRentalCodeForDraft();
   state.calc.demoIdentityFor = 'AJ-20261006-R0060';
   finish('AJ-20261006-R0070');
@@ -88,4 +88,61 @@ test('a saved checkout from the older site recovers only the identity-choice mis
   assert.equal(saves, 1);
   state.calc.end = '2026-10-13';
   assert.throws(() => ctx.confirmedRentalCodeForPayment({}), /rental_details_changed/);
+});
+
+// 05/12/2026 (AJ-20261205-R0044): the photos failed, the agreement was filed
+// under the ID, the renter chose Verify later as the page said, and was told
+// the rental "was confirmed with different details" with no way on.
+test('Verify later after a failed photo upload keeps the Rental ID; a real change offers a new ID, never a dead end (TH/EN)', async () => {
+  const code = 'AJ-20261205-R0044';
+  const sig = (nocon) => ['N2', '2026-12-06', '2026-12-09', '', '', '', '', 'later', nocon ? 'nocon' : '', '', '', ''].join('|');
+  let allocations = 0;
+  const state = {calc:{rentalCode:code, rentalCodeSig:sig(false), demoOrderOpen:false, demoOrderCode:'', demoIdentityFor:'', demoAgreementFor:code}};
+  let current = sig(true);
+  const ctx = vm.createContext({state, calcSummary:()=>({}), rentalSignature:()=>current, activeSpecial:()=>false,
+    nextRentalCode:async()=>{allocations++; return 'AJ-20261205-R0099';},
+    saveLocal(){}, renderSummary(){}, SESSION_RENTAL_CODES:new Set(), localStorage:{getItem:()=>null}});
+  vm.runInContext('let rentalCodeRequest=null;'+fn('identityChoiceOnly')+fn('allocateRentalCodeForDraft', true),ctx);
+  assert.equal(await ctx.allocateRentalCodeForDraft(), code, 'same Rental ID after Verify later');
+  assert.equal(state.calc.rentalCodeSig, sig(true));
+  assert.equal(allocations, 0);
+  // A different console is a real change: still refused, the popup then offers a new ID.
+  current = sig(true).replace('N2', 'PS5');
+  await assert.rejects(ctx.allocateRentalCodeForDraft(), /rental_details_changed/);
+  const popup = fn('showRentalChangedPopup');
+  assert.match(popup, /const unconfirmed = !state\.calc\.confirmedRental && !state\.calc\.demoOrderOpen;/);
+  assert.match(popup, /data-rental-changed-restart/);
+  assert.match(popup, /Continue with a new Rental ID/);
+  assert.match(popup, /ดำเนินการต่อด้วยรหัสใหม่/);
+  assert.match(popup, /Message AJ on WhatsApp/);
+  assert.match(popup, /ทักร้านทาง WhatsApp/);
+  assert.match(source, /if\(event\.target\.closest\("\[data-rental-changed-restart\]"\)\)\{ await restartRentalWithNewCode\(\); return; \}/);
+  const restart = fn('restartRentalWithNewCode', true);
+  for (const field of ['rentalCode', 'rentalCodeSig', 'demoOrderCode', 'demoAgreementFor', 'demoIdentityFor']) {
+    assert.match(restart, new RegExp(`state\\.calc\\.${field} = "";`), field);
+  }
+});
+
+test('every identity upload failure says why and what to do, in Thai and English', () => {
+  const ctx = vm.createContext({state:{lang:'en'}, tr:(key) => key});
+  vm.runInContext(fn('identityUploadProblemText') + ';this.text = identityUploadProblemText;', ctx);
+  const cases = {
+    identity_images_invalid: /could not read one of the photos/,
+    identity_storage_unavailable: /photo storage did not answer/,
+    identity_upload_limit: /reached its photo limit/,
+    booking_context_not_found: /lost its connection/,
+    identity_upload_timeout: /connection dropped/,
+  };
+  for (const [code, pattern] of Object.entries(cases)) {
+    ctx.state.lang = 'en';
+    const en = ctx.text(new Error(code));
+    assert.match(en, pattern, code);
+    assert.match(en, new RegExp(`\\[${code}\\]$`), `${code}: the code for AJ`);
+    ctx.state.lang = 'th';
+    const th = ctx.text(new Error(code));
+    assert.match(th, /[\u0E00-\u0E7F]/, `${code}: Thai`);
+    assert.doesNotMatch(th, /[A-Za-z]{6,} [A-Za-z]{4,}/, `${code}: no English sentence in Thai`);
+  }
+  ctx.state.lang = 'en';
+  assert.equal(ctx.text(new Error('identity_image_decode_failed')), 'identityPhotoDecode');
 });

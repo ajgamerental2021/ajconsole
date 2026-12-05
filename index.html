@@ -6623,6 +6623,32 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     }
     return false;
   }
+  // Why the identity photos did not go, and what to do, TH/EN (05/12/2026:
+  // R0044 saw one message for every failure and could only say "the system
+  // won't accept it"). The code in brackets lets AJ look it up.
+  function identityUploadProblemText(error){
+    const en = state.lang === "en";
+    const code = String(error?.code || error?.message || "").trim();
+    const later = en ? " Or choose Verify later: you can book now and send the photos afterwards." : " หรือเลือกยืนยันตัวตนภายหลัง: จองต่อได้เลย แล้วค่อยส่งรูปทีหลัง";
+    let text;
+    if(code === "identity_image_decode_failed") return tr("identityPhotoDecode");
+    else if(code === "identity_images_invalid") text = en
+      ? "AJ could not read one of the photos. Take a new photo with the camera, or send a screenshot of the photo (JPG or PNG), then tap Send again."
+      : "ระบบอ่านรูปใดรูปหนึ่งไม่ได้ กรุณาถ่ายรูปใหม่ด้วยกล้อง หรือแคปหน้าจอรูปนั้น (JPG หรือ PNG) แล้วกดส่งอีกครั้ง";
+    else if(code === "identity_storage_unavailable") text = en
+      ? "Your photos are fine: AJ's photo storage did not answer just now. Your photos are still here; tap Send again in a minute."
+      : "รูปของคุณไม่มีปัญหา ระบบเก็บรูปของร้านไม่ตอบชั่วคราว รูปยังอยู่ครบ กดส่งอีกครั้งในอีกสักครู่";
+    else if(code === "identity_upload_limit") text = en
+      ? "This booking has reached its photo limit. Choose Verify later to finish booking; AJ sends you a link to add the photos."
+      : "รายการนี้ส่งรูปครบจำนวนครั้งแล้ว กรุณาเลือกยืนยันตัวตนภายหลังเพื่อจองให้เสร็จ ร้านจะส่งลิงก์ให้ส่งรูปภายหลัง";
+    else if(/^(booking_context_not_found|invalid_booking_context|identity_context_unavailable)$/.test(code)) text = en
+      ? "The booking page lost its connection to AJ. Your photos are still here; tap Send again and it reconnects."
+      : "หน้าจองขาดการเชื่อมต่อกับระบบ รูปยังอยู่ครบ กดส่งอีกครั้ง ระบบจะเชื่อมต่อใหม่ให้";
+    else text = en
+      ? "The connection dropped while sending. Your photos are still here; tap Send again (Wi-Fi or a stronger signal helps)."
+      : "สัญญาณหลุดระหว่างส่ง รูปยังอยู่ครบ กดส่งอีกครั้ง (ใช้ Wi-Fi หรือที่สัญญาณดีจะช่วยได้)";
+    return `${text}${code === "identity_upload_limit" ? "" : later}${code ? ` [${code}]` : ""}`;
+  }
   // A refusal in words the renter can act on, and the field it is about.
   function verifyNowProblemFor(error){
     const en = state.lang === "en";
@@ -6646,6 +6672,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     if(code === "identity_storage_unavailable") return {id:"", message:en ? "AJ's photo storage is briefly unavailable. Everything you entered is still here; tap Send again." : "ระบบเก็บรูปขัดข้องชั่วคราว ข้อมูลที่กรอกยังอยู่ครบ กดส่งอีกครั้งได้"};
     if(code === "booking_save_failed" || code === "server_error") return {id:"", message:en ? `AJ could not save this just now (${code}). Everything you entered is still here; tap Send again.` : `ระบบบันทึกไม่สำเร็จชั่วคราว (${code}) ข้อมูลที่กรอกยังอยู่ครบ กดส่งอีกครั้งได้`};
     if(code === "identity_images_invalid") return {id:"verifyNowIdDocument", message:tr("identityPhotoDecode")};
+    if(/^(identity_upload_limit|identity_upload_timeout|identity_upload_not_received|identity_upload_failed|booking_context_not_found)$/.test(code)) return {id:"", message:identityUploadProblemText(error)};
     if(code === "line_connection_required") return {id:"", message:tr("contactLineRequired")};
     return {id:"", message:en ? "Could not send — the connection or AJ's system did not answer. Everything you entered is still here; tap Send again." : "ส่งไม่สำเร็จ — สัญญาณอินเทอร์เน็ตหรือระบบไม่ตอบ ข้อมูลที่กรอกยังอยู่ครบ กดส่งอีกครั้งได้"};
   }
@@ -10799,6 +10826,23 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     const lineMessage = encodeURIComponent(en
       ? `Hello AJ, I need to change rental ${code} before paying.`
       : `สวัสดีครับ ต้องการแก้ไขรายการเช่า ${code} ก่อนชำระเงิน`);
+    // Not confirmed yet (only an agreement or photos went under the ID): a
+    // new Rental ID for the details shown now is the way on, never a dead end.
+    const unconfirmed = !state.calc.confirmedRental && !state.calc.demoOrderOpen;
+    const whatsappHelp = `https://api.whatsapp.com/send/?phone=${encodeURIComponent(CONFIG.whatsappPhone)}&text=${lineMessage}`;
+    if(unconfirmed){
+      const body = `
+      <p>${esc(en
+        ? `Rental ${code} is not confirmed yet, and its details changed after the agreement was sent. Tap “Continue with a new Rental ID”: AJ issues a new ID for the details on this page and you sign again. Nothing has been paid.`
+        : `รายการเช่า ${code} ยังยืนยันไม่เสร็จ และรายละเอียดเปลี่ยนหลังส่งสัญญาแล้ว กด “ดำเนินการต่อด้วยรหัสใหม่” ระบบจะออกรหัสการเช่าใหม่ตามรายละเอียดในหน้านี้ และเซ็นสัญญาอีกครั้ง ยังไม่มีการชำระเงิน`)}</p>
+      <div class="queue-retry-actions rental-changed-actions">
+        <a class="btn" href="${esc(`${CONFIG.lineOaMessageUrl}?${lineMessage}`)}" target="_blank" rel="noopener">${esc(en ? "Message AJ on LINE" : "ทักร้านทาง LINE")}</a>
+        <a class="btn" href="${esc(whatsappHelp)}" target="_blank" rel="noopener">${esc(en ? "Message AJ on WhatsApp" : "ทักร้านทาง WhatsApp")}</a>
+        <button class="btn primary" type="button" data-rental-changed-restart>${esc(en ? "Continue with a new Rental ID" : "ดำเนินการต่อด้วยรหัสใหม่")}</button>
+      </div>`;
+      showModal(en ? "Continue your booking" : "จองต่อ", body, {relocalize:() => showRentalChangedPopup(rentalChangedRetry)});
+      return;
+    }
     const body = `
       <p>${esc(en
         ? `Rental ${code} was confirmed with different details from what this page shows now, so it cannot be paid as it is. Your identity check and agreement are kept under this Rental ID.`
@@ -10808,14 +10852,36 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       <ol class="rental-changed-steps">
         ${state.calc.confirmedRental ? `<li>${esc(en ? "Tap “Use the confirmed details” to put the rental back as you confirmed it, then pay straight away." : "กด “ใช้รายละเอียดที่ยืนยันไว้” เพื่อกลับไปใช้รายการเดิม แล้วชำระเงินต่อได้ทันที")}</li>` : ""}
         ${needsVerification ? `<li>${esc(en ? "The returning-customer discount needs you to verify again on this device: tap “Verify returning customer”." : "ส่วนลดลูกค้าเก่าต้องยืนยันอีกครั้งบนเครื่องนี้ กด “ยืนยันลูกค้าเก่า”")}</li>` : ""}
-        <li>${esc(en ? `If you really want different details, message AJ on LINE with your Rental ID ${code}; the shop will change it for you.` : `หากต้องการเปลี่ยนรายละเอียดจริง ทักร้านทาง LINE พร้อมรหัสการเช่า ${code} ร้านจะแก้ไขให้`)}</li>
+        <li>${esc(en ? `If you really want different details, message AJ on LINE or WhatsApp with your Rental ID ${code}; the shop will change it for you.` : `หากต้องการเปลี่ยนรายละเอียดจริง ทักร้านทาง LINE หรือ WhatsApp พร้อมรหัสการเช่า ${code} ร้านจะแก้ไขให้`)}</li>
       </ol>
       <div class="queue-retry-actions rental-changed-actions">
         <a class="btn" href="${esc(`${CONFIG.lineOaMessageUrl}?${lineMessage}`)}" target="_blank" rel="noopener">${esc(en ? "Message AJ on LINE" : "ทักร้านทาง LINE")}</a>
+        <a class="btn" href="${esc(whatsappHelp)}" target="_blank" rel="noopener">${esc(en ? "Message AJ on WhatsApp" : "ทักร้านทาง WhatsApp")}</a>
         ${needsVerification ? `<button class="btn" type="button" data-rental-changed-verify>${esc(en ? "Verify returning customer" : "ยืนยันลูกค้าเก่า")}</button>` : ""}
         ${state.calc.confirmedRental ? `<button class="btn primary" type="button" data-rental-changed-restore>${esc(en ? "Use the confirmed details" : "ใช้รายละเอียดที่ยืนยันไว้")}</button>` : ""}
       </div>`;
     showModal(en ? "Your rental details changed" : "รายละเอียดการเช่าไม่ตรงกับที่ยืนยันไว้", body, {relocalize:() => showRentalChangedPopup(rentalChangedRetry)});
+  }
+  // The unconfirmed rental starts again under a new Rental ID. Photos sent
+  // under the old ID are asked for again; nothing was paid under it.
+  async function restartRentalWithNewCode(){
+    const previousCode = String(state.calc.rentalCode || "");
+    if(state.calc.demoIdentityFor && state.calc.demoIdentityFor === previousCode) demoProfile.identityUploaded = false;
+    state.calc.rentalCode = "";
+    state.calc.rentalCodeSig = "";
+    state.calc.demoOrderCode = "";
+    state.calc.demoAgreementFor = "";
+    state.calc.demoIdentityFor = "";
+    state.calc.confirmedRental = null;
+    state.calc.beamPaymentLink = "";
+    state.calc.beamPaymentKey = "";
+    state.calc.beamPaymentExpiresAt = "";
+    saveLocal();
+    closeModal();
+    if(previousCode) void releaseBookingHold(previousCode);
+    const retry = rentalChangedRetry;
+    rentalChangedRetry = null;
+    if(retry) await retry();
   }
   async function useConfirmedRentalAndRetry(){
     const matched = restoreConfirmedRental();
@@ -10924,9 +10990,24 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     try { return await request.promise; }
     finally { if(rentalCodeRequest === request) rentalCodeRequest = null; }
   }
+  // Only the identity choice moved (verify now, verify later, no verification):
+  // the deposit changes, the rental does not, so its Rental ID stays
+  // (05/12/2026: R0044's photos failed, the renter chose Verify later as told,
+  // and was refused because an agreement was already filed under the ID).
+  function identityChoiceOnly(previous, current){
+    const before = String(previous || "").split("|");
+    const after = String(current || "").split("|");
+    return before.length === 12 && after.length === 12
+      && before.every((value, index) => index === 8 || (activeSpecial() && index >= 9) || value === after[index]);
+  }
   async function allocateRentalCodeForDraft(summary=calcSummary()){
     const sig = rentalSignature(summary);
     if(state.calc.rentalCode && state.calc.rentalCodeSig === sig) return state.calc.rentalCode;
+    if(state.calc.rentalCode && identityChoiceOnly(state.calc.rentalCodeSig, sig)){
+      state.calc.rentalCodeSig = sig;
+      saveLocal();
+      return state.calc.rentalCode;
+    }
     // Identity photos or an agreement may already be filed under this Rental ID.
     // Never silently allocate another ID when the customer continues to pay.
     if(state.calc.demoOrderOpen || state.calc.demoOrderCode || state.calc.demoIdentityFor
@@ -12195,7 +12276,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       ]);
       if(identitySent.status === "rejected"){
         console.error("Identity upload failed", identitySent.reason);
-        showDemoProgressProblem(identitySent.reason?.message === "identity_image_decode_failed" ? tr("identityPhotoDecode") : (state.lang === "en" ? "The identity images could not be sent. Your selected photos are still here; tap Send again, or choose Verify later." : "ส่งรูปยืนยันตัวตนไม่สำเร็จ รูปที่เลือกยังอยู่ กดส่งอีกครั้งหรือเลือกยืนยันตัวตนภายหลัง"), state.calc.step, {retryConfirm:true, field:"demoIdDocument"});
+        showDemoProgressProblem(identityUploadProblemText(identitySent.reason), state.calc.step, {retryConfirm:true, field:"demoIdDocument"});
         return;
       }
       if(agreementSaved.status === "rejected"){
@@ -18983,6 +19064,7 @@ We apologize for the inconvenience and hope everyone stays safe.`
       if(event.target.closest("[data-queue-retry-continue]")){ await retryQueueAndConfirm(); return; }
       if(event.target.closest("[data-progress-retry-confirm]")){ closeModal(); await confirmDemoOrder(); return; }
       if(event.target.closest("[data-rental-changed-restore]")){ await useConfirmedRentalAndRetry(); return; }
+      if(event.target.closest("[data-rental-changed-restart]")){ await restartRentalWithNewCode(); return; }
       if(event.target.closest("[data-rental-changed-verify]")){ closeModal(); openReturningEligibility(); return; }
       if(event.target.closest("[data-progress-problem-close]")){ closeModal(); focusProgressProblem(); return; }
       if(event.target.closest("[data-booking-problem-dismiss]")){ closeModal(); return; }

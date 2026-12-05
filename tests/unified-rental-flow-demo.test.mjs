@@ -328,7 +328,8 @@ test('identity and agreement uploads finish or offer a retry without reloading s
   assert.match(html, /bookingFetch\(`\$\{CONFIG\.apiBase\}\/api\/booking-context\/\$\{encodeURIComponent\(contextToken\)\}\/agreement`[\s\S]*?\}, 60000\)/);
   assert.match(html, /bookingFetch\(endpoint, \{method:"POST", cache:"no-store", headers:\{"Content-Type":"application\/json"\}, body\}, 60000\)/);
   assert.match(html, /data-progress-retry-confirm/);
-  assert.match(html, /Your selected photos are still here; tap Send again/);
+  assert.match(html, /Your photos are still here; tap Send again/);
+  assert.match(html, /showDemoProgressProblem\(identityUploadProblemText\(identitySent\.reason\), state\.calc\.step, \{retryConfirm:true, field:"demoIdDocument"\}\)/);
 });
 
 test('the About page can be edited by the shop and read by everyone', () => {
