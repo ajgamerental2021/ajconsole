@@ -154,3 +154,15 @@ test('the equipment list never waits on the pricing API, and neither request can
   assert.match(page, /if \(attempt < 2\) return setTimeout/, 'the catalogue retries');
   assert.match(page, /var CACHE_KEY = 'aj-quote-catalogue-v1';/, 'the last good list is kept on the device');
 });
+
+// 05/12/2026: "คำนวณค่าส่ง" and "เช็คคิวและจองเครื่องนี้" were the same red; the
+// calculate button is outlined, the booking button solid, larger and shadowed.
+test('calculate and book look different, and booking stands out (TH/EN)', () => {
+  assert.match(page, /<button class="btn secondary" id="quote" type="button" data-t="quoteBtn"><\/button>/);
+  assert.match(page, /<a class="btn book" id="book" href="#" data-t="book"><\/a>/);
+  assert.match(page, /\.btn\.secondary \{ background:#fff; color:var\(--red\); border:2px solid var\(--red\); \}/);
+  const book = page.match(/\.btn\.book \{([^}]*)\}/);
+  assert.ok(book, 'the booking button has its own style');
+  assert.match(book[1], /font-size:18px/);
+  assert.match(book[1], /box-shadow:/);
+});
