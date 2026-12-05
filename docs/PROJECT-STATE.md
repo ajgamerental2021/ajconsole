@@ -1,3 +1,10 @@
+## 2026-12-06 — Weekly audit done
+
+- Report: delivery-app `backend/audit-reports/2026-12-06.md` (Profile → weekly audit).
+- Tests: Bot 957/957, website 512/512, DA backend 200/200 scripts, both tsc pass.
+- Fix: DA 94c79b5 (staff app dependency update). Owner decisions remain open (see the report).
+- **Deploy:** DA web app picks up 94c79b5 from main; Android gets it on the next build.
+
 ## 2026-12-05 — Render bandwidth over the 5 GB plan (Bot 5b66777, DA 087f526, website 2ad2c6b)
 
 - Render emailed on 05/12 that the workspace used all 5 GB of included bandwidth. Extra usage is billed at $0.15/GB and the count resets on the 1st.
