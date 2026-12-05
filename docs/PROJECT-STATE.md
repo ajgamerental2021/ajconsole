@@ -1,3 +1,12 @@
+## 2026-12-05 — Identity photo failures and the "confirmed with different details" dead end (website b92f23c, Bot 8df9f89)
+
+- **Rental ID:** choosing Verify later after a failed photo upload no longer counts as a rental change, so the Rental ID stays.
+- **Real changes:** a rental that is not yet confirmed and whose details really changed is offered "Continue with a new Rental ID", with LINE and WhatsApp contact.
+- **Photo failures:** each failure now tells the renter the reason and what to do, in Thai and English, with the error code.
+- **Bot:** only a pair stored on Drive counts towards the three uploads per booking. The shop gets a LINE alert with the reason when an upload fails.
+- **Tests:** website 511/511, Bot 955/955.
+- **Deploy:** Bot (8df9f89), then the website (b92f23c).
+
 ## 2026-12-05 — FAQ: Admin edits kept; reservation fee note (website b194823)
 
 - **Admin FAQ:** saving replaced every built-in question with the copy in the code, so edits such as "ต้องโอนจองไหม?" disappeared. An edited question is now marked as the shop's and keeps its words. Its position stays fixed. Untouched built-ins still follow the code.
