@@ -165,3 +165,38 @@ test('"เริ่มเช่าวันนี้ จะได้รับเ
   const min = fallback.findIndex((f) => /^ขั้นต่ำเช่ากี่วัน/.test(f.qTh));
   if (min >= 0) assert.equal(fallback[min + 1].kind, 'same-day-start');
 });
+
+// 05/12/2026: an edit to a built-in question ("ต้องโอนจองไหม?") was replaced by
+// the code's copy the moment Admin saved it. Edited built-ins now keep the
+// shop's words; untouched ones still follow the code.
+test('Admin edits to built-in questions are kept; the reservation answer says the fee comes off the rent (TH/EN)', () => {
+  const ctx = vm.createContext({});
+  vm.runInContext(['RENTAL_CHANGE_FAQ', 'TRAVEL_FAQ', 'DELIVERY_FAQS', 'COUNT_RENTAL_DAYS_FAQ', 'SAME_DAY_START_FAQ', 'DELIVERY_PROCESS_FAQ', 'RESERVATION_FAQ', 'BALANCE_PAYMENT_FAQ', 'PAYMENT_METHODS_FAQ', 'CASH_FAQ', 'GAMES_UPDATE_FAQ', 'DEPOSIT_RETURN_QUESTION', 'NO_CONTRACT_FAQ', 'IDENTITY_HOW_FAQ', 'AGE_FAQ'].map(constant).join('\n')
+    + source.slice(source.indexOf('  const DEFAULT_FAQ = ['), source.indexOf('\n  ];', source.indexOf('  const DEFAULT_FAQ = [')) + 5)
+    + fn('normalizeFaq') + ';this.normalizeFaq = normalizeFaq;', ctx);
+  const plain = ctx.normalizeFaq([]);
+  const reservation = plain.find((f) => f.kind === 'reservation');
+  assert.match(reservation.aTh, /\n\nโดยค่าจองจะนำไปหักจากค่าเช่า ไม่ใช่ค่าใช้จ่ายเพิ่มเติม$/);
+  assert.match(reservation.aEn, /\n\nThe reservation fee is deducted from your rental fee\. It is not an extra charge\.$/);
+  // An unedited saved copy still follows the code.
+  const stale = ctx.normalizeFaq([{ kind: 'reservation', qTh: 'ต้องโอนจองไหม?', aTh: 'เก่า', qEn: 'Do I need to pay to reserve?', aEn: 'old' }]);
+  assert.equal(stale.find((f) => f.kind === 'reservation').aTh, reservation.aTh);
+  // Edited in Admin: kept, in place, through save and reload.
+  const edited = plain.map((f) => f.kind === 'reservation' ? { ...f, aTh: 'ข้อความร้าน', aEn: 'Shop words', custom: true }
+    : f.kind === 'count-rental-days' ? { ...f, aEn: 'Shop count words', custom: true } : f);
+  for (const list of [ctx.normalizeFaq(edited), ctx.normalizeFaq(JSON.parse(JSON.stringify(ctx.normalizeFaq(edited))))]) {
+    const r = list.find((f) => f.kind === 'reservation');
+    assert.equal(r.aTh, 'ข้อความร้าน');
+    assert.equal(r.aEn, 'Shop words');
+    assert.equal(r.custom, true);
+    assert.equal(list.filter((f) => f.kind === 'reservation').length, 1);
+    assert.equal(list[list.indexOf(r) + 1].kind, 'balance-payment', 'still followed by the balance question');
+    const count = list.filter((f) => f.kind === 'count-rental-days');
+    assert.equal(count.length, 1);
+    assert.equal(count[0].aEn, 'Shop count words');
+    assert.equal(count[0].aTh, plain.find((f) => f.kind === 'count-rental-days').aTh, 'the field not edited is the code\'s');
+  }
+  // Saving marks what changed; the draft reader does too.
+  assert.match(fn('saveFaqFromAdmin'), /if\(value !== String\(item\[key\] \|\| ""\)\.trim\(\)\) item\.custom = true;/);
+  assert.match(fn('readFaqDraftIntoState'), /item\.custom = true;/);
+});
