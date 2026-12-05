@@ -1,3 +1,11 @@
+## 2026-12-05 — Same-day delivery time later only; quote buttons (DA e52dbc2, website e67c35e)
+
+- **Same-day delivery time:** a rental-day time set for games, or for a booking made on the delivery day, is now the earliest time and no longer frozen. The edit page offers that time or later, never earlier, and saving refuses earlier times. Thai and English; LINE and WhatsApp use the same page.
+- **Card button:** the place-only button reads "แก้ไขเวลาและสถานที่ส่ง" / "Edit delivery time & place".
+- **Quick quote:** "calculate delivery" is outlined again (1d79a6b had dropped its style). "Check the queue and book" is solid, larger and shadowed.
+- **Tests:** DA games-before-delivery 18 checks and 17 related suites pass; website 508/508.
+- **Deploy:** DA backend (e52dbc2), then the website (e67c35e).
+
 ## 2026-12-05 — Quick quote: booking button only
 
 - The rental/delivery calculator (`/quote/`, also the booking page's pop-up) no longer has "send this price on LINE" or "copy the quote", in Thai and English. "Check the queue and book this" stays.
