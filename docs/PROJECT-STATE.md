@@ -1,3 +1,9 @@
+## 2026-12-05 — Quick quote: booking button only
+
+- The rental/delivery calculator (`/quote/`, also the booking page's pop-up) no longer has "send this price on LINE" or "copy the quote", in Thai and English. "Check the queue and book this" stays.
+- Tests 507/507; checked the page loads in both languages without errors.
+- **Deploy:** website only. The Bot's `/api/quick-quote` stays for links already sent.
+
 ## 2026-12-04 — FAQ: same-day receipt question
 
 - New built-in FAQ right under the 1–2 day question: "เริ่มเช่าวันนี้ จะได้รับเครื่องภายในวันนี้เลยไหม?" / "If my rental starts today, will I receive the equipment today?" Thai and English. normalizeFaq keeps one copy in place, like the rental-day count question.
