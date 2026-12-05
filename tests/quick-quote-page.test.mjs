@@ -160,7 +160,13 @@ test('the equipment list never waits on the pricing API, and neither request can
 test('calculate and book look different, and booking stands out (TH/EN)', () => {
   assert.match(page, /<button class="btn secondary" id="quote" type="button" data-t="quoteBtn"><\/button>/);
   assert.match(page, /<a class="btn book" id="book" href="#" data-t="book"><\/a>/);
-  assert.match(page, /\.btn\.secondary \{ background:#fff; color:var\(--red\); border:2px solid var\(--red\); \}/);
+  // 05/12/2026: calculate is blue, not white or red.
+  assert.match(page, /\.btn\.secondary \{ background:linear-gradient\(180deg, #1f6feb, #1554c0\); color:#fff;/);
+  // Hover lifts, press pushes, keyboard focus is ringed; reduced motion is respected.
+  assert.match(page, /\.btn:not\(\[disabled\]\):hover \{ transform:translateY\(-2px\); filter:brightness\(1\.08\); \}/);
+  assert.match(page, /\.btn:not\(\[disabled\]\):active \{/);
+  assert.match(page, /\.btn:focus-visible \{ outline:/);
+  assert.match(page, /prefers-reduced-motion: reduce/);
   const book = page.match(/\.btn\.book \{([^}]*)\}/);
   assert.ok(book, 'the booking button has its own style');
   assert.match(book[1], /font-size:18px/);

@@ -41,8 +41,17 @@
   /* Two jobs, two looks (05/12/2026): "calculate delivery" is a step on the
      way, outlined; "check the queue and book" is where the page leads, solid
      and larger. */
-  .btn.secondary { background:#fff; color:var(--red); border:2px solid var(--red); }
+  .btn.secondary { background:linear-gradient(180deg, #1f6feb, #1554c0); color:#fff; border:0; box-shadow:0 4px 12px rgba(21,84,192,.3); }
   .btn.book { padding:16px; font-size:18px; background:linear-gradient(180deg, #e0101f, #b0000f); box-shadow:0 6px 16px rgba(201,0,18,.35); }
+  /* Pointing at a button lifts and brightens it, pressing pushes it down, and
+     a keyboard focus gets a ring (05/12/2026). */
+  .btn { transition:transform .15s ease, box-shadow .15s ease, filter .15s ease; }
+  .btn:not([disabled]):hover { transform:translateY(-2px); filter:brightness(1.08); }
+  .btn.secondary:not([disabled]):hover { box-shadow:0 8px 18px rgba(21,84,192,.45); }
+  .btn.book:not([disabled]):hover { box-shadow:0 10px 24px rgba(201,0,18,.5); }
+  .btn:not([disabled]):active { transform:translateY(1px) scale(.99); filter:brightness(.95); }
+  .btn:focus-visible { outline:3px solid #ffb020; outline-offset:3px; }
+  @media (prefers-reduced-motion: reduce) { .btn { transition:none; } .btn:not([disabled]):hover, .btn:not([disabled]):active { transform:none; } }
   .hint { color:var(--muted); font-size:12.5px; margin:6px 0 0; line-height:1.5; }
   .hint.found { color:#067647; font-weight:700; }
   .hint.found a { color:inherit; text-decoration:underline; text-underline-offset:2px; }
