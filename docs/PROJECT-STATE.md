@@ -1,3 +1,11 @@
+## 2026-12-05 — FAQ: Admin edits kept; reservation fee note (website b194823)
+
+- **Admin FAQ:** saving replaced every built-in question with the copy in the code, so edits such as "ต้องโอนจองไหม?" disappeared. An edited question is now marked as the shop's and keeps its words. Its position stays fixed. Untouched built-ins still follow the code.
+- **Reservation answer:** after a blank line, "โดยค่าจองจะนำไปหักจากค่าเช่า ไม่ใช่ค่าใช้จ่ายเพิ่มเติม" / "The reservation fee is deducted from your rental fee. It is not an extra charge."
+- **Tests:** 509/509; checked the FAQ popup in both languages.
+- **Weekly audit:** still runs Sunday 00:30 Bangkok in the main session. Next run 06/12.
+- **Deploy:** website only.
+
 ## 2026-12-05 — Returning-customer prompt, slip account match, quote button hover (DA 02e6bab, Bot 70cfa19, website 821b913)
 
 - **Returning customer:** a customer whose returning discount was verified at booking no longer gets the "tap to confirm" card after paying. The booking welcome follows the receipt by itself, in Thai or English.
