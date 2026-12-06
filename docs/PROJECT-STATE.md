@@ -1,3 +1,12 @@
+## 2026-12-06 — Identity follow-ups: shop review of updates, reminders, expired-document check at booking (Bot 7cd56b4, DA ab09745, website d63183f)
+
+- **Shop review:** photos a renter sends from My details now wait for review. Booking Log and Customers have the 🪪 panel with approve and request-new-photos (a reason is required). The renter is told on LINE, WhatsApp and email. Code: DA `services/identityOnFileService.ts`, `identityUpdateService.ts`, `identityNotice.ts`.
+- **Reminders:** only for returning renters with a paid open booking, when the document or the yearly update falls due within 30 days. Sent once per date. Code: DA `services/identityUpdateReminder.ts`.
+- **Booking:** the Bot checks the document expiry itself and refuses `identity_document_expired` (`services/identity-document-gate.js`). The page asks a covered renter with no date on file for it once.
+- **Removed photos** open the update, after the server confirms with the Bot.
+- **Tests:** Bot 971/971, website 516/516, DA `test:identity-on-file` plus 19 related suites, both tsc pass.
+- **Deploy:** Bot 7cd56b4, then DA ab09745, then the website d63183f.
+
 ## 2026-12-06 — Booking Log: deposit switch button no longer fills the card (DA 6f5c2a5)
 
 - The "no-verification deposit" button in Booking Log reused a row style (`actionFull`). In the column card it took the card's full height. It now has its own compact style, and `test:identity-deposit` guards it.
