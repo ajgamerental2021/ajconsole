@@ -1,3 +1,16 @@
+## 2026-12-06 — Identity verification entry points; all customer links on app.ajgamerental.com (DA 7714d50, b46418a; Bot 9fac8a4)
+
+- **Customer links:** every link sent to customers is on app.ajgamerental.com. Bot `env.customerBaseUrl` covers the identity follow-up, payment method, no-contract terms, contract PDFs, rental terms, the game-picker link and broadcast clicks. The DA relays those Bot pages. The WhatsApp LIFF form stays on the Bot, because LINE checks the LIFF endpoint's address.
+- **My rental:** every open rental still owing identity photos shows "Verify identity". On the no-verification deposit the button reads "Verify identity to lower the deposit".
+- **Shop sends the verify link:** by LINE, WhatsApp or email.
+- **Shop deposit switch:** the shop can put a rental on the no-verification deposit, which lets it dispatch. The hold stays, so photos sent later are still reviewed. Approving the photos restores the standard deposit and emails the renter (Thai and English).
+- **Open:** identity photos in My details, with updates allowed after one year or document expiry. This waits on the owner's answers.
+- **Tests:**
+  - Bot 963/963.
+  - DA: test:customer-link-relay, test:identity-deposit and 45 related suites.
+  - Relay checked against the live Bot.
+- **Deploy:** DA 7714d50 (live, checked), then Bot 9fac8a4, then DA b46418a.
+
 ## 2026-12-06 — Weekly audit done
 
 - Report: delivery-app `backend/audit-reports/2026-12-06.md` (Profile → weekly audit).
