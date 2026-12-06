@@ -1,3 +1,8 @@
+## 2026-12-06 — Booking Log: deposit switch button no longer fills the card (DA 6f5c2a5)
+
+- The "no-verification deposit" button in Booking Log reused a row style (`actionFull`). In the column card it took the card's full height. It now has its own compact style, and `test:identity-deposit` guards it.
+- **Deploy:** DA web app picks up 6f5c2a5 from main.
+
 ## 2026-12-06 — My details: identity photos view-only; update yearly or after expiry (Bot a0136e8, DA 11620b9, website 7ffb8af)
 
 - **My details** (My rental, link and LIFF): a verified renter sees their own document photo and selfie, view only. Sources: their own update, a rental the shop approved, or their signed agreement. Code: DA `services/identityOnFileService.ts`.
