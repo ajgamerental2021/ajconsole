@@ -1,3 +1,11 @@
+## 2026-12-06 — My details: identity photos view-only; update yearly or after expiry (Bot a0136e8, DA 11620b9, website 7ffb8af)
+
+- **My details** (My rental, link and LIFF): a verified renter sees their own document photo and selfie, view only. Sources: their own update, a rental the shop approved, or their signed agreement. Code: DA `services/identityOnFileService.ts`.
+- **Update photos:** opens once a year after the latest photos, or when the document has expired. An expired document is flagged as needed before the next rental. The shop is alerted on each update.
+- **Booking page:** the Bot answers `document_expired` for a still-valid agreement on an expired document, so the page asks for the new one.
+- **Tests:** Bot 969/969, website 514/514, DA `test:identity-on-file` plus related suites, both tsc pass.
+- **Deploy:** Bot a0136e8, then DA 11620b9; the website is independent.
+
 ## 2026-12-06 — Identity verification entry points; all customer links on app.ajgamerental.com (DA 7714d50, b46418a; Bot 9fac8a4)
 
 - **Customer links:** every link sent to customers is on app.ajgamerental.com. Bot `env.customerBaseUrl` covers the identity follow-up, payment method, no-contract terms, contract PDFs, rental terms, the game-picker link and broadcast clicks. The DA relays those Bot pages. The WhatsApp LIFF form stays on the Bot, because LINE checks the LIFF endpoint's address.
