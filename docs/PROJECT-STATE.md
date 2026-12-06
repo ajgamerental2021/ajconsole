@@ -1,3 +1,13 @@
+## 2026-12-06 — Identity updates: LINE cards and the renter's receipt (DA 5eb997e)
+
+- **Request new photos:** the renter gets a LINE card. Its button opens My details with the update form open (`?identity=update`); WhatsApp and email carry the same link.
+- **After the renter sends new photos:** a "sent, AJ is checking" card on LINE, plus the "received" template on WhatsApp, and email.
+- **Approval:** also sent as a card.
+- **Shop panel:** refreshes every 30 seconds.
+- Code: DA `services/identityNotice.ts`.
+- **Tests:** DA `test:identity-on-file` plus 6 related suites, tsc pass.
+- **Deploy:** DA 5eb997e only.
+
 ## 2026-12-06 — Identity follow-ups: shop review of updates, reminders, expired-document check at booking (Bot 7cd56b4, DA ab09745, website d63183f)
 
 - **Shop review:** photos a renter sends from My details now wait for review. Booking Log and Customers have the 🪪 panel with approve and request-new-photos (a reason is required). The renter is told on LINE, WhatsApp and email. Code: DA `services/identityOnFileService.ts`, `identityUpdateService.ts`, `identityNotice.ts`.
