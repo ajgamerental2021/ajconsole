@@ -26,6 +26,7 @@ test('the name already on the rental passes on the payment-link page in either l
       demoLegalNameValid: (name) => (lang === 'en' ? /^[A-Za-z .'-]+$/ : /^[฀-๿ .'-]+$/).test(name),
       demoPhoneValid: () => true, demoRefundProblems: () => [{id: 'demoRefundBank', message: 'bank'}],
       demoEmailValid: () => true, demoEmailMessage: () => '', validDemoMapsLink: () => true,
+      coveredExpiryNeeded: () => false,
     });
     vm.runInContext(fn('demoStep2Problems') + ';this.run = demoStep2Problems;', ctx);
     return JSON.parse(JSON.stringify(ctx.run().map((p) => p.id)));
