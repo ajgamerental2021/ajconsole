@@ -1,3 +1,11 @@
+## 2026-12-07 — My rental: Rental Terms and the game list open in a popup (DA ca3016b)
+
+- "View Rental Terms" and "View game list" open in one popup with ✕ and Close (TH/EN), so the page no longer reloads.
+- The terms open with `embed=1` on app.ajgamerental.com.
+- After an answer in the game list, closing the popup refreshes My rental.
+- **Tests:** DA `test:my-rental-popups`, `test:my-rental-link`, `test:game-installation`.
+- **Deploy:** DA ca3016b only.
+
 ## 2026-12-06 — Identity updates: LINE cards and the renter's receipt (DA 5eb997e)
 
 - **Request new photos:** the renter gets a LINE card. Its button opens My details with the update form open (`?identity=update`); WhatsApp and email carry the same link.
