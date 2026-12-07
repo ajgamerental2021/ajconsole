@@ -1,3 +1,13 @@
+## 2026-12-07 — My rental: a customer sees only their own rentals (DA 39f03dc)
+
+- A first-time customer's My rental showed someone else's old open rental.
+- Matching is now strict:
+  - A rental with no phone matches by name only when the full name is spelled exactly and no other phone or LINE account carries it.
+  - A shared contract name joins two phone numbers only when no ID number contradicts it.
+- Every match other than the customer's own phone is logged with its rule.
+- **Tests:** DA `test:my-rental-ownership` plus 19 suites that use the matcher.
+- **Deploy:** DA 39f03dc only.
+
 ## 2026-12-07 — My rental: Rental Terms and the game list open in a popup (DA ca3016b)
 
 - "View Rental Terms" and "View game list" open in one popup with ✕ and Close (TH/EN), so the page no longer reloads.
