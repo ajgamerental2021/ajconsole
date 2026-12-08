@@ -1,3 +1,9 @@
+## 2026-12-08 — Queue cards show the rental length collapsed (DA 10bd18e)
+
+- "📅 เช่า N วัน · start → return" under the device on collapsed delivery/return cards. `frontend/src/utils/rentalDaysLabel.ts` in DA.
+- **Tests:** DA `test:queue-card-days` 7/7.
+- **Deploy:** DA 10bd18e only.
+
 ## 2026-12-08 — Delivery balance card: pay-timing as two lines (DA a8e4693)
 
 - Owner's wording, TH/EN: "pay now or at handover in front of the driver", a blank line, then "never take it first and pay later". `PAY_TIMING_PARTS` in DA `services/deliveryMessage.ts`; used by the LINE card, text copy/WhatsApp and trip page.
