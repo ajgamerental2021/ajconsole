@@ -1,3 +1,9 @@
+## 2026-12-08 — Private review page (encrypted) and self-hosted Sarabun font
+
+- `contract-review-089ff379aa9beb2ba893.html`: owner-only page, noindex. Page code is public; its content is AES-GCM encrypted and opens only with the private link the owner holds (key in the URL fragment, never committed). Comments and report settings stay in the owner's browser (localStorage), with JSON backup/import. PDFs are printed by the browser; the key is removed from the URL while printing.
+- `assets/fonts/sarabun/` (OFL): Sarabun 400/600/700 woff2, about 32 KB each.
+- **Tests:** website 516/516.
+
 ## 2026-12-08 — Queue cards show the rental length collapsed (DA 10bd18e)
 
 - "📅 เช่า N วัน · start → return" under the device on collapsed delivery/return cards. `frontend/src/utils/rentalDaysLabel.ts` in DA.
