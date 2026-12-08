@@ -1,3 +1,9 @@
+## 2026-12-08 — Delivery balance card: pay-timing as two lines (DA a8e4693)
+
+- Owner's wording, TH/EN: "pay now or at handover in front of the driver", a blank line, then "never take it first and pay later". `PAY_TIMING_PARTS` in DA `services/deliveryMessage.ts`; used by the LINE card, text copy/WhatsApp and trip page.
+- **Tests:** DA `test:promptpay-delivery` 65/65 plus 7 delivery suites.
+- **Deploy:** DA a8e4693 only.
+
 ## 2026-12-08 — Queue cards show the review discounts the customer chose (DA 3dd425e)
 
 - Each delivery/return task carries `reviewDiscounts` (Google Maps / Facebook with amounts), from `reviewDiscountsOf` in DA `services/bookingService.ts`, merged per channel in `groupBookingTasks`.
