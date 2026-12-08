@@ -1,3 +1,10 @@
+## 2026-12-08 — Delivery balance card: pay-timing line in its own box (DA 8f9cb43)
+
+- LINE card TH/EN: the "pay now or at handover" line moved out of the red balance box into a separate amber box below it. Code: `balanceBlock` in DA `services/deliveryMessage.ts`.
+- Text copy and WhatsApp session: a blank line before it. Trip page and its saved image: same separate box.
+- **Tests:** DA `test:promptpay-delivery` 64/64 plus 7 delivery suites.
+- **Deploy:** DA 8f9cb43 only.
+
 ## 2026-12-08 — Delivery balance card: pay now or at handover, never later (DA dba991a)
 
 - One line, TH/EN, under every non-cash balance: the LINE card, its text copy, and the trip page that WhatsApp links to. Code: `PAY_TIMING` in DA `services/deliveryMessage.ts`.
