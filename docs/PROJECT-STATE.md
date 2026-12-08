@@ -1,3 +1,10 @@
+## 2026-12-08 — Queue cards show the review discounts the customer chose (DA 3dd425e)
+
+- Each delivery/return task carries `reviewDiscounts` (Google Maps / Facebook with amounts), from `reviewDiscountsOf` in DA `services/bookingService.ts`, merged per channel in `groupBookingTasks`.
+- Staff app: `components/ReviewDiscountBadge.tsx` on the queue card (collapsed and opened); a marker on the dashboard job list.
+- **Tests:** DA `test:review-discount-tasks` 12/12 plus queue suites.
+- **Deploy:** DA 3dd425e (after 8f9cb43).
+
 ## 2026-12-08 — Delivery balance card: pay-timing line in its own box (DA 8f9cb43)
 
 - LINE card TH/EN: the "pay now or at handover" line moved out of the red balance box into a separate amber box below it. Code: `balanceBlock` in DA `services/deliveryMessage.ts`.
