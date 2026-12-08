@@ -1,3 +1,14 @@
+## 2026-12-08 — Bot exceeded Render's 512 MB memory; fixed (Bot bb51ffd)
+
+- **Cause:** identity watermark copies were made at full resolution. Two 24 MP photos peaked at 716 MB, measured. glibc arena fragmentation also kept growth from being returned.
+- **Fix:**
+  - The watermark copy is now at most 2,400 px, and photos are processed one at a time (`imageTask`).
+  - sharp runs with concurrency 1 and no cache.
+  - Start command: `MALLOC_ARENA_MAX=2 node --max-old-space-size=320`.
+  - `/healthz` reports memory, and a log line is written above 380 MB.
+- **Checked:** live after deploy, RSS 177 MB. Bot tests 975/975.
+- **Deploy:** Bot bb51ffd (live).
+
 ## 2026-12-08 — A paid rental change no longer adds to the balance due; R0114 repaired; #799 reservation ฿500 (DA ca535ce)
 
 - **Cause:** the "balance follows the price" rule (`keepBalanceInStep`) ignored a payment recorded in the same save. Now `balanceAfterPriceMove` subtracts it.
