@@ -1,3 +1,9 @@
+## 2026-12-08 — ชำระค่าจองแล้ว: the amount comes from the payment link the customer opened (DA f4b480f)
+
+- A request sent before the hold remembered its amount still fills the field, from the base amount of the payment link the customer opened (card, e-wallet, PromptPay).
+- A bank-transfer request sent before 08/12 has no stored amount, so the shop types it.
+- **Deploy:** DA f4b480f only.
+
 ## 2026-12-08 — Console Pending: "✅ ชำระค่าจองแล้ว" for bookings waiting for their reservation (DA ff9669c)
 
 - A held booking gets a confirm popup. It shows the amount the customer was asked to pay, editable, with a received-money tick.
