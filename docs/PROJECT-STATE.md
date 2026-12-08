@@ -1,3 +1,12 @@
+## 2026-12-08 — A paid rental change no longer adds to the balance due; R0114 repaired; #799 reservation ฿500 (DA ca535ce)
+
+- **Cause:** the "balance follows the price" rule (`keepBalanceInStep`) ignored a payment recorded in the same save. Now `balanceAfterPriceMove` subtracts it.
+- **One-time repair after boot** (`services/bookingDataRepairs.ts`), with a marker and a shop alert:
+  - Paid changes since 15/11 whose booking is out by exactly the paid amount (R0114: 5,060 → 4,160).
+  - #799's ฿500 reservation recorded for the popup.
+- **Tests:** DA `test:paid-change-balance` plus 71 related suites, tsc pass.
+- **Deploy:** DA ca535ce only.
+
 ## 2026-12-08 — ชำระค่าจองแล้ว: the amount comes from the payment link the customer opened (DA f4b480f)
 
 - A request sent before the hold remembered its amount still fills the field, from the base amount of the payment link the customer opened (card, e-wallet, PromptPay).
