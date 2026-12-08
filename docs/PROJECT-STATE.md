@@ -1,3 +1,11 @@
+## 2026-12-08 — Delivery balance card: pay now or at handover, never later (DA dba991a)
+
+- One line, TH/EN, under every non-cash balance: the LINE card, its text copy, and the trip page that WhatsApp links to. Code: `PAY_TIMING` in DA `services/deliveryMessage.ts`.
+- The QR PromptPay note is shorter.
+- WhatsApp "delivery details" sends the full text inside the 24-hour window.
+- **Tests:** DA `test:promptpay-delivery` 62/62 plus 7 delivery suites.
+- **Deploy:** DA dba991a only.
+
 ## 2026-12-08 — Bot exceeded Render's 512 MB memory; fixed (Bot bb51ffd)
 
 - **Cause:** identity watermark copies were made at full resolution. Two 24 MP photos peaked at 716 MB, measured. glibc arena fragmentation also kept growth from being returned.
