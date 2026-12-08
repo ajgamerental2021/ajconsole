@@ -1,3 +1,12 @@
+## 2026-12-08 — Console Pending: "✅ ชำระค่าจองแล้ว" for bookings waiting for their reservation (DA ff9669c)
+
+- A held booking gets a confirm popup. It shows the amount the customer was asked to pay, editable, with a received-money tick.
+- **On confirm:** the booking moves into Booking, the reservation is recorded as paid, and the balance is kept.
+- **Customer notices:** the confirmation card goes out on LINE and WhatsApp with the reservation shown as paid, and the confirmation email is queued.
+- Code: DA `services/heldReservationPaid.ts`.
+- **Tests:** DA `test:reservation-paid` plus 46 related suites, both tsc pass.
+- **Deploy:** DA ff9669c only. The web app and the backend build from main; Android gets it on the next build.
+
 ## 2026-12-07 — My rental: a customer sees only their own rentals (DA 39f03dc)
 
 - A first-time customer's My rental showed someone else's old open rental.
