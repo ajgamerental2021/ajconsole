@@ -1,3 +1,7 @@
+## 09/12/2026 — Sale-job dispatch settings save; trip page pay button
+
+- DA 35e9cb7: sale jobs' auto-dispatch settings (pickup point, payment) now save; pay button on the trip page is blue with an emoji, TH/EN. Details in DA CHANGELOG.
+
 ## 2026-12-09 — Booking Log: send the booking-confirmed card by hand (DA 009bd53)
 
 - "✅ ส่งการ์ดจองเรียบร้อย" on each booking with a Rental ID sends only the welcome card (`paidRentalWelcomeMessages`' first message), in the renter's language, to linked LINE and opted-in WhatsApp. `sendBookingWelcomeCardManually` in DA `services/paidRentalWelcome.ts`; route `POST /api/payment-summary/send-booking-welcome`.
