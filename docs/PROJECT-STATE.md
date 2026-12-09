@@ -1,3 +1,7 @@
+## 09/12/2026 — Owner/staff roles and audit log (DA a9a3648)
+
+- DA a9a3648: owner/staff roles and who-changed-what log. Details in DA CHANGELOG.
+
 ## 09/12/2026 — Customer chats with AI draft replies (DA 3987546, Bot 390e458)
 
 - DA 3987546 + Bot 390e458: customer chat screen with AI draft replies; staff send. Owner: AI key on Render. Details in DA CHANGELOG.
