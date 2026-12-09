@@ -1,3 +1,7 @@
+## 09/12/2026 — Customers/Inventory already on Postgres; diagnostics fixed (DA e059664)
+
+- DA e059664: bookings/customers/inventory confirmed on Postgres; diagnostics corrected. Expo upgrade pending. Details in DA CHANGELOG.
+
 ## 09/12/2026 — Weekly booking funnel on LINE (Bot)
 
 - Bot: weekly booking funnel report on LINE, Monday 09:00. Details in DA CHANGELOG.
