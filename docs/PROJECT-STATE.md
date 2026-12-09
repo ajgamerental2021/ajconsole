@@ -1,3 +1,7 @@
+## 09/12/2026 — Staff accounts hashed in Postgres; JWT_SECRET required (DA 819c299, 64f2773)
+
+- DA 819c299, 64f2773: staff logins are hashed accounts; passwords removed from code; JWT_SECRET required. Owner: change passwords in Profile. Details in DA CHANGELOG.
+
 ## 09/12/2026 — Guest Mode: one revocable link per driver (DA 183abe7)
 
 - DA 183abe7: Guest Mode now uses a link per driver; staff turn the requirement on in Profile once links are sent. Details in DA CHANGELOG.
