@@ -1,3 +1,7 @@
+## 09/12/2026 — Per-model pages, structured data, sitemap (ajconsole 085b600)
+
+- ajconsole 085b600: per-model pages TH/EN, structured data, sitemap, robots. Owner: Search Console. Details in DA CHANGELOG.
+
 ## 09/12/2026 — Payment return fallback when a site is down (Bot f40cb19)
 
 - Bot f40cb19: payment return falls back when ajgamerental.com or app.ajgamerental.com is down. Details in DA CHANGELOG.
