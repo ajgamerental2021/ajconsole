@@ -1,3 +1,7 @@
+## 09/12/2026 — Customer chats with AI draft replies (DA 3987546, Bot 390e458)
+
+- DA 3987546 + Bot 390e458: customer chat screen with AI draft replies; staff send. Owner: AI key on Render. Details in DA CHANGELOG.
+
 ## 09/12/2026 — Review discounts checked by staff (DA af31a82)
 
 - DA af31a82: staff approve review discounts on delivery/return jobs and Booking Log; refund adjusts. Details in DA CHANGELOG.
