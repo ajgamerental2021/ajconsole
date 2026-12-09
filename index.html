@@ -32,7 +32,7 @@
 <meta name="twitter:description" content="บริการให้เช่าเครื่องเล่นเกม พร้อมส่งด่วน 2 ชม. ในกรุงเทพฯ และปริมณฑล🔥">
 <link rel="icon" href="assets/aj-logo-circle.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700;800&family=Sarabun:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700;800&family=Sarabun:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 :root{
@@ -5496,7 +5496,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       const title = state.lang === "en" ? (item.titleEn || item.titleTh) : (item.titleTh || item.titleEn);
       const sub = state.lang === "en" ? (item.subtitleEn || item.subtitleTh) : (item.subtitleTh || item.subtitleEn);
       const badge = state.lang === "en" ? (item.badgeEn || item.badgeTh) : (item.badgeTh || item.badgeEn);
-      return `<a class="home-card tone-${esc(item.overlayTone)}" href="${esc(safeHref(item.url))}">${item.image ? `<img src="${esc(item.image)}" alt="">` : ""}<div class="home-card-content"><span class="badge">${esc(badge)}</span><h3>${esc(title || item.emojiFallback)}</h3><p>${esc(sub)}</p></div></a>`;
+      return `<a class="home-card tone-${esc(item.overlayTone)}" href="${esc(safeHref(item.url))}">${item.image ? `<img src="${esc(item.image)}" alt="" loading="lazy" decoding="async">` : ""}<div class="home-card-content"><span class="badge">${esc(badge)}</span><h3>${esc(title || item.emojiFallback)}</h3><p>${esc(sub)}</p></div></a>`;
     }).join(""));
   }
   function renderFilters(){
@@ -7993,7 +7993,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     ];
     return `<div class="demo-order-box demo-item-box">
       <div class="demo-item-head">
-        ${image ? `<img class="demo-item-thumb" src="${esc(image)}" alt="${esc(cName(item))}">` : `<span class="demo-item-thumb demo-item-thumb-icon">${esc(item?.icon || "🎮")}</span>`}
+        ${image ? `<img class="demo-item-thumb" src="${esc(image)}" alt="${esc(cName(item))}" loading="lazy" decoding="async">` : `<span class="demo-item-thumb demo-item-thumb-icon">${esc(item?.icon || "🎮")}</span>`}
         <div><b>${esc(cName(item))}</b><div class="hint">${summary.days} ${en?"days":"วัน"} · ${money(summary.rental)}</div></div>
       </div>
       ${demoRentalItemColumnsHtml(equipment, games)}
@@ -9276,7 +9276,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   }
   function summaryDeviceHtml(c){
     const img = getConsoleImage(c);
-    const media = img ? `<img class="summary-device-thumb" src="${esc(img)}" alt="${esc(cName(c))}">` : `<span class="summary-device-thumb" style="display:inline-grid;place-items:center">${esc(c.icon || "🎮")}</span>`;
+    const media = img ? `<img class="summary-device-thumb" src="${esc(img)}" alt="${esc(cName(c))}" loading="lazy" decoding="async">` : `<span class="summary-device-thumb" style="display:inline-grid;place-items:center">${esc(c.icon || "🎮")}</span>`;
     return `<span class="summary-device">${media}<span>${esc(cName(c))}</span></span>`;
   }
   // ---- Special rental rate ----------------------------------------------
@@ -13386,7 +13386,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       <div>
         <section class="demo-order-section" id="payResume-rental">${payResumeSectionHeadHtml(en ? "Rental item" : "สินค้าที่เช่า", "rental")}<div class="demo-order-box demo-item-box">
           <div class="demo-item-head">
-            ${image ? `<img class="demo-item-thumb" src="${esc(image)}" alt="${esc(r.deviceName)}">` : `<span class="demo-item-thumb demo-item-thumb-icon">${esc(item?.icon || "🎮")}</span>`}
+            ${image ? `<img class="demo-item-thumb" src="${esc(image)}" alt="${esc(r.deviceName)}" loading="lazy" decoding="async">` : `<span class="demo-item-thumb demo-item-thumb-icon">${esc(item?.icon || "🎮")}</span>`}
             <div><b>${esc(item ? cName(item) : r.deviceName)}</b><div class="hint">${r.days} ${en ? "days" : "วัน"}${rentalRow ? ` · ${esc(rentalRow.value)}` : ""}</div></div>
           </div>
           ${demoRentalItemColumnsHtml(equipment, games)}
@@ -18302,6 +18302,16 @@ We apologize for the inconvenience and hope everyone stays safe.`
     const id = localStorage.getItem(LS.gistId) || CONFIG.defaultGistId;
     const token = localStorage.getItem(LS.gistToken) || "";
     const headers = token ? {Authorization:`token ${token}`} : {};
+    // Customers read only the catalogue file (09/12/2026). The Gist API answers
+    // with every file in the Gist, including each banner image uploaded as
+    // base64 text, so a first visit downloaded the banners inside the JSON
+    // before showing them. The admin (with a token) still reads the API.
+    if(!token && id === CONFIG.defaultGistId){
+      try{
+        const rawRes = await fetch(`${CONFIG.defaultGistRawUrl}?t=${Date.now()}`, {cache:"no-store"});
+        if(rawRes.ok) return await rawRes.json();
+      }catch(error){ console.warn("Catalogue file unavailable, trying the Gist API", error); }
+    }
     try{
       const res = await fetch(`https://api.github.com/gists/${id}?t=${Date.now()}`, {headers, cache:"no-store"});
       if(!res.ok) throw new Error(`Gist ${res.status}`);
