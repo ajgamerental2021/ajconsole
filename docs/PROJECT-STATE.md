@@ -1,3 +1,7 @@
+## 09/12/2026 — Guest Mode: one revocable link per driver (DA 183abe7)
+
+- DA 183abe7: Guest Mode now uses a link per driver; staff turn the requirement on in Profile once links are sent. Details in DA CHANGELOG.
+
 ## 09/12/2026 — Bot: high-memory alert to the shop; capped maps (Bot 38c73c3)
 
 - Bot 38c73c3: high-memory alert to the shop, peak memory in /healthz, growing maps capped. Details in DA CHANGELOG.
