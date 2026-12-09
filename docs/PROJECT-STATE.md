@@ -1,3 +1,9 @@
+## 2026-12-09 — Booking Log: send the booking-confirmed card by hand (DA 009bd53)
+
+- "✅ ส่งการ์ดจองเรียบร้อย" on each booking with a Rental ID sends only the welcome card (`paidRentalWelcomeMessages`' first message), in the renter's language, to linked LINE and opted-in WhatsApp. `sendBookingWelcomeCardManually` in DA `services/paidRentalWelcome.ts`; route `POST /api/payment-summary/send-booking-welcome`.
+- **Tests:** DA `test:manual-booking-welcome` 12/12.
+- **Deploy:** DA 009bd53 only.
+
 ## 2026-12-08 — Private review page (encrypted) and self-hosted Sarabun font
 
 - `contract-review-089ff379aa9beb2ba893.html`: owner-only page, noindex. Page code is public; its content is AES-GCM encrypted and opens only with the private link the owner holds (key in the URL fragment, never committed). Comments and report settings stay in the owner's browser (localStorage), with JSON backup/import. PDFs are printed by the browser; the key is removed from the URL while printing.
