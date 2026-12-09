@@ -1,3 +1,7 @@
+## 09/12/2026 — Device upkeep, AirTags, damage claims, risk flags, owner dashboard (DA 2300b2e)
+
+- DA 2300b2e: device upkeep, AirTags, damage claims, risk flags, owner dashboard. Details in DA CHANGELOG.
+
 ## 09/12/2026 — Owner/staff roles and audit log (DA a9a3648)
 
 - DA a9a3648: owner/staff roles and who-changed-what log. Details in DA CHANGELOG.
