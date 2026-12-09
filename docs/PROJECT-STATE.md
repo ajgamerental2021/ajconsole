@@ -1,3 +1,7 @@
+## 09/12/2026 — Bot: high-memory alert to the shop; capped maps (Bot 38c73c3)
+
+- Bot 38c73c3: high-memory alert to the shop, peak memory in /healthz, growing maps capped. Details in DA CHANGELOG.
+
 ## 09/12/2026 — Sale-job dispatch settings save; trip page pay button
 
 - DA 35e9cb7: sale jobs' auto-dispatch settings (pickup point, payment) now save; pay button on the trip page is blue with an emoji, TH/EN. Details in DA CHANGELOG.
