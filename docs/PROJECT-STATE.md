@@ -1,3 +1,7 @@
+## 09/12/2026 — Weekly booking funnel on LINE (Bot)
+
+- Bot: weekly booking funnel report on LINE, Monday 09:00. Details in DA CHANGELOG.
+
 ## 09/12/2026 — Per-model pages, structured data, sitemap (ajconsole 085b600)
 
 - ajconsole 085b600: per-model pages TH/EN, structured data, sitemap, robots. Owner: Search Console. Details in DA CHANGELOG.
