@@ -1,3 +1,7 @@
+## 09/12/2026 — Uptime watchdog both ways (Bot 4c125ca, DA watchdog)
+
+- Bot 4c125ca + DA botWatchdog: services watch each other and alert the shop when one stops answering. Details in DA CHANGELOG.
+
 ## 09/12/2026 — Website first load lighter (ajconsole c764fa0)
 
 - ajconsole c764fa0: homepage first load lighter (catalogue file only, lazy images). Owner: Cloudflare cache rule for /assets. Details in DA CHANGELOG.
