@@ -1,3 +1,7 @@
+## 09/12/2026 — Review discounts checked by staff (DA af31a82)
+
+- DA af31a82: staff approve review discounts on delivery/return jobs and Booking Log; refund adjusts. Details in DA CHANGELOG.
+
 ## 09/12/2026 — Uptime watchdog both ways (Bot 4c125ca, DA watchdog)
 
 - Bot 4c125ca + DA botWatchdog: services watch each other and alert the shop when one stops answering. Details in DA CHANGELOG.
