@@ -1,3 +1,7 @@
+## 09/12/2026 — Website first load lighter (ajconsole c764fa0)
+
+- ajconsole c764fa0: homepage first load lighter (catalogue file only, lazy images). Owner: Cloudflare cache rule for /assets. Details in DA CHANGELOG.
+
 ## 09/12/2026 — Staff accounts hashed in Postgres; JWT_SECRET required (DA 819c299, 64f2773)
 
 - DA 819c299, 64f2773: staff logins are hashed accounts; passwords removed from code; JWT_SECRET required. Owner: change passwords in Profile. Details in DA CHANGELOG.
