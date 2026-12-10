@@ -1,3 +1,7 @@
+## 11/12/2026 — Who changed what in detail (open the booking); saved drafts keep undo/redo
+
+11/12/2026: audit detail + draft history (migration 062). See DA CHANGELOG.
+
 ## 11/12/2026 — Stock calendar: saved, named drafts
 
 11/12/2026: stock calendar saved drafts (migration 061). See DA CHANGELOG.
