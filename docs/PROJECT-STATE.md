@@ -1,3 +1,7 @@
+## 11/12/2026 — Calendar moves: fixes from a second check
+
+11/12/2026: calendar moves hardened (DA 4def8e9). See DA CHANGELOG.
+
 ## 11/12/2026 — Stock calendar รายเครื่อง: drag-and-drop draft moves with review before confirm
 
 11/12/2026: stock calendar draft moves + confirm (DA 985a62f). See DA CHANGELOG.
