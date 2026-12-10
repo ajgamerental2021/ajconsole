@@ -1,3 +1,7 @@
+## 10/12/2026 — All 18 models get pages; homepage links removed (ajconsole 743864f)
+
+- ajconsole 743864f: 18 model pages + hubs; homepage links removed. Details in DA CHANGELOG.
+
 ## 09/12/2026 — Customers/Inventory already on Postgres; diagnostics fixed (DA e059664)
 
 - DA e059664: bookings/customers/inventory confirmed on Postgres; diagnostics corrected. Expo upgrade pending. Details in DA CHANGELOG.
