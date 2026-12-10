@@ -1,3 +1,7 @@
+## 10/12/2026 — Extension offer 2 days before return; days-left band (DA)
+
+- DA: extension offer card 2 days before return; days-left band. Details in DA CHANGELOG.
+
 ## 10/12/2026 — All 18 models get pages; homepage links removed (ajconsole 743864f)
 
 - ajconsole 743864f: 18 model pages + hubs; homepage links removed. Details in DA CHANGELOG.
