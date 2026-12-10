@@ -1630,6 +1630,13 @@ body{background:#f7f8fa}
 </style>
 <!-- For Google: who the shop is (09/12/2026). Real details only: phone, map, socials from this page. -->
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "name": "AJ Game Rental", "alternateName": "AJ เช่าเครื่องเกม", "description": "บริการให้เช่าเครื่องเล่นเกม PS5, Nintendo Switch, Xbox, VR พร้อมส่งด่วน 2 ชม. ในกรุงเทพฯ และปริมณฑล", "url": "https://ajgamerental.com/", "image": "https://ajgamerental.com/assets/aj-share-logo.jpg", "logo": "https://ajgamerental.com/assets/aj-logo-circle.png", "telephone": "+66816244715", "hasMap": "https://maps.app.goo.gl/QoGqkWe64QRxBGjT6", "areaServed": [{"@type": "City", "name": "Bangkok"}, {"@type": "AdministrativeArea", "name": "Bangkok Metropolitan Region"}], "sameAs": ["https://www.facebook.com/ajgamerental", "https://www.youtube.com/@ajgamerental"], "priceRange": "฿฿"}</script>
+<!-- First paint shows the Before rent page (11/12/2026): before the main script runs,
+     the booking form (CSS order -10) used to show first, then switch. A plain visit
+     hides the booking sections from the start; renderBeforeRent() takes over. Links
+     that open a booking step keep the old start. -->
+<style>html.boot-hub #homeSections,html.boot-hub #consoles,html.boot-hub #calculator,html.boot-hub #bookingExtrasToggle,html.boot-hub #faqSection{display:none!important}</style>
+<script>(function(){try{var q=new URLSearchParams(location.search),k=["consoleId","console","device","deviceId","s","e","rentalStart","rentalEnd","days","viewMsg","bookingCode","rentalCode","go","booking","pay","special"];
+if(k.some(function(x){return q.has(x);}))return;if(location.hash&&location.hash!=="#admin")return;document.documentElement.classList.add("boot-hub");setTimeout(function(){document.documentElement.classList.remove("boot-hub");},15000);}catch(e){}})();</script>
 </head>
 <body>
 <nav>
@@ -5365,6 +5372,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   }
   function renderBeforeRent(){
     const active = !!state.beforeRentActive;
+    document.documentElement.classList.remove("boot-hub");
     byId("beforeRentSection")?.classList.toggle("before-rent-hidden", !active);
     ["homeSections","consoles","calculator","bookingExtrasToggle","faqSection"].forEach(id => {
       byId(id)?.classList.toggle("before-rent-hidden", active);
