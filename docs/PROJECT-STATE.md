@@ -1,3 +1,7 @@
+## 11/12/2026 — Extension request page switches language without reloading
+
+11/12/2026: extension request page in-place language switch. See DA CHANGELOG.
+
 ## 11/12/2026 — Calendar moves proven on Booking Log + Finance, background saves; extension fee on top of a set amount
 
 11/12/2026: calendar moves sheet-proven + background jobs; extension fee on set amounts (DA 4837361). See DA CHANGELOG.
