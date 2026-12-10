@@ -2391,6 +2391,55 @@ You may ask to access, correct, object to, restrict or delete your data, or with
     if(changed) render();
     return changed;
   }
+  // Referral and gift cards (10/12/2026): off until the owner turns them on in Admin → "Growth".
+  let growthPrograms = {referral:{enabled:false}, giftCards:{enabled:false}};
+  const REFERRAL_KEY = "aj_referral_v1";
+  async function loadGrowthPrograms(){
+    const response = await bookingFetch(`${CONFIG.apiBase}/api/growth-programs`, {cache:"no-store"}, 10000);
+    if(!response.ok) return;
+    const data = await response.json();
+    const before = JSON.stringify(growthPrograms);
+    growthPrograms = {referral:data.referral || {enabled:false}, giftCards:data.giftCards || {enabled:false}};
+    if(before !== JSON.stringify(growthPrograms)) render();
+  }
+  function captureReferral(){
+    const code = String(new URLSearchParams(location.search).get("ref") || "").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,12);
+    if(code.length < 6) return;
+    try{ localStorage.setItem(REFERRAL_KEY, JSON.stringify({code, at:Date.now()})); }catch{}
+  }
+  function storedReferral(){
+    try{
+      const saved = JSON.parse(localStorage.getItem(REFERRAL_KEY) || "null");
+      return saved && Date.now() - Number(saved.at) < 60 * 86400000 ? String(saved.code || "") : "";
+    }catch{ return ""; }
+  }
+  let giftCheck = {code:"", status:"", balance:0};
+  function growthSummaryHtml(){
+    const en = state.lang === "en";
+    const parts = [];
+    const ref = growthPrograms.referral?.enabled ? storedReferral() : "";
+    if(ref) parts.push(`<div class="sum-row"><span>🎁 ${en ? "Invited by a friend" : "เพื่อนชวนมา"}</span><b>${en ? `฿${growthPrograms.referral.friendDiscount} back with your deposit` : `คืน ${growthPrograms.referral.friendDiscount} บาทพร้อมค่าประกัน`}</b></div><p class="hint">${en ? "Added to your deposit refund once the shop checks it." : "ร้านตรวจแล้วบวกเข้ายอดคืนค่าประกัน"}</p>`);
+    if(growthPrograms.giftCards?.enabled){
+      const msg = giftCheck.status === "valid" ? (en ? `Balance ฿${giftCheck.balance}. The shop takes it off when confirming your booking.` : `ยอดคงเหลือ ${giftCheck.balance} บาท ร้านหักให้ตอนยืนยันการจอง`)
+        : giftCheck.status ? (en ? "This code cannot be used." : "ใช้รหัสนี้ไม่ได้") : "";
+      parts.push(`<div class="field" style="margin-top:10px"><label class="label" for="giftCodeInput">${en ? "Gift card code (optional)" : "รหัสบัตรของขวัญ (ถ้ามี)"}</label>
+        <div style="display:flex;gap:8px"><input class="input" id="giftCodeInput" value="${esc(giftCheck.code)}" autocomplete="off" style="flex:1"><button class="btn" id="checkGiftCode" type="button">${en ? "Check" : "ตรวจ"}</button></div>
+        ${msg ? `<p class="hint" role="status">${esc(msg)}</p>` : ""}</div>`);
+    }
+    return parts.join("");
+  }
+  async function checkGiftCodeFromSummary(){
+    const code = String(byId("giftCodeInput")?.value || "").toUpperCase().replace(/[^A-Z0-9]/g,"");
+    giftCheck = {code, status:"", balance:0};
+    if(code.length < 6){ giftCheck.status = "not_found"; renderSummary(); return; }
+    try{
+      const response = await bookingFetch(`${CONFIG.apiBase}/api/gift-cards/check`, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({code})}, 10000);
+      const data = await response.json().catch(() => ({}));
+      giftCheck = {code, status:data.status || "not_found", balance:Number(data.balance) || 0};
+    }catch{ giftCheck.status = "not_found"; }
+    renderSummary();
+  }
+  document.addEventListener("click", event => { if(event.target?.id === "checkGiftCode") void checkGiftCodeFromSummary(); });
   const RENTAL_SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 
   const SPEC = { PS4:1, PS5:11, PS5P:18, SW1:4, SW2:12, VLP:10, VLU:16, VB:17 };
@@ -9257,6 +9306,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       <div class="sum-row grand"><span>${tr("grandTotal")}</span><b>${money(summary.total)}</b></div>
       ${summary.upfront > 0 ? `<div class="sum-row ${summary.onDelivery > 0 ? "pay" : "delivery-pay"}"><span>${upfrontLabelHtml()}</span><b>${money(summary.upfront)}</b></div>` : ""}
       ${summary.onDelivery > 0 ? `<div class="sum-row delivery-pay"><span>${esc(payOnDeliveryLabel())}</span><b>${money(summary.onDelivery)}</b></div>` : ""}
+      ${growthSummaryHtml()}
       <p class="hint summary-final-help" style="margin:16px 0 8px;font-weight:700">${esc(tr("finalActionHelp"))}</p>
       <div class="summary-actions">
         <div class="summary-recommended-channel"><button class="btn line-share" id="sendLine" type="button" ${canSend?"":"disabled"}>${brandButtonIcon("LINE")}${tr("line")}</button><span class="summary-recommended-label">${esc(tr("recommendedChannel"))}</span></div>
@@ -11270,6 +11320,9 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       returningVerified: !!state.calc.retVerified,
       reviewGoogle: !activeSpecial() && !!state.calc.reviewGoogle,
       reviewFacebook: !activeSpecial() && !!state.calc.reviewFacebook,
+      // Referral and gift card (10/12/2026): only when switched on; the shop checks both.
+      referralCode: growthPrograms.referral?.enabled ? storedReferral() : "",
+      giftCardCode: growthPrograms.giftCards?.enabled && giftCheck.status === "valid" ? giftCheck.code : "",
       // The live quote behind the delivery fee: Lalamove's round trip, AJ's
       // discount, and what the customer pays, for the shop's booking and card.
       // True when the renter goes ahead without a live delivery price.
@@ -16684,7 +16737,7 @@ We apologize for the inconvenience and hope everyone stays safe.`
     readFaqDraftIntoState();
     byId("adminBody").innerHTML = `
       <div class="admin-tabs">
-        ${["queue","announcement","rentals","special","vip","pickup","about","privacy","terms","pricing","consoles","home","reviews","faq","settings","sync","addons"].map(tab => `<button class="tab ${state.adminTab===tab?"active":""}" data-admin-tab="${tab}" type="button">${tabLabel(tab)}</button>`).join("")}
+        ${["queue","announcement","rentals","special","vip","pickup","about","privacy","terms","pricing","consoles","home","reviews","faq","settings","sync","addons","growth"].map(tab => `<button class="tab ${state.adminTab===tab?"active":""}" data-admin-tab="${tab}" type="button">${tabLabel(tab)}</button>`).join("")}
       </div>
       <div class="admin-panel ${state.adminTab==="queue"?"active":""}" id="adminQueue">${adminRentalCutoffHtml()}${adminQueueHtml()}</div>
       <div class="admin-panel ${state.adminTab==="announcement"?"active":""}" id="adminAnnouncement">${adminAnnouncementHtml()}${adminLineFriendPromoHtml()}</div>
@@ -16702,11 +16755,98 @@ We apologize for the inconvenience and hope everyone stays safe.`
       <div class="admin-panel ${state.adminTab==="faq"?"active":""}" id="adminFaq">${adminFaqHtml()}</div>
       <div class="admin-panel ${state.adminTab==="settings"?"active":""}" id="adminSettings">${adminSettingsHtml()}</div>
       <div class="admin-panel ${state.adminTab==="sync"?"active":""}" id="adminSync">${adminSyncHtml()}</div>
-      <div class="admin-panel ${state.adminTab==="addons"?"active":""}" id="adminAddons">${adminAddonsHtml()}</div>`;
+      <div class="admin-panel ${state.adminTab==="addons"?"active":""}" id="adminAddons">${adminAddonsHtml()}</div>
+      <div class="admin-panel ${state.adminTab==="growth"?"active":""}" id="adminGrowth">${adminGrowthHtml()}</div>`;
+    if(state.adminTab === "growth" && !adminGrowth.loaded && !adminGrowth.loading) void loadAdminGrowth();
     if(pricingDraftDirty) restorePricingDraft(pricingDraft);
     restoreAdminFieldDrafts();
     if(state.adminTab === "home") renderHeroAdminPreviews();
   }
+  // Admin → zone delivery prices, referral and gift cards (10/12/2026). All start off.
+  const adminGrowth = {loaded:false, loading:false, error:"", zones:null, growth:null, cards:[], status:"", lastCard:null};
+  async function adminGrowthFetch(path, options = {}){
+    const response = await bookingFetch(`${CONFIG.apiBase}${path}`, {...options, headers:{"Content-Type":"application/json", Authorization:`Bearer ${state.adminToken}`}}, 20000);
+    const data = await response.json().catch(() => ({}));
+    if(!response.ok) throw new Error(data.error || "failed");
+    return data;
+  }
+  async function loadAdminGrowth(){
+    adminGrowth.loading = true; adminGrowth.error = "";
+    try{
+      const [zones, growth] = await Promise.all([adminGrowthFetch("/api/admin/delivery-zones"), adminGrowthFetch("/api/admin/growth-programs")]);
+      Object.assign(adminGrowth, {zones, growth:growth.settings, cards:growth.giftCards || [], loaded:true});
+    }catch{ adminGrowth.error = "load"; }
+    adminGrowth.loading = false;
+    if(state.adminTab === "growth") renderAdmin();
+  }
+  function adminGrowthHtml(){
+    const en = state.lang === "en";
+    if(!adminGrowth.loaded) return `<div class="card"><p>${adminGrowth.error ? (en ? "Could not load. Reopen the tab to try again." : "โหลดไม่ได้ ปิดแล้วเปิดแท็บนี้ใหม่") : (en ? "Loading…" : "กำลังโหลด…")}</p></div>`;
+    const z = adminGrowth.zones; const g = adminGrowth.growth;
+    const ringName = (max,i) => max === null ? `${z.rings[i-1]}+ km` : `${i ? z.rings[i-1] : 0}–${max} km`;
+    const sug = (i) => z.suggested?.rings?.[i];
+    const zoneRows = z.rings.map((max,i) => `<tr><td>${ringName(max,i)}</td><td><input class="input" type="number" min="0" step="10" data-zone-price="${i}" value="${Number(z.policy.prices[i]) || 0}" style="max-width:110px"></td>
+      <td class="hint">${sug(i)?.trips ? `${sug(i).trips} ${en?"trips":"เที่ยว"} · ${en?"avg":"เฉลี่ย"} ฿${sug(i).averageLeg}${sug(i).suggestedRoundTrip ? ` · ${en?"suggest":"แนะนำ"} ฿${sug(i).suggestedRoundTrip}` : ""}` : (en?"no data yet":"ยังไม่มีข้อมูล")}</td></tr>`).join("");
+    const card = (c) => `<tr><td><code>${esc(c.code)}</code></td><td>฿${c.amount}</td><td>฿${c.balance}</td><td>${esc(c.buyer || "")}</td><td>${c.voidedAt ? (en?"void":"ยกเลิก") : new Date(c.expiresAt) < new Date() ? (en?"expired":"หมดอายุ") : (en?"until ":"ถึง ")+String(c.expiresAt).slice(0,10)}</td>
+      <td>${c.voidedAt ? "" : `<button class="btn" type="button" data-gift-void="${esc(c.code)}">${en?"Void":"ยกเลิก"}</button>`}</td></tr>`;
+    return `<div class="card"><h3>🚚 ${en?"Delivery priced by zone":"ค่าส่งตามโซน"}</h3>
+      <p class="hint">${en?"One round-trip price per distance from the shop, instead of the live Lalamove quote. A zone left at 0 keeps the live quote. Suggestions come from what trips really cost in the last 90 days.":"ราคาไป-กลับต่อระยะทางจากร้าน ใช้แทนราคา Lalamove สด โซนที่ใส่ 0 ใช้ราคาสดเหมือนเดิม ราคาแนะนำมาจากค่ารถจริง 90 วันล่าสุด"}</p>
+      <label class="option-row"><input type="checkbox" id="zoneEnabled" ${z.policy.enabled?"checked":""}><b>${en?"Use zone prices on the website":"ใช้ราคาตามโซนบนเว็บ"}</b></label>
+      <table class="admin-table"><tr><th>${en?"Distance":"ระยะทาง"}</th><th>${en?"Round trip ฿":"ไป-กลับ (บาท)"}</th><th></th></tr>${zoneRows}</table>
+      <button class="btn primary" id="saveZones" type="button">${en?"Save zone prices":"บันทึกค่าส่งตามโซน"}</button></div>
+    <div class="card"><h3>🤝 ${en?"Referral":"ลิงก์ชวนเพื่อน"}</h3>
+      <p class="hint">${en?"A friend who books through a customer's link gets the friend discount; the customer gets a credit. Both are added to that rental's deposit refund after the shop approves them in the Delivery App. Website prices do not change.":"เพื่อนที่จองผ่านลิงก์ได้ส่วนลด ผู้ชวนได้เครดิต ทั้งสองบวกเข้ายอดคืนค่าประกันของรายการนั้นหลังร้านอนุมัติใน Delivery App ราคาบนเว็บไม่เปลี่ยน"}</p>
+      <label class="option-row"><input type="checkbox" id="refEnabled" ${g.referral.enabled?"checked":""}><b>${en?"Referral on":"เปิดใช้ลิงก์ชวนเพื่อน"}</b></label>
+      <div class="grid2"><label class="field">${en?"Friend discount (฿)":"ส่วนลดเพื่อน (บาท)"}<input class="input" type="number" id="refFriend" min="0" value="${g.referral.friendDiscount}"></label>
+      <label class="field">${en?"Referrer credit (฿)":"เครดิตผู้ชวน (บาท)"}<input class="input" type="number" id="refCredit" min="0" value="${g.referral.referrerCredit}"></label></div>
+      <label class="option-row"><input type="checkbox" id="refWithReturning" ${g.referral.withReturningDiscount?"checked":""}>${en?"Also allowed with the 10% returning-customer discount":"ใช้ร่วมกับส่วนลดลูกค้าเก่า 10% ได้"}</label></div>
+    <div class="card"><h3>🎁 ${en?"Gift cards":"บัตรของขวัญ"}</h3>
+      <p class="hint">${en?"Issue a code after the buyer has paid. The customer types it when booking; staff use it in Console Pending, which takes it off what is due before delivery (not the deposit).":"ออกรหัสหลังผู้ซื้อชำระเงินแล้ว ลูกค้ากรอกรหัสตอนจอง พนักงานกดใช้บัตรใน Console Pending ระบบหักจากยอดที่ต้องชำระก่อนส่ง (ไม่หักค่าประกัน)"}</p>
+      <label class="option-row"><input type="checkbox" id="giftEnabled" ${g.giftCards.enabled?"checked":""}><b>${en?"Gift cards on":"เปิดใช้บัตรของขวัญ"}</b></label>
+      <div class="grid2"><label class="field">${en?"Amounts (฿, comma separated)":"มูลค่า (บาท คั่นด้วย ,)"}<input class="input" id="giftAmounts" value="${g.giftCards.amounts.join(", ")}"></label>
+      <label class="field">${en?"Valid for (days)":"อายุ (วัน)"}<input class="input" type="number" id="giftDays" min="30" value="${g.giftCards.validityDays}"></label></div>
+      <button class="btn primary" id="saveGrowth" type="button">${en?"Save referral and gift card settings":"บันทึกตั้งค่าชวนเพื่อนและบัตรของขวัญ"}</button>
+      <h4 style="margin-top:16px">${en?"Issue a gift card":"ออกบัตรของขวัญ"}</h4>
+      <div class="grid2"><label class="field">${en?"Amount":"มูลค่า"}<select class="input" id="giftIssueAmount">${g.giftCards.amounts.map(a => `<option value="${a}">฿${a}</option>`).join("")}</select></label>
+      <label class="field">${en?"Buyer (name or phone)":"ผู้ซื้อ (ชื่อหรือเบอร์)"}<input class="input" id="giftIssueBuyer"></label></div>
+      <button class="btn" id="issueGift" type="button">${en?"Issue code (after payment)":"ออกรหัส (หลังได้รับเงินแล้ว)"}</button>
+      ${adminGrowth.lastCard ? `<p class="hint" style="font-weight:700">${en?"New code":"รหัสใหม่"}: <code>${esc(adminGrowth.lastCard.code)}</code> · ฿${adminGrowth.lastCard.amount}</p>` : ""}
+      ${adminGrowth.cards.length ? `<table class="admin-table" style="margin-top:10px"><tr><th>${en?"Code":"รหัส"}</th><th>${en?"Value":"มูลค่า"}</th><th>${en?"Left":"คงเหลือ"}</th><th>${en?"Buyer":"ผู้ซื้อ"}</th><th></th><th></th></tr>${adminGrowth.cards.slice(0,50).map(card).join("")}</table>` : ""}
+      <p id="growthStatus" role="status">${esc(adminGrowth.status)}</p></div>`;
+  }
+  async function adminGrowthAction(kind, extra){
+    const en = state.lang === "en";
+    try{
+      if(kind === "zones"){
+        const prices = $$("[data-zone-price]").map(input => Math.max(0, Math.round(Number(input.value) || 0)));
+        const saved = await adminGrowthFetch("/api/admin/delivery-zones", {method:"PUT", body:JSON.stringify({enabled:byId("zoneEnabled").checked, prices})});
+        adminGrowth.zones.policy = saved.policy;
+        adminGrowth.status = en ? "Zone prices saved" : "บันทึกค่าส่งตามโซนแล้ว";
+      }else if(kind === "growth"){
+        const amounts = String(byId("giftAmounts").value).split(/[,\s]+/).map(Number).filter(Boolean);
+        const body = {referral:{enabled:byId("refEnabled").checked, friendDiscount:Number(byId("refFriend").value), referrerCredit:Number(byId("refCredit").value), withReturningDiscount:byId("refWithReturning").checked},
+          giftCards:{enabled:byId("giftEnabled").checked, amounts, validityDays:Number(byId("giftDays").value)}};
+        adminGrowth.growth = (await adminGrowthFetch("/api/admin/growth-programs", {method:"PUT", body:JSON.stringify(body)})).settings;
+        adminGrowth.status = en ? "Settings saved" : "บันทึกแล้ว";
+      }else if(kind === "issue"){
+        const result = await adminGrowthFetch("/api/admin/gift-cards", {method:"POST", body:JSON.stringify({amount:Number(byId("giftIssueAmount").value), buyer:byId("giftIssueBuyer").value})});
+        adminGrowth.lastCard = result.card; adminGrowth.cards.unshift(result.card);
+        adminGrowth.status = en ? "Gift card issued" : "ออกบัตรของขวัญแล้ว";
+      }else if(kind === "void"){
+        if(!confirm(en ? `Void ${extra}?` : `ยกเลิกบัตร ${extra}?`)) return;
+        await adminGrowthFetch(`/api/admin/gift-cards/${encodeURIComponent(extra)}/void`, {method:"POST"});
+        await loadAdminGrowth(); adminGrowth.status = en ? "Voided" : "ยกเลิกแล้ว";
+      }
+    }catch{ adminGrowth.status = en ? "Could not save. Check the values and try again." : "บันทึกไม่สำเร็จ ตรวจตัวเลขแล้วลองใหม่"; }
+    renderAdmin();
+  }
+  document.addEventListener("click", event => {
+    const id = event.target?.id;
+    if(id === "saveZones") void adminGrowthAction("zones");
+    else if(id === "saveGrowth") void adminGrowthAction("growth");
+    else if(id === "issueGift") void adminGrowthAction("issue");
+    else if(event.target?.dataset?.giftVoid) void adminGrowthAction("void", event.target.dataset.giftVoid);
+  });
   function tabLabel(tab){
     const en = state.lang === "en";
     return ({
@@ -16726,7 +16866,8 @@ We apologize for the inconvenience and hope everyone stays safe.`
       faq: "FAQ",
       settings: "Settings",
       sync: "Gist Sync",
-      addons: "Bundles"
+      addons: "Bundles",
+      growth: en ? "Zones, referral, gift cards" : "ค่าส่งโซน · ชวนเพื่อน · บัตรของขวัญ"
     })[tab] || tab;
   }
   function queueDateTimeValue(value){
@@ -19789,6 +19930,8 @@ We apologize for the inconvenience and hope everyone stays safe.`
       .then(() => keepManualReturning ? false : detectLineReturningEligibility().catch(() => false));
     gistFetch().then(data => { if(data) applyRemoteData(data); }).catch(() => {});
     loadReservationAmounts().catch(() => {});
+    captureReferral();
+    loadGrowthPrograms().catch(() => {});
     loadPricingPolicy().catch(error => console.warn("Pricing policy unavailable",error));
     loadDeviceRegistry().catch(error => console.warn("Device registry unavailable",error));
     loadRentalPromotions().catch(error => console.warn("Rental promotions unavailable",error));
