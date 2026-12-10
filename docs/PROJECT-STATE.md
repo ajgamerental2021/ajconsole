@@ -1,3 +1,7 @@
+## 11/12/2026 — Review screenshot page: both channels, several images, TH/EN switch; website opens on Before rent
+
+11/12/2026: review screenshot page reworked (DA 68a0681); website first paint fixed (ajconsole 45ec337). See DA CHANGELOG.
+
 ## 10/12/2026 — Lalamove by zone; referral and gift cards (off until set in website Admin)
 
 - DA 2e87636/712fbcc, Bot 8fad087/21fa843, ajconsole d13ddb0: Lalamove zones and referral/gift cards; all off until set in website Admin. Details in DA CHANGELOG.
