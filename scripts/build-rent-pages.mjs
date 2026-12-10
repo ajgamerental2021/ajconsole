@@ -21,6 +21,12 @@ export const MODELS = [
   { slug: 'xbox-series-x', name: 'Xbox Series X', th: 'Xbox Series X เครื่องแรงพร้อมเกมมากมาย', en: 'Xbox Series X, powerful and full of games.' },
   { slug: 'xbox-series-s', name: 'Xbox Series S', th: 'Xbox Series S เครื่องเล็ก เล่นเกมได้ครบ', en: 'Xbox Series S, compact with the full game library.' },
   { slug: 'ps-portal', name: 'PS Portal', th: 'PS Portal เล่นเกม PS5 ผ่านเครื่องพกพา', en: 'PS Portal, play your PS5 games on a handheld.' },
+  { slug: 'ps4', name: 'PS4', th: 'PS4 เครื่องคลาสสิก เกมเยอะ ราคาเช่าประหยัด', en: 'PS4, the classic with a huge game library at a low price.' },
+  { slug: 'ps-vr2', name: 'PS VR2', th: 'PS VR2 แว่น VR สำหรับ PS5 ภาพคมชัด สมจริง', en: 'PS VR2, the sharp, immersive VR headset for PS5.' },
+  { slug: 'logitech-g29', name: 'Logitech G29', th: 'พวงมาลัย Logitech G29 พร้อมแป้นเหยียบ เล่นเกมแข่งรถให้สมจริง', en: 'Logitech G29 racing wheel and pedals for realistic racing games.' },
+  { slug: 'ray-ban-meta-gen-3', name: 'Ray-Ban Meta Gen 3', th: 'แว่นอัจฉริยะ Ray-Ban Meta Gen 3 ถ่ายรูป วิดีโอ ฟังเพลง', en: 'Ray-Ban Meta Gen 3 smart glasses for photos, video and music.' },
+  { slug: 'viture-beast', name: 'Viture Beast', th: 'แว่นจอเสมือน Viture Beast ดูหนัง เล่นเกมบนจอใหญ่ส่วนตัว', en: 'Viture Beast display glasses for a big private screen for films and games.' },
+  { slug: 'viture-pro-2', name: 'Viture Pro 2', th: 'แว่นจอเสมือน Viture Pro 2 จอใหญ่พกพาได้', en: 'Viture Pro 2 display glasses, a big screen you can carry.' },
 ];
 
 const FAQ = {
@@ -100,6 +106,11 @@ ${(en ? ['Express delivery in about 2 hours in Bangkok and nearby', 'Book and pa
 </ul>
 </section>
 <section>
+<h2>${en ? 'Other devices' : 'เครื่องอื่นที่ให้เช่า'}</h2>
+<p>${MODELS.filter((m) => m.slug !== model.slug).map((m) => `<a href="${en ? '/en' : ''}/rent/${m.slug}/">${esc(m.name)}</a>`).join(' · ')}</p>
+<p><a href="${en ? '/en' : ''}/rent/">${en ? 'All devices' : 'ดูเครื่องทั้งหมด'}</a></p>
+</section>
+<section>
 <h2>${en ? 'Questions' : 'คำถามที่พบบ่อย'}</h2>
 <dl>
 ${faq.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('\n')}
@@ -125,8 +136,42 @@ ${faq.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('\n')}
 `;
 }
 
+/** /rent/ and /en/rent/: every device on one page, linked to its own page. */
+export function hub(lang) {
+  const en = lang === 'en';
+  const path = en ? '/en/rent/' : '/rent/';
+  const title = en ? 'Game console and VR rental in Bangkok | AJ Game Rental' : 'เช่าเครื่องเกม VR และอุปกรณ์ กรุงเทพ | AJ Game Rental';
+  const description = en ? `Rent ${MODELS.length} devices in Bangkok with express delivery in about 2 hours.` : `เช่าเครื่องเกมและอุปกรณ์ ${MODELS.length} รุ่น ในกรุงเทพฯ ส่งด่วนประมาณ 2 ชม.`;
+  const ld = { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: MODELS.map((m, i) => ({ '@type': 'ListItem', position: i + 1, name: m.name, url: `${SITE}${en ? '/en' : ''}/rent/${m.slug}/` })) };
+  return `<!doctype html>
+<html lang="${lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+<link rel="canonical" href="${SITE}${path}">
+<link rel="alternate" hreflang="${lang}" href="${SITE}${path}">
+<link rel="alternate" hreflang="${en ? 'th' : 'en'}" href="${SITE}${en ? '/rent/' : '/en/rent/'}">
+<script type="application/ld+json">${JSON.stringify(ld)}</script>
+<style>body{margin:0;font-family:system-ui,-apple-system,"Sarabun",sans-serif;color:#14213d;background:#f6f7fb;line-height:1.6}main{max-width:720px;margin:0 auto;padding:24px 16px 48px}h1{font-size:28px}ul{padding-left:20px}li{margin:6px 0}a{color:#14213d}nav a{color:#5b6472;font-size:14px}</style>
+</head>
+<body>
+<main>
+<nav><a href="/${en ? '?lang=en' : ''}">AJ Game Rental</a> · <a href="${en ? '/rent/' : '/en/rent/'}">${en ? 'ภาษาไทย' : 'English'}</a></nav>
+<h1>${en ? 'Rent a device in Bangkok' : 'เช่าเครื่องเกมและอุปกรณ์ กรุงเทพ'}</h1>
+<p>${esc(description)}</p>
+<ul>
+${MODELS.map((m) => `<li><a href="${en ? '/en' : ''}/rent/${m.slug}/">${en ? `Rent ${esc(m.name)}` : `เช่า ${esc(m.name)}`}</a> · ${esc(en ? m.en : m.th)}</li>`).join('\n')}
+</ul>
+</main>
+</body>
+</html>
+`;
+}
+
 export function sitemap(today) {
-  const urls = ['/', ...MODELS.flatMap((m) => [`/rent/${m.slug}/`, `/en/rent/${m.slug}/`])];
+  const urls = ['/', '/rent/', '/en/rent/', ...MODELS.flatMap((m) => [`/rent/${m.slug}/`, `/en/rent/${m.slug}/`])];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE}${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`;
 }
 
@@ -139,6 +184,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       writeFileSync(`${dir}/index.html`, page(model, lang));
     }
   }
+  writeFileSync(`${root}rent/index.html`, hub('th'));
+  mkdirSync(`${root}en/rent`, { recursive: true });
+  writeFileSync(`${root}en/rent/index.html`, hub('en'));
   writeFileSync(`${root}sitemap.xml`, sitemap(new Date().toISOString().slice(0, 10)));
-  console.log(`Built ${MODELS.length * 2} pages and sitemap.xml`);
+  console.log(`Built ${MODELS.length * 2} model pages, 2 hub pages and sitemap.xml`);
 }

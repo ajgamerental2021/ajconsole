@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync, existsSync } from 'node:fs';
-import { MODELS, page, sitemap } from '../scripts/build-rent-pages.mjs';
+import { MODELS, hub, page, sitemap } from '../scripts/build-rent-pages.mjs';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const ldOf = (text) => [...text.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((m) => JSON.parse(m[1]));
@@ -48,5 +48,18 @@ test('sitemap and robots', () => {
   const robots = readFileSync(new URL('../robots.txt', import.meta.url), 'utf8');
   assert.match(robots, /Sitemap: https:\/\/ajgamerental\.com\/sitemap\.xml/);
   assert.match(robots, /Disallow: \/contract-review-/);
-  assert.match(html, /<a href="\/rent\/ps5-pro\/"[^>]*>เช่า PS5 Pro<\/a>/);
+  assert.doesNotMatch(html, /site-model-links/, 'no model links on the homepage: they covered the top bar (10/12/2026)');
+});
+
+test('every model in stock on 10/12/2026 has pages; the hubs list them all', () => {
+  const stock = ['PS5', 'PS5 Pro', 'PS4', 'PS Portal', 'Nintendo Switch 1', 'Nintendo Switch 2', 'Xbox Series S', 'Xbox Series X', 'Lenovo Legion GO2', 'ROG Xbox Ally X',
+    'Steam Deck OLED', 'Logitech G29', 'Meta Quest 3', 'Meta Quest 3s', 'PS VR2', 'Ray-Ban Meta Gen 3', 'Viture Beast', 'Viture Pro 2'];
+  assert.deepEqual(MODELS.map((m) => m.name).sort(), stock.sort());
+  for (const [lang, path] of [['th', 'rent/index.html'], ['en', 'en/rent/index.html']]) {
+    const text = readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+    assert.equal(text, hub(lang), `${path} is stale`);
+    for (const m of MODELS) assert.ok(text.includes(`/rent/${m.slug}/`), m.slug);
+  }
+  const ps5 = page(MODELS[0], 'th');
+  assert.ok(ps5.includes('href="/rent/ps5-pro/"') && ps5.includes('href="/rent/">ดูเครื่องทั้งหมด'), 'model pages link to each other and the hub');
 });
