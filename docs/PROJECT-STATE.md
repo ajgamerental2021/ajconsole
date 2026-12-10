@@ -1,3 +1,7 @@
+## 11/12/2026 — Calendar moves: what a new unit or new date means for games
+
+11/12/2026: calendar moves review notes for unit/date changes. See DA CHANGELOG.
+
 ## 11/12/2026 — Calendar moves: fixes from a second check
 
 11/12/2026: calendar moves hardened (DA 4def8e9). See DA CHANGELOG.
