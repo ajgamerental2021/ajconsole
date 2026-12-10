@@ -1,3 +1,7 @@
+## 11/12/2026 — Calendar moves: owner can save over clashes; ordered, detailed review
+
+11/12/2026: calendar moves owner clash override + ordered review. See DA CHANGELOG.
+
 ## 11/12/2026 — Review discount card gets the screenshot button
 
 11/12/2026: screenshot button on the review discount card. See DA CHANGELOG.
