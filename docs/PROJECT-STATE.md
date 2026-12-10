@@ -1,3 +1,7 @@
+## 10/12/2026 — Lalamove by zone; referral and gift cards (off until set in website Admin)
+
+- DA 2e87636/712fbcc, Bot 8fad087/21fa843, ajconsole d13ddb0: Lalamove zones and referral/gift cards; all off until set in website Admin. Details in DA CHANGELOG.
+
 ## 10/12/2026 — LINE cards: altText facts, after-return review card, quick replies, merged trip cards (DA 4082da2 + next)
 
 - DA: LINE card improvements (altText facts, after-return review card with screenshot upload, quick replies, merged trip cards). Details in DA CHANGELOG.
