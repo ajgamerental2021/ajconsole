@@ -1,3 +1,7 @@
+## 11/12/2026 — Stock calendar: saved, named drafts
+
+11/12/2026: stock calendar saved drafts (migration 061). See DA CHANGELOG.
+
 ## 11/12/2026 — Extension request page switches language without reloading
 
 11/12/2026: extension request page in-place language switch. See DA CHANGELOG.
