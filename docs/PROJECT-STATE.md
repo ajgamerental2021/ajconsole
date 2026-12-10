@@ -1,3 +1,7 @@
+## 10/12/2026 — LINE cards: altText facts, after-return review card, quick replies, merged trip cards (DA 4082da2 + next)
+
+- DA: LINE card improvements (altText facts, after-return review card with screenshot upload, quick replies, merged trip cards). Details in DA CHANGELOG.
+
 ## 10/12/2026 — Extension offer 2 days before return; days-left band (DA)
 
 - DA: extension offer card 2 days before return; days-left band. Details in DA CHANGELOG.
