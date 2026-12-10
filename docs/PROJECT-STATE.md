@@ -1,3 +1,7 @@
+## 11/12/2026 — After-return review card moves to right after 'AJ has received your rental'
+
+11/12/2026: after-return review card timing moved to the return-completed card. See DA CHANGELOG.
+
 ## 11/12/2026 — Review screenshot page: both channels, several images, TH/EN switch; website opens on Before rent
 
 11/12/2026: review screenshot page reworked (DA 68a0681); website first paint fixed (ajconsole 45ec337). See DA CHANGELOG.
