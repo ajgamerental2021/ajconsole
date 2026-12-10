@@ -1,3 +1,7 @@
+## 11/12/2026 — Review discount card gets the screenshot button
+
+11/12/2026: screenshot button on the review discount card. See DA CHANGELOG.
+
 ## 11/12/2026 — Calendar moves: what a new unit or new date means for games
 
 11/12/2026: calendar moves review notes for unit/date changes. See DA CHANGELOG.
