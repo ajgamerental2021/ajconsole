@@ -1,3 +1,7 @@
+## 11/12/2026 — Stock calendar รายเครื่อง: drag-and-drop draft moves with review before confirm
+
+11/12/2026: stock calendar draft moves + confirm (DA 985a62f). See DA CHANGELOG.
+
 ## 11/12/2026 — After-return review card moves to right after 'AJ has received your rental'
 
 11/12/2026: after-return review card timing moved to the return-completed card. See DA CHANGELOG.
