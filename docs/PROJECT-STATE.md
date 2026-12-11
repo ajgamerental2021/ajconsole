@@ -1,3 +1,7 @@
+## Greeting date block tighter, machines and dates larger
+
+Greeting date block: omnichannel 404230e.
+
 ## Greeting: next-available dates framed inside the LINE card
 
 Greeting availability box inside the LINE card (omnichannel 59a7023).
