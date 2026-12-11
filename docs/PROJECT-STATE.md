@@ -1,3 +1,7 @@
+## Customer pages are never cached; the old return-edit link checked
+
+Customer card links work until the job is done; /c is no-store. See the DA CHANGELOG.
+
 ## Card buttons work until the job is done (expired return-edit link)
 
 Expired card link fix is live (fd9021a). See the DA CHANGELOG.
