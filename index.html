@@ -1627,6 +1627,16 @@ body{background:#f7f8fa}
 .console-group-title,.con-name,.card h3,.home-card h3{text-shadow:0 -1px 0 rgba(255,255,255,.9),0 1px 1px rgba(20,24,34,.18),0 4px 7px rgba(20,24,34,.17)}
 @media(max-width:600px){.btn,.booking-extras-button,.tab,.before-rent-action,.option-row{box-shadow:0 2px 6px rgba(18,24,33,.075)}.card,.con-card,.calc-shell{box-shadow:0 5px 16px rgba(18,24,33,.075)}}
 @media(prefers-reduced-motion:reduce){.btn,.booking-extras-button,.tab,.before-rent-action,.option-row,.con-card{transition:none!important;transform:none!important}}
+/* Language switch: the flag of the language it switches to fills the button,
+   with EN / TH on a dark pill in the middle (owner's spec, 11/12/2026). */
+.btn.flag-lang-btn{position:relative;overflow:hidden;min-width:66px;color:#fff;border:1px solid #E5E7EB;border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,.12);background-color:#012169;background-position:center;background-repeat:no-repeat;background-size:cover;transition:filter .15s,transform .15s}
+.btn.flag-lang-btn.flag-en{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 30' preserveAspectRatio='xMidYMid slice'%3E%3CclipPath id='s'%3E%3Cpath d='M0,0v30h60V0z'/%3E%3C/clipPath%3E%3CclipPath id='t'%3E%3Cpath d='M30,15h30v15zv15H0zH0V0zV0h30z'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23s)'%3E%3Cpath d='M0,0v30h60V0z' fill='%23012169'/%3E%3Cpath d='M0,0L60,30M60,0L0,30' stroke='%23fff' stroke-width='6'/%3E%3Cpath d='M0,0L60,30M60,0L0,30' clip-path='url(%23t)' stroke='%23C8102E' stroke-width='4'/%3E%3Cpath d='M30,0v30M0,15h60' stroke='%23fff' stroke-width='10'/%3E%3Cpath d='M30,0v30M0,15h60' stroke='%23C8102E' stroke-width='6'/%3E%3C/g%3E%3C/svg%3E")}
+.btn.flag-lang-btn.flag-th{background-color:#DA291C;background-image:linear-gradient(to bottom,#DA291C 0 16.667%,#fff 16.667% 33.333%,#0033A0 33.333% 66.667%,#fff 66.667% 83.333%,#DA291C 83.333% 100%)}
+.btn.flag-lang-btn .flag-lang-text{display:inline-flex;align-items:center;justify-content:center;min-width:28px;min-height:20px;padding:0 5px;border-radius:8px;background:rgba(0,0,0,.45);color:#fff;font-family:"Inter",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-weight:800;font-size:15px;line-height:20px;letter-spacing:.02em}
+.btn.flag-lang-btn:hover{filter:brightness(.92)}
+.btn.flag-lang-btn:active{transform:translateY(1px);filter:brightness(.88)}
+.btn.flag-lang-btn:focus-visible{outline:2px solid #2563EB;outline-offset:2px}
+@media(max-width:640px){.nav-actions .btn.flag-lang-btn{min-width:46px}.nav-actions .btn.flag-lang-btn .flag-lang-text{font-size:12px;min-width:22px;min-height:17px;line-height:17px;padding:0 4px;border-radius:6px}}
 </style>
 <!-- For Google: who the shop is (09/12/2026). Real details only: phone, map, socials from this page. -->
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "name": "AJ Game Rental", "alternateName": "AJ เช่าเครื่องเกม", "description": "บริการให้เช่าเครื่องเล่นเกม PS5, Nintendo Switch, Xbox, VR พร้อมส่งด่วน 2 ชม. ในกรุงเทพฯ และปริมณฑล", "url": "https://ajgamerental.com/", "image": "https://ajgamerental.com/assets/aj-share-logo.jpg", "logo": "https://ajgamerental.com/assets/aj-logo-circle.png", "telephone": "+66816244715", "hasMap": "https://maps.app.goo.gl/QoGqkWe64QRxBGjT6", "areaServed": [{"@type": "City", "name": "Bangkok"}, {"@type": "AdministrativeArea", "name": "Bangkok Metropolitan Region"}], "sameAs": ["https://www.facebook.com/ajgamerental", "https://www.youtube.com/@ajgamerental"], "priceRange": "฿฿"}</script>
@@ -1648,7 +1658,7 @@ if(k.some(function(x){return q.has(x);}))return;if(location.hash&&location.hash!
         <div class="site-menu-list" id="siteMenuList" role="menu" data-info-links hidden></div>
       </div>
       <button class="btn" id="adminBtn" type="button" hidden><span>Admin</span></button>
-      <button class="btn primary" id="langBtn" type="button">EN</button>
+      <button class="btn primary flag-lang-btn flag-en" id="langBtn" type="button" aria-label="Switch to English"><span class="flag-lang-text">EN</span></button>
     </div>
   </div>
 </nav>
@@ -3082,6 +3092,17 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   const $ = (sel, root=document) => root.querySelector(sel);
   const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
   const byId = id => document.getElementById(id);
+  /** The language button: the flag of the language it switches to, with EN / TH on it. */
+  const setLangButton = (el, current) => {
+    if(!el) return;
+    const toEn = current !== "en";
+    el.classList.add("flag-lang-btn");
+    el.classList.toggle("flag-en", toEn);
+    el.classList.toggle("flag-th", !toEn);
+    el.innerHTML = `<span class="flag-lang-text">${toEn ? "EN" : "TH"}</span>`;
+    el.setAttribute("aria-label", toEn ? "Switch to English" : "เปลี่ยนเป็นภาษาไทย");
+    el.title = toEn ? "English" : "ภาษาไทย";
+  };
   const tr = key => key === "beforeRentNoteContract" ? pricingExplanation(state.lang) : key === "noContractHelp" ? `${state.lang === "en" ? "You must still read and accept the Rental Terms. " : "ยังต้องอ่านและยอมรับเงื่อนไขการเช่า "}${pricingExplanation(state.lang)}` : key === "cash" ? I18N[state.lang].cash.replace("{reservation}", money(reservationAmount(state.lang))) : (I18N[state.lang] && I18N[state.lang][key]) || key;
   const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const individualRateNoticeHtml = () => `<div class="individual-rate-notice" role="note">${esc(tr("individualRateBefore"))}<a href="https://lin.ee/VLB7CBe" target="_blank" rel="noopener noreferrer">@ajgame</a>${esc(tr("individualRateAfter"))}</div>`;
@@ -5407,7 +5428,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   }
   function applyI18n(){
     byId("brandText").innerHTML = state.lang === "en" ? `<span class="brand-text-aj">AJ</span> Game Rental` : `<span class="brand-text-aj">AJ</span> เช่าเครื่องเกม`;
-    byId("langBtn").textContent = state.lang === "en" ? "🇹🇭 TH" : "🇬🇧 EN";
+    setLangButton(byId("langBtn"), state.lang);
     $$("[data-i18n]").forEach(el => { el.textContent = tr(el.dataset.i18n); });
     $$("[data-i18n-html]").forEach(el => { el.innerHTML = tr(el.dataset.i18nHtml); });
     renderSitePaymentLogos();
@@ -8581,7 +8602,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     if(!body) return;
     byId("returningVerifyTitle").textContent = tr("returningVerifyTitle");
     const langButton = byId("returningVerifyLang");
-    if(langButton) langButton.textContent = state.lang === "en" ? "🇹🇭 TH" : "🇬🇧 EN";
+    setLangButton(langButton, state.lang);
     const standardFields = state.lang === "en"
       ? `<p class="hint">${tr("returningVerifyHelp")}</p><div class="field"><label class="label" for="returningVerifyName">${tr("returningVerifyName")}</label><input class="input" id="returningVerifyName" autocomplete="name" maxlength="120"></div><div class="field"><label class="label" for="returningVerifyLast4">${tr("returningVerifyLast4")}</label><input class="input" id="returningVerifyLast4" autocomplete="off" maxlength="4"></div>`
       : `<p class="hint">${tr("returningVerifyHelp")}</p><div class="field"><label class="label" for="returningVerifyPhone">${tr("returningVerifyPhone")}</label><input class="input" id="returningVerifyPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10"></div><div class="field"><label class="label" for="returningVerifyLast4">${tr("returningVerifyLast4")}</label><input class="input" id="returningVerifyLast4" inputmode="numeric" autocomplete="off" maxlength="4"></div>`;
@@ -10533,7 +10554,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     byId("calendarTitle").textContent = `${tr("calTitle")}${selectedConsole ? ` - ${cName(selectedConsole)}` : ""}`;
     const dateLock = specialDateLock();
     byId("calendarInstruction").textContent = dateLock.any ? `📅 ${specialLockText(dateLock)}` : (state.calendar.mode === "start" ? tr("startDate") : tr("selectReturnDate"));
-    byId("calendarLangBtn").textContent = state.lang === "en" ? "🇹🇭 TH" : "🇬🇧 EN";
+    setLangButton(byId("calendarLangBtn"), state.lang);
     byId("calendarClear").textContent = tr("calClear");
     byId("calendarClear").disabled = (dateLock.start && dateLock.exact) || !(state.calendar.draftStart || state.calendar.draftEnd || state.calc.start || state.calc.end);
     byId("calStartLabel").textContent = tr("startDate");
@@ -14401,7 +14422,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     renderGamePickerPlatforms();
   }
   function refreshGamePickerLangBtn(){
-    byId("gamePickerLangBtn").textContent = state.lang === "en" ? "🇹🇭 TH" : "🇬🇧 EN";
+    setLangButton(byId("gamePickerLangBtn"), state.lang);
   }
   function toggleGamePickerLang(){
     state.lang = state.lang === "en" ? "th" : "en";
@@ -15065,7 +15086,7 @@ We apologize for the inconvenience and hope everyone stays safe.`
     byId("simpleModal").classList.add("open");
   }
   function refreshModalLangBtn(){
-    byId("faqLangBtn").textContent = state.lang === "en" ? "🇹🇭 TH" : "🇬🇧 EN";
+    setLangButton(byId("faqLangBtn"), state.lang);
   }
   function toggleSimpleModalLang(){
     if(!simpleModalRelocalize) return;
@@ -16292,7 +16313,7 @@ We apologize for the inconvenience and hope everyone stays safe.`
     const en = state.lang === "en";
     const step = STEP_GUIDE[0];
     byId("stepsTitle").textContent = tr("stepsTitle");
-    byId("stepsLangBtn").textContent = en ? "🇹🇭 TH" : "🇬🇧 EN";
+    setLangButton(byId("stepsLangBtn"), en ? "en" : "th");
     refreshSectionCopyButtons();
     const titleText = step.title ? (en ? step.title.en : step.title.th) : "";
     const bulletList = step.bullets ? (en ? step.bullets.en : step.bullets.th) : [];
@@ -16319,7 +16340,7 @@ We apologize for the inconvenience and hope everyone stays safe.`
   function renderQuoteHead(){
     const en = state.lang === "en";
     byId("quoteTitle").textContent = tr("quoteTitle");
-    byId("quoteLangBtn").textContent = en ? "🇹🇭 TH" : "🇬🇧 EN";
+    setLangButton(byId("quoteLangBtn"), en ? "en" : "th");
     byId("quoteClose").setAttribute("aria-label", en ? "Close" : "ปิด");
     refreshSectionCopyButtons();
   }
