@@ -1,3 +1,7 @@
+## Card buttons work until the job is done (expired return-edit link)
+
+Expired card link fix is live (fd9021a). See the DA CHANGELOG.
+
 ## Back-to-back rentals can extend again
 
 Back-to-back rentals can extend again. The LINE re-bind approval question is open. See the DA CHANGELOG.
