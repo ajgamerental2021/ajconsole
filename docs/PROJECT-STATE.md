@@ -1,3 +1,7 @@
+## Greeting date lines one size down
+
+Greeting date block balanced (omnichannel main).
+
 ## Greeting date block tighter, machines and dates larger
 
 Greeting date block: omnichannel 404230e.
