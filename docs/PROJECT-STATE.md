@@ -1,3 +1,7 @@
+## Language button hover fixed; clearer label
+
+Website language button: ajconsole 0263d38.
+
 ## Website language button: the flag fills the button
 
 Website language button uses flags (ajconsole 82a4a19).
