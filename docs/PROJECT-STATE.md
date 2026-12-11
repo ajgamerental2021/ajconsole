@@ -1,3 +1,7 @@
+## Group extensions can be paid from the deposits, device by device
+
+Group extension from deposits: DA 663bd3a. See the DA CHANGELOG.
+
 ## Greeting date lines one size down
 
 Greeting date block balanced (omnichannel main).
