@@ -1,3 +1,7 @@
+## Greeting: next-available dates framed inside the LINE card
+
+Greeting availability box inside the LINE card (omnichannel 59a7023).
+
 ## Language button hover fixed; clearer label
 
 Website language button: ajconsole 0263d38.
