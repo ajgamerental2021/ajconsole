@@ -1,3 +1,7 @@
+## Group extensions say they cover every device
+
+Group extension labels: DA 45b1113.
+
 ## Group extensions can be paid from the deposits, device by device
 
 Group extension from deposits: DA 663bd3a. See the DA CHANGELOG.
