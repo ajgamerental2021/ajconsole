@@ -1,3 +1,7 @@
+## Return-edit link: the server serves the page; the expired copy is kept outside
+
+Card link expired-page issue: server OK, suspected edge cache. See the DA CHANGELOG.
+
 ## Customer pages are never cached; the old return-edit link checked
 
 Customer card links work until the job is done; /c is no-store. See the DA CHANGELOG.
