@@ -1,3 +1,7 @@
+## Phase 6.4 (a): Booking Log formula columns computed in code and checked live
+
+Phase 6.4 (a) running. See the DA CHANGELOG and docs/POSTGRES_MIGRATION.md.
+
 ## Slip of a payment already recorded is no longer booked on another rental
 
 Slip repeat guard (Beam QR slip sent after the webhook) is live in the Bot and the DA. See the DA CHANGELOG.
