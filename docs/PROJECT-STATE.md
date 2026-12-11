@@ -1,3 +1,7 @@
+## Slip of a payment already recorded is no longer booked on another rental
+
+Slip repeat guard (Beam QR slip sent after the webhook) is live in the Bot and the DA. See the DA CHANGELOG.
+
 ## 11/12/2026 — ?console= links open each model's calendar (Viture Pro 2 fixed)
 
 11/12/2026: ?console= calendar links, all 18 models (ajconsole 5fe218e).
