@@ -1,3 +1,7 @@
+## Back-to-back rentals can extend again
+
+Back-to-back rentals can extend again. The LINE re-bind approval question is open. See the DA CHANGELOG.
+
 ## Phase 6.4 (a): Booking Log formula columns computed in code and checked live
 
 Phase 6.4 (a) running. See the DA CHANGELOG and docs/POSTGRES_MIGRATION.md.
