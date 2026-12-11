@@ -1,3 +1,7 @@
+## 11/12/2026 — Who changed what covers Inventory and customers; welcome text for tomorrow
+
+11/12/2026: audit Inventory/customers + welcome text. Phase 6 (PG write master) awaits owner decision 6.2. See DA CHANGELOG.
+
 ## 11/12/2026 — Who changed what in detail (open the booking); saved drafts keep undo/redo
 
 11/12/2026: audit detail + draft history (migration 062). See DA CHANGELOG.
