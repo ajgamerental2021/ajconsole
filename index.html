@@ -18448,7 +18448,10 @@ We apologize for the inconvenience and hope everyone stays safe.`
     if(pricingPolicy) state.consoles.forEach(c => { const priced=pricedDevice(c); if(priced){c.rate=priced.dailyRate;c.weekly=priced.weeklyRate;c.deposit=priced.securityDeposit;} });
     saveLocal();
     if(options.render !== false) render();
+    if(pendingDeepLink && deepLinkedConsole()){ pendingDeepLink = false; applyDeepLink(); }
   }
+  /** A ?console= link waiting for the catalog to arrive (see the boot). */
+  var pendingDeepLink = false;
   async function gistFetch(){
     const id = localStorage.getItem(LS.gistId) || CONFIG.defaultGistId;
     const token = localStorage.getItem(LS.gistToken) || "";
@@ -19890,6 +19893,9 @@ We apologize for the inconvenience and hope everyone stays safe.`
     const requestedGames = pageParams.get("games") === "1" || !!sharedPickId;
     const requestedAllConsoles = pageParams.get("allConsoles") === "1" || location.hash === "#all-consoles";
     const openedFromLink = restoredGameList || requestedGames || requestedAllConsoles ? false : applyDeepLink();
+    // A model added in Admin is only in the catalog once it arrives from the server; a first visit
+    // asked for it before then (11/12/2026: ?console=viture-pro-2 never opened its calendar).
+    if(!openedFromLink && !restoredGameList && !requestedGames && !requestedAllConsoles && /[?&](console|device|machine|consoleId)=/.test(location.search)) pendingDeepLink = true;
     if(restoredGameList){
       setGuideStage("next2", {syncStep:false});
       setTimeout(() => byId("calculator").scrollIntoView({block:"start"}), 80);
