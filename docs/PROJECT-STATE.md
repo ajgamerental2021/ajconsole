@@ -1,3 +1,7 @@
+## 11/12/2026 — ?console= links open each model's calendar (Viture Pro 2 fixed)
+
+11/12/2026: ?console= calendar links, all 18 models (ajconsole 5fe218e).
+
 ## 11/12/2026 — Who changed what covers Inventory and customers; welcome text for tomorrow
 
 11/12/2026: audit Inventory/customers + welcome text. Phase 6 (PG write master) awaits owner decision 6.2. See DA CHANGELOG.
