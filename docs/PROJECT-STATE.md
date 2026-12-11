@@ -1,3 +1,7 @@
+## Website language button: the flag fills the button
+
+Website language button uses flags (ajconsole 82a4a19).
+
 ## Return-edit link: the server serves the page; the expired copy is kept outside
 
 Card link expired-page issue: server OK, suspected edge cache. See the DA CHANGELOG.
