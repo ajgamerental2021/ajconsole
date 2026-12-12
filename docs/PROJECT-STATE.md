@@ -8305,3 +8305,7 @@ paused job shows slightly old numbers rather than an empty section.
 
 - The booking page and Quick Quote offer PS VR2, PS Portal and Logitech G29 for PS5 Pro. Add ฿100 per day or ฿500 per week, plus ฿2,000 to the ordinary deposit. The add-on tariff uses weeks and days alongside the console's existing monthly tier. FlexStrike stays unavailable in both languages regardless of its old ready date.
 - Delivery migration 066 persists the physical units held by checkout. Booking, Console Pending, date changes, extensions and the public calendar share that queue. The Bot requires the matching lease before opening payment. Deploy Delivery first, then the Bot and the website.
+
+### 2026-12-12 — Correct PS5 Pro Bundle tariff
+
+- Standard PS5 Pro bundles with PS VR2, PS Portal or Logitech G29 use ฿650/day, ฿4,000/week and ฿5,000 deposit across the booking site, quick quote, Bot/LIFF and Delivery. The 30-day tier is ฿12,800 under the existing console-plus-equipment rule. Corporate quotes use the company base tariff plus the revised bundle supplement.

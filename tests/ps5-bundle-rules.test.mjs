@@ -27,3 +27,12 @@ test('every page that explains the no-identity deposit names the PS5 bundle figu
   assert.match(html, /Bundle PS5 \/ PS5 Pro → ฿15,000/);
   assert.match(html, /PS5 and PS5 Pro bundles → ฿15,000/);
 });
+
+test('booking and quick quote use the fixed PS5 Pro Bundle price for all three partners', () => {
+  const quote = readFileSync(new URL('../quote/index.html', import.meta.url), 'utf8');
+  assert.match(html, /return \{\.\.\.b, rate:650, weekly:4000, deposit:5000, monthly:12800\}/);
+  assert.match(quote, /Object\.assign\(\{\}, b, \{ rate: 650, weekly: 4000, deposit: 5000, monthly: 12800 \}\)/);
+  for (const page of [html, quote]) {
+    for (const partner of ['PS VR2', 'PS Portal', 'Logitech G29']) assert.ok(page.includes(partner));
+  }
+});
