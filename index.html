@@ -3189,11 +3189,18 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     "2026-07-29", "2026-08-12", "2026-10-13", "2026-10-16",
     "2026-10-23", "2026-12-07", "2026-12-10", "2026-12-31"
   ]);
-  function wisePaymentAvailability(now = new Date()){
+  // Wise is open every day; the Admin (Settings) can close weekends and/or
+  // Thai bank holidays again. Shared with the Bot as site content `wise-payment`.
+  let wisePaymentPolicy = {weekends:true, holidays:true};
+  function normalizeWisePolicy(content){
+    const source = content && typeof content === "object" ? content : {};
+    return {weekends: source.weekends !== false, holidays: source.holidays !== false};
+  }
+  function wisePaymentAvailability(now = new Date(), policy = wisePaymentPolicy){
     const current = bangkokNow(now);
     const day = new Date(`${current.iso}T12:00:00+07:00`).getUTCDay();
-    if(day === 0 || day === 6) return {available:false, reason:"weekend", iso:current.iso};
-    if(THAI_FINANCIAL_HOLIDAYS.has(current.iso)) return {available:false, reason:"holiday", iso:current.iso};
+    if((day === 0 || day === 6) && !policy.weekends) return {available:false, reason:"weekend", iso:current.iso};
+    if(THAI_FINANCIAL_HOLIDAYS.has(current.iso) && !policy.holidays) return {available:false, reason:"holiday", iso:current.iso};
     return {available:true, reason:"", iso:current.iso};
   }
   const todayIso = () => bangkokNow().iso;
@@ -9015,13 +9022,63 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       .join('<span aria-hidden="true"> · </span>');
     return `${note}<small class="payment-refund-links">${links}</small>`;
   }
+  function wiseAvailabilityNoteText(policy = wisePaymentPolicy, lang = state.lang){
+    const th = lang === "th";
+    if(policy.weekends && policy.holidays) return th ? "✅ ชำระผ่าน Wise ได้ทุกวัน รวมวันเสาร์-อาทิตย์และวันหยุดธนาคาร" : "✅ Wise payments are accepted every day, including weekends and Thai bank holidays.";
+    if(!policy.weekends && !policy.holidays) return tr("wiseAvailabilityNote");
+    if(!policy.weekends) return th ? "ไม่สามารถชำระผ่าน Wise ในวันเสาร์-อาทิตย์ได้ (วันหยุดธนาคารชำระได้)" : "Wise is unavailable on weekends (Thai bank holidays are fine).";
+    return th ? "ไม่สามารถชำระผ่าน Wise ในวันหยุดธนาคารไทยได้ (เสาร์-อาทิตย์ชำระได้)" : "Wise is unavailable on Thai bank holidays (weekends are fine).";
+  }
+  async function loadWisePaymentPolicy(){
+    try{
+      const result = await fetch(`${CONFIG.apiBase}/api/site-content/wise-payment?_ts=${Date.now()}`, {cache:"no-store"}).then(response => response.ok ? response.json() : null);
+      if(!result?.ok) return;
+      const next = normalizeWisePolicy(result.content);
+      if(next.weekends === wisePaymentPolicy.weekends && next.holidays === wisePaymentPolicy.holidays) return;
+      wisePaymentPolicy = next;
+      render();
+    }catch(error){
+      console.warn("Wise payment setting unavailable", error);
+    }
+  }
+  function adminWisePaymentHtml(){
+    const en = state.lang === "en";
+    return `<div class="card"><h3>Wise payments (English site)</h3>
+      <p class="hint">${en ? "Wise is offered to foreign renters on the English booking page. Untick a box to close Wise on those days again; the booking page, the payment-method page and the LINE card follow this setting." : "Wise แสดงให้ลูกค้าต่างชาติในหน้าจองภาษาอังกฤษ เอาติ๊กออกเพื่อปิด Wise ในวันนั้นอีกครั้ง หน้าจอง หน้าเปลี่ยนวิธีชำระ และการ์ด LINE จะเปลี่ยนตาม"}</p>
+      <label class="option-row"><input type="checkbox" id="wiseOpenWeekends" ${wisePaymentPolicy.weekends ? "checked" : ""}><div><b>Allow Wise on weekends (Sat–Sun)</b><div class="hint">${en ? "" : "เปิดให้ชำระผ่าน Wise วันเสาร์-อาทิตย์"}</div></div></label>
+      <label class="option-row"><input type="checkbox" id="wiseOpenHolidays" ${wisePaymentPolicy.holidays ? "checked" : ""}><div><b>Allow Wise on Thai bank holidays</b><div class="hint">${en ? "" : "เปิดให้ชำระผ่าน Wise วันหยุดธนาคารไทย"}</div></div></label>
+      <button class="btn primary" type="button" id="saveWisePayment">${en ? "Save Wise setting" : "บันทึกการตั้งค่า Wise"}</button>
+      <p class="hint" id="wisePaymentAdminStatus"></p>
+    </div>`;
+  }
+  async function saveWisePaymentFromAdmin(){
+    const en = state.lang === "en";
+    const content = {weekends: !!byId("wiseOpenWeekends")?.checked, holidays: !!byId("wiseOpenHolidays")?.checked};
+    const status = byId("wisePaymentAdminStatus");
+    if(status) status.textContent = en ? "Saving…" : "กำลังบันทึก…";
+    try{
+      const response = await fetch(`${CONFIG.apiBase}/api/admin/site-content/wise-payment`, {
+        method:"PUT",
+        headers:{"Content-Type":"application/json",Authorization:`Bearer ${state.adminToken}`},
+        body:JSON.stringify({content})
+      });
+      if(response.status === 401) throw new Error("unauthorized");
+      if(!response.ok) throw new Error(`HTTP ${response.status}`);
+      wisePaymentPolicy = normalizeWisePolicy(content);
+      renderAdmin();
+      toast(en ? "Wise setting saved" : "บันทึกการตั้งค่า Wise แล้ว");
+    }catch(error){
+      if(error.message === "unauthorized"){ forgetAdminSession(); closeAdmin(); openAdminLogin(); }
+      else if(status) status.textContent = error.message;
+    }
+  }
   function wiseOptionHtml(status = wisePaymentAvailability()){
     const blocked = status.reason === "weekend"
       ? tr("wiseUnavailableWeekend")
       : status.reason === "holiday"
         ? tr("wiseUnavailableHoliday")
         : "";
-    return `<span class="payment-option-copy"><span class="payment-wise-title"><img class="payment-wise-logo" src="https://wise.com/public-resources/assets/logos/wise/brand_logo.svg" alt="Wise"></span><small class="payment-wise-note">${tr("wiseAvailabilityNote")}</small>${blocked ? `<small class="wise-status blocked">${blocked}</small>` : ""}${paymentRefundNoteHtml()}</span>`;
+    return `<span class="payment-option-copy"><span class="payment-wise-title"><img class="payment-wise-logo" src="https://wise.com/public-resources/assets/logos/wise/brand_logo.svg" alt="Wise"></span><small class="payment-wise-note">${esc(wiseAvailabilityNoteText())}</small>${blocked ? `<small class="wise-status blocked">${blocked}</small>` : ""}${paymentRefundNoteHtml()}</span>`;
   }
   // The full payment by Thai QR (26/11/2026): Beam opens PromptPay only for
   // "bank", so it is named for what the renter scans, with the Thai QR mark
@@ -9846,7 +9903,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   function paymentMethodsFaqHtml(lang){
     const en = lang === "en";
     return `<ul class="faq-pay-methods">${PAYMENT_METHOD_ROWS.map(row => `<li class="faq-pay-method">`
-      + `<span class="faq-pay-name"><b>${esc(en ? row.en : row.th)}</b><small>${esc(en ? row.noteEn : row.noteTh)}</small></span>`
+      + `<span class="faq-pay-name"><b>${esc(en ? row.en : row.th)}</b><small>${esc((en ? row.noteEn : row.noteTh) + (row.en === "Wise" && wisePaymentPolicy.weekends && wisePaymentPolicy.holidays ? (en ? " · every day, including weekends" : " · ชำระได้ทุกวัน รวมเสาร์-อาทิตย์") : ""))}</small></span>`
       + `<span class="faq-pay-logos">${row.logos.map(([src, name]) => /^(?:https:|assets\/)/.test(src)
         ? `<span class="faq-pay-logo"><img src="${esc(src)}" alt="${esc(name)}" loading="lazy"></span>`
         : `<span class="faq-pay-logo" role="img" aria-label="${esc(name)}">${esc(src)}</span>`).join("")}</span>`
@@ -18423,7 +18480,7 @@ We apologize for the inconvenience and hope everyone stays safe.`
     catch(error){ toast((en ? "Could not delete: " : "ลบไม่สำเร็จ: ")+error.message); }
   }
   function adminSettingsHtml(){
-    return `${rentalPromotionAdminHtml()}<div class="card"><h3>Feature Settings</h3>
+    return `${rentalPromotionAdminHtml()}${adminWisePaymentHtml()}<div class="card"><h3>Feature Settings</h3>
       <label class="option-row"><input type="checkbox" id="setRet" ${state.retEnabled?"checked":""}><div><b>Returning customer discount 10%</b></div></label>
       <label class="option-row"><input type="checkbox" id="setBoardGame" ${state.boardGameEnabled?"checked":""}><div><b>Show board-game bundle</b><div class="hint">Hidden from customers when disabled</div></div></label>
       <h3 style="margin-top:18px">Promotions</h3>
@@ -19483,6 +19540,7 @@ We apologize for the inconvenience and hope everyone stays safe.`
       if(targetId === "addHighlight"){ state.social.highlights.unshift({id:`hl_${Date.now()}`, titleTh:"", titleEn:"", image:"", url:"", active:true}); saveAndRenderAdmin("Highlight added"); }
       if(targetId === "saveReviews") saveReviewsFromAdmin();
       if(targetId === "saveSettings") saveSettings();
+      if(targetId === "saveWisePayment"){ void saveWisePaymentFromAdmin(); return; }
       if(targetId === "addBundle"){ state.bundles.push({id:`bundle_${Date.now()}`,th:"Bundle ใหม่",en:"New Bundle",rate:600,weekly:4000,deposit:4000,readyDate:""}); saveAndRenderAdmin("Bundle added"); }
       if(targetId === "addAcc"){ state.accessories.push({id:`acc_${Date.now()}`,th:"อุปกรณ์ใหม่",en:"New Accessory",daily:100,weekly:500,consoleIds:[]}); saveAndRenderAdmin("Accessory added"); }
       if(targetId === "saveAddons") saveAddons();
@@ -19938,6 +19996,7 @@ We apologize for the inconvenience and hope everyone stays safe.`
     bindEvents();
     // Shown first on every visit, above whatever pop-up the link opens.
     void loadSiteAnnouncement().then(applySiteAnnouncement);
+    void loadWisePaymentPolicy();
     void loadBookingSettings();
     void loadLineFriendPromoSetting();
     window.setTimeout(() => { void maybeShowLineFriendPromo(); }, 2000);

@@ -64,7 +64,7 @@ test('with no saved payment question, both go in just before "ต้องโอ
 });
 
 test('one line per method, name and fee, every logo in the same-size tile (TH/EN)', () => {
-  const ctx = vm.createContext({esc});
+  const ctx = vm.createContext({esc, wisePaymentPolicy: {weekends: true, holidays: true}});
   vm.runInContext(constant('PAYMENT_METHOD_ROWS') + fn('paymentMethodsFaqHtml') + ';this.html = paymentMethodsFaqHtml;', ctx);
   for (const lang of ['th', 'en']) {
     const html = ctx.html(lang);
@@ -72,8 +72,8 @@ test('one line per method, name and fee, every logo in the same-size tile (TH/EN
     assert.equal(rows.length, 5, lang);
     const names = [...html.matchAll(/<span class="faq-pay-name"><b>([^<]+)<\/b><small>([^<]+)<\/small>/g)].map((m) => `${m[1]} | ${m[2]}`);
     assert.deepEqual(names, lang === 'en'
-      ? ['QR PromptPay | No fee', 'Thai bank transfer | No fee', 'Credit Card | + 3.50% fee', 'E-Wallet | + 2.95% fee', 'Wise | For international customers']
-      : ['QR PromptPay | ไม่มีค่าธรรมเนียม', 'โอนเข้าบัญชีธนาคาร | ไม่มีค่าธรรมเนียม', 'บัตรเครดิต | + ค่าธรรมเนียม 3.50%', 'E-Wallet | + ค่าธรรมเนียม 2.95%', 'Wise | สำหรับลูกค้าต่างชาติ']);
+      ? ['QR PromptPay | No fee', 'Thai bank transfer | No fee', 'Credit Card | + 3.50% fee', 'E-Wallet | + 2.95% fee', 'Wise | For international customers · every day, including weekends']
+      : ['QR PromptPay | ไม่มีค่าธรรมเนียม', 'โอนเข้าบัญชีธนาคาร | ไม่มีค่าธรรมเนียม', 'บัตรเครดิต | + ค่าธรรมเนียม 3.50%', 'E-Wallet | + ค่าธรรมเนียม 2.95%', 'Wise | สำหรับลูกค้าต่างชาติ · ชำระได้ทุกวัน รวมเสาร์-อาทิตย์']);
     const tiles = html.match(/<span class="faq-pay-logo"/g) || [];
     assert.equal(tiles.length, 10, 'QR, bank, Visa, Mastercard, five wallets, Wise');
     assert.match(html, /<span class="faq-pay-logo"><img src="assets\/payment\/thai-qr-promptpay\.png" alt="Thai QR PromptPay"/);
