@@ -54,3 +54,11 @@ test('the setting is read from the Bot and saved from Admin Settings', () => {
 test('the FAQ payment list says Wise works every day while it is open', () => {
   assert.match(fn('paymentMethodsFaqHtml'), /every day, including weekends/);
 });
+
+test('Admin cannot save the Wise switch before the current value has loaded', () => {
+  const card = fn('adminWisePaymentHtml');
+  assert.match(card, /if\(!wisePolicyLoaded\) void loadWisePaymentPolicy\(\)/);
+  assert.match(card, /id="saveWisePayment" \$\{waiting \? "disabled" : ""\}/);
+  assert.match(fn('saveWisePaymentFromAdmin'), /if\(!wisePolicyLoaded\)\{[^}]*return; \}/);
+  assert.match(fn('loadWisePaymentPolicy'), /wisePolicyLoaded = true;/);
+});

@@ -3192,6 +3192,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   // Wise is open every day; the Admin (Settings) can close weekends and/or
   // Thai bank holidays again. Shared with the Bot as site content `wise-payment`.
   let wisePaymentPolicy = {weekends:true, holidays:true};
+  let wisePolicyLoaded = false;
   function normalizeWisePolicy(content){
     const source = content && typeof content === "object" ? content : {};
     return {weekends: source.weekends !== false, holidays: source.holidays !== false};
@@ -9034,6 +9035,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       const result = await fetch(`${CONFIG.apiBase}/api/site-content/wise-payment?_ts=${Date.now()}`, {cache:"no-store"}).then(response => response.ok ? response.json() : null);
       if(!result?.ok) return;
       const next = normalizeWisePolicy(result.content);
+      wisePolicyLoaded = true;
       if(next.weekends === wisePaymentPolicy.weekends && next.holidays === wisePaymentPolicy.holidays) return;
       wisePaymentPolicy = next;
       render();
@@ -9043,18 +9045,22 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   }
   function adminWisePaymentHtml(){
     const en = state.lang === "en";
+    // Never show (and let the owner save) a guess: wait for the Bot's value.
+    if(!wisePolicyLoaded) void loadWisePaymentPolicy().then(() => { if(wisePolicyLoaded && byId("saveWisePayment")) renderAdmin(); });
+    const waiting = !wisePolicyLoaded;
     return `<div class="card"><h3>Wise payments (English site)</h3>
       <p class="hint">${en ? "Wise is offered to foreign renters on the English booking page. Untick a box to close Wise on those days again; the booking page, the payment-method page and the LINE card follow this setting." : "Wise แสดงให้ลูกค้าต่างชาติในหน้าจองภาษาอังกฤษ เอาติ๊กออกเพื่อปิด Wise ในวันนั้นอีกครั้ง หน้าจอง หน้าเปลี่ยนวิธีชำระ และการ์ด LINE จะเปลี่ยนตาม"}</p>
       <label class="option-row"><input type="checkbox" id="wiseOpenWeekends" ${wisePaymentPolicy.weekends ? "checked" : ""}><div><b>Allow Wise on weekends (Sat–Sun)</b><div class="hint">${en ? "" : "เปิดให้ชำระผ่าน Wise วันเสาร์-อาทิตย์"}</div></div></label>
       <label class="option-row"><input type="checkbox" id="wiseOpenHolidays" ${wisePaymentPolicy.holidays ? "checked" : ""}><div><b>Allow Wise on Thai bank holidays</b><div class="hint">${en ? "" : "เปิดให้ชำระผ่าน Wise วันหยุดธนาคารไทย"}</div></div></label>
-      <button class="btn primary" type="button" id="saveWisePayment">${en ? "Save Wise setting" : "บันทึกการตั้งค่า Wise"}</button>
-      <p class="hint" id="wisePaymentAdminStatus"></p>
+      <button class="btn primary" type="button" id="saveWisePayment" ${waiting ? "disabled" : ""}>${en ? "Save Wise setting" : "บันทึกการตั้งค่า Wise"}</button>
+      <p class="hint" id="wisePaymentAdminStatus">${waiting ? (en ? "Loading the current setting…" : "กำลังโหลดค่าปัจจุบัน…") : ""}</p>
     </div>`;
   }
   async function saveWisePaymentFromAdmin(){
     const en = state.lang === "en";
     const content = {weekends: !!byId("wiseOpenWeekends")?.checked, holidays: !!byId("wiseOpenHolidays")?.checked};
     const status = byId("wisePaymentAdminStatus");
+    if(!wisePolicyLoaded){ if(status) status.textContent = en ? "Loading the current setting…" : "กำลังโหลดค่าปัจจุบัน…"; return; }
     if(status) status.textContent = en ? "Saving…" : "กำลังบันทึก…";
     try{
       const response = await fetch(`${CONFIG.apiBase}/api/admin/site-content/wise-payment`, {
