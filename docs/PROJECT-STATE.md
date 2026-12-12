@@ -1,5 +1,9 @@
 ## Extension-done cards: per-device amounts for group rentals
 
+### 2026-12-12 — Review proof and deposit refund notices
+
+- Delivery App `0033f93` shows bilingual rental details on the review upload page, stores each batch together and queues a LINE receipt. A second LINE card reports the reward and the Booking Log refund after every submitted channel is approved. Migration 067 records notification retries and in-progress refund adjustments. Existing images were verified through the live staff app.
+
 ### 2026-12-12 — Rental equipment and device-level proof galleries
 
 - Delivery App `fb773ae` shows Bundle and selected accessories on the shop confirmation. Before-delivery proof and both LINE return-status cards stack the group's devices vertically with separate, signed photo galleries. WhatsApp before-delivery messages link to the grouped page.
