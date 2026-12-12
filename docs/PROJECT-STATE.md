@@ -1,5 +1,9 @@
 ## Extension-done cards: per-device amounts for group rentals
 
+### 2026-12-12 — Route LINE notices to the current account
+
+- Delivery App reads the latest Customers LINE binding before sending reminders and dispatch notices. Duplicate customer rows are ordered by binding time. A deliberate unlink pauses LINE notices until a staff-issued invitation is redeemed. Self-service can link for the first time in Thai or English, and an already bound customer must ask staff to change accounts.
+
 ### 2026-12-12 — Review proof and deposit refund notices
 
 - Delivery App `0033f93` shows bilingual rental details on the review upload page, stores each batch together and queues a LINE receipt. A second LINE card reports the reward and the Booking Log refund after every submitted channel is approved. Migration 067 records notification retries and in-progress refund adjustments. Existing images were verified through the live staff app.
