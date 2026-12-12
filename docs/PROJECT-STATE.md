@@ -1,3 +1,7 @@
+## Extension request card shows each device's share; greeting gap
+
+DA 8cddfb5; omnichannel ff0aea8.
+
 ## Extension cards list a group's devices as numbered lines
 
 Extension card device list: DA c3acab0.
