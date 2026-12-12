@@ -1,5 +1,9 @@
 ## Extension-done cards: per-device amounts for group rentals
 
+### 2026-12-12 — Rental equipment and device-level proof galleries
+
+- Delivery App `fb773ae` shows Bundle and selected accessories on the shop confirmation. Before-delivery proof and both LINE return-status cards stack the group's devices vertically with separate, signed photo galleries. WhatsApp before-delivery messages link to the grouped page.
+
 ### 2026-12-12 — Earlier return pickup with existing accessories
 
 - Delivery App `10b2eee` lets customers bring an active rental's pickup forward with its existing accessories. Stock remains allocated through check-in. The shared Thai and English pickup page serves links from LINE and WhatsApp.
