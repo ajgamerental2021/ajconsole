@@ -181,11 +181,11 @@
       // page; here they are only named, so the price shown is never lower
       // than the one a new customer will get.
       perks: '🎁 ลูกค้าเก่าลด 10% · รีวิวลดเพิ่ม — ยืนยันสิทธิได้ตอนกดจอง',
-      readyOn: 'พร้อมวันที่', queueClosed: 'ปิดคิวในช่วงเวลานี้',
+      readyOn: 'พร้อมวันที่', notReady: 'ยังไม่พร้อมให้เช่า', queueClosed: 'ปิดคิวในช่วงเวลานี้',
       promoAsk: 'เริ่มเช่าวันจันทร์หรืออังคาร (โปร After Work 3 Nights)', promoHint: 'เช่า 3 วัน เริ่มวันจันทร์หรืออังคาร ราคาโปร {price}',
       promoLine: 'โปรโมชั่น After Work 3 Nights (ราคาโปร {price})',
       campaignHint: 'เช่า {days} วัน · ราคาโปร {price}', campaignDates: ' · เริ่มเช่า {start}–{end}', campaignLine: 'โปรโมชั่น {name} (ราคาโปร {price})',
-      bundle: 'Bundle (เช่าพร้อม PS5)', noBundle: 'ไม่เลือก Bundle (PS5 อย่างเดียว)', bundleHint: 'Bundle ใช้ราคาและค่าประกันของชุดแทนราคาเครื่อง',
+      bundle: 'Bundle', noBundle: 'ไม่เพิ่ม Bundle', bundleHint: 'Bundle ใช้ราคาและค่าประกันของชุดแทนราคาเครื่อง',
       extras: 'อุปกรณ์เสริม', perRental: 'ต่อการเช่า', accessory: 'อุปกรณ์เสริม', noAccessory: 'ไม่เพิ่มอุปกรณ์เสริม', included: 'รวม 2 จอยในราคาเช่าปกติแล้ว',
       locate: '📍 ใช้ตำแหน่งปัจจุบัน', locating: 'กำลังหาตำแหน่ง…', pinMap: '🗺️ ปักหมุดบนแผนที่'
     },
@@ -208,11 +208,11 @@
       quoteFail: 'The delivery fee could not be calculated. Please try again.', tooMany: 'Too many delivery checks. Please wait a moment and try again.', catalogueFail: 'The equipment list could not be loaded. Please refresh.',
       note: 'An estimate including the selected promotion. Returning-customer and review discounts are not included, and the queue is not checked. The delivery fee is today\'s price and may change by the time of booking.',
       perks: '🎁 Returning customers save 10% · reviews save more — claim them when you book',
-      readyOn: 'Available from', queueClosed: 'Queue closed during this period',
+      readyOn: 'Available from', notReady: 'Currently unavailable', queueClosed: 'Queue closed during this period',
       promoAsk: 'Starts on a Monday or Tuesday (After Work 3 Nights)', promoHint: '3 days starting Monday or Tuesday, promo price {price}',
       promoLine: 'After Work 3 Nights promotion (promo price {price})',
       campaignHint: '{days}-day rental · promo price {price}', campaignDates: ' · rental start {start}–{end}', campaignLine: '{name} promotion (promo price {price})',
-      bundle: 'Bundle (with PS5)', noBundle: 'No bundle (PS5 only)', bundleHint: 'A bundle uses the set\'s own price and deposit instead of the console\'s.',
+      bundle: 'Bundle', noBundle: 'No bundle', bundleHint: 'A bundle uses the set\'s own price and deposit instead of the console\'s.',
       extras: 'Accessories', perRental: 'per rental', accessory: 'Accessory', noAccessory: 'No accessory', included: '2 controllers included',
       locate: '📍 Use my current location', locating: 'Finding your location…', pinMap: '🗺️ Pin it on a map'
     }
@@ -246,8 +246,9 @@
   ];
   var accessories = [{ id: 'vdock', th: 'Viture Mobile Dock', en: 'Viture Mobile Dock', daily: 200, weekly: 200, consoleIds: ['10', '16', '17'] }];
   var bundles = [
-    { id: 'ps5_g29', th: 'PS5 + Logitech G29', en: 'PS5 + Logitech G29', rate: 600, weekly: 4000, deposit: 4000 },
-    { id: 'ps5_vr2', th: 'PS5 + PS VR2', en: 'PS5 + PS VR2', rate: 600, weekly: 4000, deposit: 4000 }
+    {id:"vr2", th:"เช่าพร้อม PS VR2", en:"With PS VR2", rate:550, weekly:3500, deposit:3000},
+    {id:"portal", th:"เช่าพร้อม PS Portal", en:"With PS Portal", rate:550, weekly:3500, deposit:3000},
+    {id:"g29", th:"เช่าพร้อม Logitech G29", en:"With Logitech G29", rate:550, weekly:3500, deposit:3000}
   ];
   var picked = [];
   var quote = null;
@@ -256,14 +257,14 @@
   var t = function (k) { return T[lang][k]; };
   var nameOf = function (c) { return lang === 'en' ? (c.nameEn || c.name) : (c.name || c.nameEn); };
 
-  function rentalCost(days, daily, weekly) {
-    var d = Number(days) || 0, cost = 0, monthly = MONTHLY[Number(daily) || 0] || 0;
+  function rentalCost(days, daily, weekly, monthlyOverride) {
+    var d = Number(days) || 0, cost = 0, monthly = monthlyOverride ?? (MONTHLY[Number(daily) || 0] || 0);
     if (monthly && d >= 30) { cost += Math.floor(d / 30) * monthly; d = d % 30; }
     if (d >= 7) return cost + Math.floor(d / 7) * Number(weekly || 0) + (d % 7) * Number(daily || 0);
     return cost + d * Number(daily || 0);
   }
-  function tierOf(days, daily, weekly) {
-    if ((MONTHLY[Number(daily) || 0]) && days >= 30) return t('monthTier');
+  function tierOf(days, daily, weekly, monthlyOverride) {
+    if ((monthlyOverride ?? MONTHLY[Number(daily) || 0]) && days >= 30) return t('monthTier');
     if (days >= 7 && Number(weekly) && Number(weekly) < Number(daily) * 7) return t('weekTier');
     return '';
   }
@@ -288,7 +289,7 @@
     // A model switched off in the campaign keeps its normal price.
     if (Array.isArray(campaign.excludedDeviceKeys)
       && keys.some(function (key) { return campaign.excludedDeviceKeys.indexOf(key) >= 0; })) return null;
-    var terms = termsOf(c), rent = rentalCost(n, terms.rate, terms.weekly);
+    var terms = termsOf(c), rent = rentalCost(n, terms.rate, terms.weekly, terms.monthly);
     var byDevice = keys.map(function (key) { return Number(campaign.pricesByDevice && campaign.pricesByDevice[key]) || 0; }).find(function (price) { return price > 0; });
     var price = campaign.mode === 'percent'
       ? Math.round(rent * (100 - Number(campaign.percent || 0)) / 100)
@@ -311,14 +312,25 @@
   function singleAccessory(c) { return !!c && (String(c.id) === PS5_ID || String(c.id) === PS5P_ID); }
   // The dock is a flat charge per rental; everything else is priced like a rental.
   function extraCost(x, n) { return String(x.id).toLowerCase() === 'vdock' ? Number(x.daily) || 0 : rentalCost(n, x.daily, x.weekly); }
+  function bundlesFor(c) {
+    if (!singleAccessory(c)) return [];
+    return bundles.filter(function (b) {
+      var key = [b.id, b.th, b.en].join(' ');
+      return !/flexstrike/i.test(key) && /vr2|portal|g29|logitech/i.test(key);
+    }).map(function (b) {
+      if (String(c.id) !== PS5P_ID) return b;
+      var monthly = MONTHLY[Number(c.rate) || 0] || 0;
+      return Object.assign({}, b, { rate: Number(c.rate) + 100, weekly: Number(c.weekly) + 500,
+        deposit: Number(c.deposit) + 2000, monthly: monthly && monthly + 4 * 500 + 2 * 100 });
+    });
+  }
   function selectedBundle(c) {
-    if (!c || String(c.id) !== PS5_ID) return null;
-    return bundles.find(function (b) { return b.id === $('bundle').value; }) || null;
+    return bundlesFor(c).find(function (b) { return isReady(b) && b.id === $('bundle').value; }) || null;
   }
   // What the rental is priced on: the bundle's rate and deposit, or the device's.
   function termsOf(c) {
     var b = selectedBundle(c);
-    return b ? { rate: b.rate, weekly: b.weekly, deposit: b.deposit, name: labelOf(b), bundle: b } : { rate: c.rate, weekly: c.weekly, deposit: c.deposit, name: nameOf(c), bundle: null };
+    return b ? { rate: b.rate, weekly: b.weekly, deposit: b.deposit, monthly: b.monthly, name: labelOf(b), bundle: b } : { rate: c.rate, weekly: c.weekly, deposit: c.deposit, name: nameOf(c), bundle: null };
   }
   function selected() { return consoles.find(function (c) { return String(c.id) === $('device').value; }) || null; }
   function days() { return Math.floor(Number($('days').value) || 0); }
@@ -380,7 +392,8 @@
     });
   }
   function todayIso() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
-  function isReady(item) { var ready = String(item && item.readyDate || '').trim(); return !ready || todayIso() >= ready; }
+  function isFlexStrike(item) { return /flexstrike/i.test([item?.id,item?.name,item?.nameEn,item?.th,item?.en].join(' ')); }
+  function isReady(item) { if (isFlexStrike(item)) return false; var ready = String(item && item.readyDate || '').trim(); return !ready || todayIso() >= ready; }
   function displayDate(iso) { var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + '/' + m[2] + '/' + m[1] : String(iso || ''); }
   // Admin → ปิดคิว, as the booking page reads it with no dates picked: a
   // closure with no reopen date shuts the device; one with dates only closes
@@ -397,6 +410,7 @@
   }
   function unavailableReason(c) {
     if (queueClosed(c)) return t('queueClosed');
+    if (isFlexStrike(c)) return t('notReady');
     if (!isReady(c)) return t('readyOn') + ' ' + displayDate(c.readyDate);
     return '';
   }
@@ -424,19 +438,19 @@
     var c = selected(), n = days();
     if (!c || n < 3) return null;
     var terms = termsOf(c);
-    var rent = rentalCost(n, terms.rate, terms.weekly);
+    var rent = rentalCost(n, terms.rate, terms.weekly, terms.monthly);
     var normalDeposit = Number(terms.deposit) || 0;
     // Renting without identity verification holds a larger deposit, as on the
     // The booking site gives four specific ฿2,000 models a ฿5,000 no-identity deposit.
     var noId = $('noId').checked;
     var deposit = noId ? noIdDepositFor(normalDeposit, !!terms.bundle, selected()) : normalDeposit;
-    var tier = tierOf(n, terms.rate, terms.weekly);
+    var tier = tierOf(n, terms.rate, terms.weekly, terms.monthly);
     // Each row: label, amount, how it is styled here, and
     // the row kind (rent, delivery, discount ...).
     var out = [[t('rental') + ' ' + terms.name + ' · ' + n + ' ' + t('dayUnit') + (tier ? ' (' + tier + ')' : ''), money(rent), '', 'rent']];
     var total = rent + deposit;
     // The promotion is on the console's own rental, as on the booking site.
-    var chosen = availableCampaigns(c, n).find(function (offer) { return offer.id === selectedCampaignId; });
+    var chosen = !terms.bundle && availableCampaigns(c, n).find(function (offer) { return offer.id === selectedCampaignId; });
     if (chosen) {
       var label = chosen.id === 'after-work-3-days' ? t('promoLine').replace('{price}', money(chosen.price))
         : t('campaignLine').replace('{name}', chosen.title).replace('{price}', money(chosen.price));
@@ -473,11 +487,11 @@
   }
   function renderAddOns() {
     var c = selected();
-    var isPs5 = c && String(c.id) === PS5_ID;
+    var isPs5 = singleAccessory(c);
     $('bundleBox').hidden = !isPs5;
     if (isPs5) {
       var current = $('bundle').value;
-      $('bundle').innerHTML = '<option value="">' + t('noBundle') + '</option>' + bundles.map(function (b) {
+      $('bundle').innerHTML = '<option value="">' + t('noBundle') + '</option>' + bundlesFor(c).map(function (b) {
         var notYet = !isReady(b);
         return '<option value="' + b.id + '"' + (notYet ? ' disabled' : '') + '>' + (notYet ? '⛔ ' : '') + labelOf(b) + ' (' + money(b.rate) + '/' + t('perDay') + ')' + (notYet ? ' - ' + t('readyOn') + ' ' + displayDate(b.readyDate) : '') + '</option>';
       }).join('');

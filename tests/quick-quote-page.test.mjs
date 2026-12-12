@@ -87,7 +87,7 @@ test('the book button, and anonymous events for the analytics page', () => {
 });
 
 test('a Logitech G29, alone or in the PS5 + Logitech G29 bundle, is quoted for a car', () => {
-  assert.match(page, /\{ id: 'ps5_g29', th: 'PS5 \+ Logitech G29'/);
+  assert.match(page, /\{id:"g29", th:"เช่าพร้อม Logitech G29", en:"With Logitech G29"/);
   assert.match(page, /var name = \(c\.name \|\| ''\) \+ ' ' \+ \(c\.nameEn \|\| ''\) \+ ' ' \+ \(c\.brand \|\| ''\) \+ ' ' \+ \(b \? b\.th \+ ' ' \+ b\.en : ''\);/);
   assert.match(page, /hasLargeItem: \/G29\|Logitech\/i\.test\(name\)/);
 });
@@ -126,8 +126,8 @@ test('a device not ready yet or with its queue shut is greyed with the reason, a
   assert.match(page, /fetch\(API \+ '\/api\/queue-closures\?_ts='/);
   assert.match(page, /\(reason \? ' disabled' : ''\)/);
   assert.match(page, /\(reason \? '⛔ ' : ''\) \+ nameOf\(c\) \+ ' \(' \+ money\(c\.rate\)/);
-  assert.match(page, /readyOn: 'พร้อมวันที่', queueClosed: 'ปิดคิวในช่วงเวลานี้'/);
-  assert.match(page, /readyOn: 'Available from', queueClosed: 'Queue closed during this period'/);
+  assert.match(page, /readyOn: 'พร้อมวันที่', notReady: 'ยังไม่พร้อมให้เช่า', queueClosed: 'ปิดคิวในช่วงเวลานี้'/);
+  assert.match(page, /readyOn: 'Available from', notReady: 'Currently unavailable', queueClosed: 'Queue closed during this period'/);
   assert.match(page, /if \(Number\.isFinite\(Date\.parse\(rule\.endAt \|\| ''\)\)\) return false;/, 'a closure with dates does not shut a quote without dates');
   assert.match(page, /\$\('device'\)\.value = still && !unavailableReason\(still\) \? current : '';/);
 });

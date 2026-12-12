@@ -43,5 +43,5 @@ test('the booking option shows only the chosen device, while rental steps retain
   assert.equal((bookingPage.match(/pricingTierHtml\(state.lang,true,true\)/g) || []).length, 1);
   assert.match(bookingPage, /replace\("__PRICING_TIERS__",pricingTierHtml\(state.lang\)\)/);
   assert.match(bookingPage, /pricing-tier-device-name/);
-  assert.match(bookingPage, /Bundle PS5: \${money\(policy.bundleNoIdentityDeposit\)}/);
+  assert.match(bookingPage, /Bundle PS5 \/ PS5 Pro: \${money\(policy.bundleNoIdentityDeposit\)}/);
 });

@@ -19,11 +19,11 @@ test('PS5 + Logitech G29 is quoted for a car, and a bundle change re-quotes', ()
   assert.match(fn, /\/G29\|Logitech\/i\.test\(name\)/);
   assert.match(html, /hasLargeItem: deliveryNeedsCar\(\),/);
   assert.match(html, /state\.calc\.consoleId, state\.calc\.bundleId \|\| "", state\.calc\.extras/);
-  const bundles = html.slice(html.indexOf('{id:"ps5_g29"'), html.indexOf('{id:"ps5_g29"') + 80);
-  assert.match(bundles, /en:"PS5 \+ Logitech G29"/);
+  assert.match(html, /id:"g29", th:"เช่าพร้อม Logitech G29", en:"With Logitech G29"/);
+  assert.match(fn, /bundleFor\(consoleItem, state.calc.bundleId\)/);
 });
 
 test('every page that explains the no-identity deposit names the PS5 bundle figure (TH/EN)', () => {
-  assert.match(html, /Bundle PS5 → ฿15,000/);
-  assert.match(html, /PS5 bundles → ฿15,000/);
+  assert.match(html, /Bundle PS5 \/ PS5 Pro → ฿15,000/);
+  assert.match(html, /PS5 and PS5 Pro bundles → ฿15,000/);
 });

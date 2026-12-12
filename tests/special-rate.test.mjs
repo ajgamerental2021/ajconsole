@@ -26,7 +26,7 @@ test('only the campaign’s devices, priced with the surcharge, TH/EN', () => {
 });
 
 test('no discount of any kind at a special rate', () => {
-  assert.match(html, /const afterWorkPromo = special \? \{discount:0, eligible:false\} : afterWorkPromotion/);
+  assert.match(html, /const afterWorkPromo = \(special \|\| bundleName\) \? \{discount:0, eligible:false\} : afterWorkPromotion/);
   assert.match(html, /const retDisc = !special && state\.calc\.ret/);
   assert.match(html, /const reviewGoogleDisc = !special && state\.calc\.ret/);
   assert.match(html, /const promoDisc = special \? 0 : promoDiscount/);
@@ -57,7 +57,7 @@ test('the admin page manages campaigns and one-time links', () => {
 });
 
 test('a special rate never checks the stock queue (15/11/2026): every date free, no promotion badge', () => {
-  assert.match(html, /if\(ctx\.useSpecialRate \?\? activeSpecial\(\)\) return \{mode:"ok",pass:true,message:tr\("available"\)\};/);
+  assert.match(html, /if\(ctx\.useSpecialRate \?\? activeSpecial\(\)\) return ctx\.bundleId[\s\S]*?\{mode:"ok",pass:true,message:tr\("available"\)\};/);
   assert.match(html, /if\(activeSpecial\(\)\) return \{cls:"available", note:calendarCellText\("available"\)\};/);
   assert.match(html, /if\(activeSpecial\(\)\) return true;\n    if\(!hasRecentAvailabilitySnapshot\(\)\) return false;/);
   assert.match(html, /if\(ctx\.useSpecialRate \?\? activeSpecial\(\)\) return hold;\n    const refreshed = await fetchAvailability\(true\);/);

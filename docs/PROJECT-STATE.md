@@ -8300,3 +8300,8 @@ paused job shows slightly old numbers rather than an empty section.
 ## 2026-12-03 — Calendar queue retry
 
 - If the calendar has no recent queue data, its sticky footer shows a retry action in Thai or English. It checks the selected console again in place and restores the normal confirmation button when queue data returns.
+
+## 2026-12-12 — PS5 Pro bundle and shared equipment queue
+
+- The booking page and Quick Quote offer PS VR2, PS Portal and Logitech G29 for PS5 Pro. Add ฿100 per day or ฿500 per week, plus ฿2,000 to the ordinary deposit. The add-on tariff uses weeks and days alongside the console's existing monthly tier. FlexStrike stays unavailable in both languages regardless of its old ready date.
+- Delivery migration 066 persists the physical units held by checkout. Booking, Console Pending, date changes, extensions and the public calendar share that queue. The Bot requires the matching lease before opening payment. Deploy Delivery first, then the Bot and the website.
