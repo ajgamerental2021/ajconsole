@@ -170,7 +170,7 @@
       book: 'เช็คคิวและจองเครื่องนี้',
       noIdAsk: 'ไม่ยืนยันตัวตน', noIdHint: 'ค่าประกันเพิ่มเป็น {deposit} (ปกติ {normal})',
       delivery: 'ค่าจัดส่งไป-กลับ', vehicle: 'ประเภทรถ', car: 'รถยนต์', moto: 'มอเตอร์ไซค์', deliveryDiscount: 'ส่วนลดค่าจัดส่งจากร้าน',
-      outsideMetro: 'นอกพื้นที่กรุงเทพฯและปริมณฑล ใช้รถยนต์ขนส่งทุกกรณี',
+      outsideMetro: 'ขาส่งนอกพื้นที่กรุงเทพฯและปริมณฑลใช้รถยนต์', returnLeg: 'รับคืน', deliveryLeg: 'ส่ง',
       deliveryPay: 'ค่าจัดส่งที่ต้องชำระ', deliveryNone: 'ยังไม่ได้คำนวณ', total: 'ยอดรวมทั้งหมด', totalNoDelivery: 'ยอดรวม (ยังไม่รวมค่าส่ง)',
       perDay: 'วัน', perWeek: 'สัปดาห์', perMonth: '30 วัน', dayUnit: 'วัน', weekTier: 'เรทรายสัปดาห์', monthTier: 'เรทรายเดือน',
       minDays: 'เช่าขั้นต่ำ 3 วัน', needDevice: 'เลือกเครื่องก่อน', needMaps: 'ใส่ลิงก์ Google Maps หรือพิมพ์ชื่อสถานที่ก่อน',
@@ -200,7 +200,7 @@
       book: 'Check the queue and book this',
       noIdAsk: 'No identity verification', noIdHint: 'The deposit goes up to {deposit} (normally {normal})',
       delivery: 'Round-trip delivery', vehicle: 'Vehicle', car: 'Car', moto: 'Motorcycle', deliveryDiscount: 'AJ delivery discount',
-      outsideMetro: 'Outside Bangkok and the surrounding provinces, both delivery trips use a car.',
+      outsideMetro: 'Outbound deliveries outside Bangkok and its metropolitan area use a car', returnLeg: 'Return', deliveryLeg: 'Delivery',
       deliveryPay: 'Delivery you pay', deliveryNone: 'Not calculated yet', total: 'Total', totalNoDelivery: 'Total (delivery not included)',
       perDay: 'day', perWeek: 'week', perMonth: '30 days', dayUnit: 'days', weekTier: 'weekly rate', monthTier: 'monthly rate',
       minDays: 'The minimum rental is 3 days.', needDevice: 'Choose the equipment first.', needMaps: 'Paste a Google Maps link or type a place first.',
@@ -463,6 +463,10 @@
     out.push([noId ? t('depositNoId') : t('deposit'), money(deposit), '', 'deposit']);
     if (quote) {
       var vehicle = quote.serviceType === 'CAR' ? t('car') : t('moto');
+      if (quote.returnServiceType && quote.returnServiceType !== quote.serviceType) {
+        var pickupVehicle = quote.returnServiceType === 'CAR' ? t('car') : t('moto');
+        vehicle = t('deliveryLeg') + ': ' + vehicle + ' · ' + t('returnLeg') + ': ' + pickupVehicle;
+      }
       out.push([t('delivery') + ' (' + vehicle + ')', money(quote.subtotal), '', 'delivery']);
       if (Number(quote.discount) > 0) out.push([t('deliveryDiscount'), '-' + money(quote.discount), 'discount', 'discount']);
       out.push([t('deliveryPay'), money(quote.total), '', 'pay']);
@@ -594,7 +598,7 @@
       var name = (c.name || '') + ' ' + (c.nameEn || '') + ' ' + (c.brand || '') + ' ' + (b ? b.th + ' ' + b.en : '');
       var res = await fetch(API + '/api/delivery/quote', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mapsUrl: chosenPlace.pin || chosenPlace.link, deviceCount: 1 + (picked.length || b ? 1 : 0), hasLargeItem: /G29|Logitech/i.test(name), days: Math.max(3, days()), lang: lang })
+        body: JSON.stringify({ mapsUrl: chosenPlace.pin || chosenPlace.link, deviceCount: 1 + (picked.length || b ? 1 : 0), returnDeviceCount: b ? 2 : 1, hasLargeItem: /G29|Logitech/i.test(name), days: Math.max(3, days()), lang: lang })
       });
       var data = await res.json().catch(function () { return {}; });
       // A newer try started (another place, device or length): this answer is old.

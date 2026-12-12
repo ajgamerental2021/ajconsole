@@ -5967,6 +5967,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
           mapsUrl: demoProfile.maps,
           address: demoAddressText(),
           deviceCount: 1 + (state.calc.extras?.length ? 1 : 0),
+          returnDeviceCount: state.calc.bundleId ? 2 : 1,
           hasLargeItem: deliveryNeedsCar(),
           days: calcSummary().days,
           lang: state.lang,
@@ -6074,6 +6075,13 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       ? "The delivery fee could not be checked with Lalamove just now. Please check again, or contact AJ."
       : "เช็คค่าส่งกับ Lalamove ไม่สำเร็จชั่วคราว กรุณากดเช็คอีกครั้ง หรือติดต่อร้าน";
   }
+  function deliveryVehicleLabel(quote, en){
+    const label = (type) => type === "CAR" ? (en ? "Car" : "รถยนต์") : (en ? "Motorcycle" : "มอเตอร์ไซค์");
+    const outbound = label(quote.serviceType);
+    if(!quote.returnServiceType || quote.returnServiceType === quote.serviceType) return outbound;
+    const inbound = label(quote.returnServiceType);
+    return en ? `Delivery: ${outbound} · Return: ${inbound}` : `ส่ง: ${outbound} · รับคืน: ${inbound}`;
+  }
   function demoDeliveryQuoteBoxHtml(){
     const en = state.lang === "en";
     const current = demoDelivery.key === demoDeliveryQuoteKey();
@@ -6082,7 +6090,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     }
     const quote = demoDelivery.status === "ready" ? demoDelivery.quote : null;
     if(quote){
-      const vehicle = quote.serviceType === "CAR" ? (en ? "Car" : "รถยนต์") : (en ? "Motorcycle" : "มอเตอร์ไซค์");
+      const vehicle = deliveryVehicleLabel(quote, en);
       return `<div class="delivery-quote-box is-ready" id="demoDeliveryQuoteBox" role="status">
         <p class="delivery-quote-title">${en ? "🚚 Delivery fee (Lalamove)" : "🚚 ค่าจัดส่ง (Lalamove)"}</p>
         <div class="delivery-quote-row"><span>${en ? "Round-trip delivery" : "ค่าจัดส่งไป-กลับ"}</span><b>${money(quote.subtotal)}</b></div>
@@ -8152,7 +8160,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       ? [
           row(en ? "Round-trip delivery" : "ค่าจัดส่งไป-กลับ", money(quote.subtotal)),
           outsideMetroDeliveryNote(quote, en),
-          row(en ? "Vehicle" : "ประเภทรถ", esc(quote.serviceType === "CAR" ? (en ? "Car" : "รถยนต์") : (en ? "Motorcycle" : "มอเตอร์ไซค์")), "is-muted"),
+          row(en ? "Vehicle" : "ประเภทรถ", esc(deliveryVehicleLabel(quote, en)), "is-muted"),
           row(en ? "AJ delivery promotion" : "ส่วนลดค่าจัดส่งจากร้าน", `-${money(quote.discount)}`, "is-discount"),
           row(en ? "Delivery you pay" : "ค่าจัดส่งที่ต้องชำระ", money(quote.total))
         ]
@@ -8176,8 +8184,8 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   function outsideMetroDeliveryNote(quote, en){
     return quote?.outsideBangkokMetro === true
       ? `<p class="demo-outside-metro-note" role="note">${esc(en
-        ? "Outside Bangkok and the surrounding provinces, both delivery trips use a car."
-        : "นอกพื้นที่กรุงเทพฯและปริมณฑล ใช้รถยนต์ขนส่งทุกกรณี")}</p>`
+        ? "Outbound deliveries outside Bangkok and its metropolitan area use a car."
+        : "ขาส่งนอกพื้นที่กรุงเทพฯและปริมณฑลใช้รถยนต์")}</p>`
       : "";
   }
   // What is paid now and what is left for delivery day, for the payment
@@ -11395,7 +11403,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       // discount, and what the customer pays, for the shop's booking and card.
       // True when the renter goes ahead without a live delivery price.
       deliveryPending: deliveryFeePending(),
-      deliveryQuote: demoDelivery.status === "ready" && demoDelivery.quote ? {subtotal:Number(demoDelivery.quote.subtotal) || 0, discount:Number(demoDelivery.quote.discount) || 0, total:Number(demoDelivery.quote.total) || 0, serviceType:String(demoDelivery.quote.serviceType || ""), outsideBangkokMetro:demoDelivery.quote.outsideBangkokMetro === true, quotationId:String(demoDelivery.quote.outbound?.quotationId || ""), seal:String(demoDelivery.quote.seal || "")} : null,
+      deliveryQuote: demoDelivery.status === "ready" && demoDelivery.quote ? {subtotal:Number(demoDelivery.quote.subtotal) || 0, discount:Number(demoDelivery.quote.discount) || 0, total:Number(demoDelivery.quote.total) || 0, serviceType:String(demoDelivery.quote.serviceType || ""), returnServiceType:String(demoDelivery.quote.returnServiceType || ""), outsideBangkokMetro:demoDelivery.quote.outsideBangkokMetro === true, quotationId:String(demoDelivery.quote.outbound?.quotationId || ""), seal:String(demoDelivery.quote.seal || "")} : null,
       paymentLink: generatedPaymentLink(s, code),
       paymentLinkLabel: paymentLinkLabel(),
       paymentBankAccount: CONFIG.reservationBankAccount,
@@ -13485,7 +13493,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     const deliveryRows = quote
       ? [row(en ? "Round-trip delivery" : "ค่าจัดส่งไป-กลับ", money(quote.subtotal)),
          outsideMetroDeliveryNote(quote, en),
-         row(en ? "Vehicle" : "ประเภทรถ", esc(quote.serviceType === "CAR" ? (en ? "Car" : "รถยนต์") : (en ? "Motorcycle" : "มอเตอร์ไซค์")), "is-muted"),
+         row(en ? "Vehicle" : "ประเภทรถ", esc(deliveryVehicleLabel(quote, en)), "is-muted"),
          ...(quote.discount ? [row(en ? "AJ delivery promotion" : "ส่วนลดค่าจัดส่งจากร้าน", `-${money(quote.discount)}`, "is-discount")] : []),
          row(en ? "Delivery you pay" : "ค่าจัดส่งที่ต้องชำระ", money(quote.total))]
       : deliveryRow ? [row(en ? "Round-trip delivery" : "ค่าจัดส่งไป-กลับ", esc(deliveryRow.value))] : [];

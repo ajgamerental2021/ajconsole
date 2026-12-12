@@ -1,5 +1,10 @@
 ## Extension-done cards: per-device amounts for group rentals
 
+### 2026-12-12 — Return pickup vehicles
+
+- Delivery App calculates the vehicle from the current return queue for manual, automatic and AJ Office dispatch, using a motorcycle for up to three physical devices and a car for four or more or any Logitech G29. Controllers do not count as additional devices. Lalamove/Grab use the quoted class and the server checks it again before creating an order.
+- Bot and the web booking and quick quote distinguish the outbound and return vehicles and fare, with Thai and English labels. The rule applies to new requests and uses the existing status for trips already placed.
+
 DA: group extension done cards show per-device amounts (f44c529).
 
 ## Extension request card shows each device's share; greeting gap

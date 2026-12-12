@@ -8,9 +8,12 @@ const calculator = readFileSync(new URL('../quote/index.html', import.meta.url),
 test('live quote marks outside-metro car delivery in calculator and checkout, in both languages', () => {
   for (const source of [booking, calculator]) {
     assert.match(source, /outsideBangkokMetro === true/);
-    assert.match(source, /นอกพื้นที่กรุงเทพฯและปริมณฑล ใช้รถยนต์ขนส่งทุกกรณี/);
-    assert.match(source, /Outside Bangkok and the surrounding provinces, both delivery trips use a car\./);
+    assert.match(source, /ขาส่งนอกพื้นที่กรุงเทพฯและปริมณฑลใช้รถยนต์/);
+    assert.match(source, /Outbound deliveries outside Bangkok and its metropolitan area use a car/);
   }
+  assert.match(booking, /Delivery: \$\{outbound\} · Return: \$\{inbound\}/);
+  assert.match(booking, /ส่ง: \$\{outbound\} · รับคืน: \$\{inbound\}/);
+  assert.match(calculator, /quote.returnServiceType !== quote.serviceType/);
   assert.match(calculator, /r\[3\] === 'delivery' && quote && quote\.outsideBangkokMetro === true/);
   assert.match(booking, /outsideMetroDeliveryNote\(quote, en\)/);
 });
