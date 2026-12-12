@@ -1,3 +1,7 @@
+## Weekly audit 13/12
+
+Weekly audit 13/12: report in DA backend/audit-reports/2026-12-13.md (DA 3ff3b63). No production code changed.
+
 ## Wise review: admin switch waits for live value; bot preloads it
 
 Wise weekend: reviewed again (bot ab1d586, site 848a9be); live Saturday check passed.
