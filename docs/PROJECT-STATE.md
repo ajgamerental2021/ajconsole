@@ -1,3 +1,7 @@
+## Wise open on weekends and Thai bank holidays; Admin switch
+
+Wise open on weekends/holidays; switch in website Admin > Settings (bot ecbbbff, site a859215, DA d9e6455).
+
 ## Extension-done cards: per-device amounts for group rentals
 
 ### 2026-12-12 — Route LINE notices to the current account
