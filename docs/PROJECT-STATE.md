@@ -1,3 +1,7 @@
+## Extension cards list a group's devices as numbered lines
+
+Extension card device list: DA c3acab0.
+
 ## Group extensions say they cover every device
 
 Group extension labels: DA 45b1113.
