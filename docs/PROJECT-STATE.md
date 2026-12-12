@@ -1,3 +1,7 @@
+## Extension-done cards: per-device amounts for group rentals
+
+DA: group extension done cards show per-device amounts (f44c529).
+
 ## Extension request card shows each device's share; greeting gap
 
 DA 8cddfb5; omnichannel ff0aea8.
