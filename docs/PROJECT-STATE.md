@@ -1,5 +1,9 @@
 ## Extension-done cards: per-device amounts for group rentals
 
+### 2026-12-12 — Earlier return pickup with existing accessories
+
+- Delivery App `10b2eee` lets customers bring an active rental's pickup forward with its existing accessories. Stock remains allocated through check-in. The shared Thai and English pickup page serves links from LINE and WhatsApp.
+
 ### 2026-12-12 — Return pickup vehicles
 
 - Delivery App calculates the vehicle from the current return queue for manual, automatic and AJ Office dispatch, using a motorcycle for up to three physical devices and a car for four or more or any Logitech G29. Controllers do not count as additional devices. Lalamove/Grab use the quoted class and the server checks it again before creating an order.
