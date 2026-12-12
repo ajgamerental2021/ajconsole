@@ -1,3 +1,7 @@
+## Wise review: admin switch waits for live value; bot preloads it
+
+Wise weekend: reviewed again (bot ab1d586, site 848a9be); live Saturday check passed.
+
 ## Wise open on weekends and Thai bank holidays; Admin switch
 
 Wise open on weekends/holidays; switch in website Admin > Settings (bot ecbbbff, site a859215, DA d9e6455).
