@@ -1,6 +1,6 @@
 ## 2026-12-13 — Unsuccessful delivery and pickup attempts
 
-The Delivery App tracking panel lets staff report an unreachable customer before the rider closes the carrier order. It sends a bilingual notice with the fees for that leg, keeps the rental open, and holds scheduled reminders until a replacement trip succeeds (Delivery App `14ca497`, `f7c40d5`).
+The Delivery App tracking panel lets staff report an unreachable customer before the rider closes the carrier order. It sends a bilingual notice with the fees for that leg, keeps the rental open, and holds scheduled reminders until a replacement trip succeeds (Delivery App `14ca497`, `f7c40d5`). The staff controls are in Thai. Carrier completion leaves the rental open, and the guard also applies to Guest Mode and AJ Office (Delivery App `6e51192`).
 
 ## Rental change: pay the balance on delivery day
 
