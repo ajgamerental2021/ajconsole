@@ -1,3 +1,7 @@
+## 2026-12-13 — Unsuccessful delivery and pickup attempts
+
+The Delivery App tracking panel lets staff report an unreachable customer before the rider closes the carrier order. It sends a bilingual notice with the fees for that leg, keeps the rental open, and holds scheduled reminders until a replacement trip succeeds (Delivery App `14ca497`, `f7c40d5`).
+
 ## Rental change: pay the balance on delivery day
 
 Rental change: pay-on-delivery option, group page in-page TH/EN (DA d20bfd0).
