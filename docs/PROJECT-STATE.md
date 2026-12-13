@@ -1,3 +1,7 @@
+## Rental change confirmation: in-page language button
+
+Rental change confirm: in-page TH/EN toggle (DA 9a93225).
+
 ## Weekly audit 13/12
 
 Weekly audit 13/12: report in DA backend/audit-reports/2026-12-13.md (DA 3ff3b63). No production code changed.
