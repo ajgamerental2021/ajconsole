@@ -1,3 +1,8 @@
+## 2026-12-13 — นัดจัดส่งใหม่และค่าใช้จ่ายจากเที่ยวที่ประสานลูกค้าไม่ได้
+
+- ลูกค้าเปิดหน้าปรับเวลาจัดส่งเดิมได้จากการ์ดแจ้งเหตุขาส่ง ลิงก์มีขอบเขตเฉพาะเที่ยวดังกล่าวและเลือกช่วงครึ่งชั่วโมงในวันเดิมที่ยังเหลือเวลานำอย่างน้อย 2 ชั่วโมง ร้านส่งปุ่มนี้ได้จากคิวจัดส่ง
+- ค่ารอของงานรับคืนและค่าใช้จ่ายขาส่งบันทึกจากหน้าติดตาม มีสรุปก่อนส่ง LINE / WhatsApp ภาษาไทยและอังกฤษ การจ่ายออนไลน์ใช้หน้าชำระเดิมผ่าน QR PromptPay บัตรเครดิต E-Wallet หรือ Wise สำหรับภาษาอังกฤษ ขาส่งเก็บเงินรอบใหม่ได้ และทั้งสองขาหักจากยอดคืนเงินโอนได้ (Delivery App `4c3fdd5`, `6703641`, migration 068)
+
 ## 2026-12-13 — Unsuccessful delivery and pickup attempts
 
 The Delivery App tracking panel lets staff report an unreachable customer before the rider closes the carrier order. It sends a bilingual notice with the fees for that leg, keeps the rental open, and holds scheduled reminders until a replacement trip succeeds (Delivery App `14ca497`, `f7c40d5`). The staff controls are in Thai. Carrier completion leaves the rental open, and the guard also applies to Guest Mode and AJ Office (Delivery App `6e51192`).
