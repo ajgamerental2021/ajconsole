@@ -1,3 +1,7 @@
+## Rental change: pay the balance on delivery day
+
+Rental change: pay-on-delivery option, group page in-page TH/EN (DA d20bfd0).
+
 ## Rental change confirmation: in-page language button
 
 Rental change confirm: in-page TH/EN toggle (DA 9a93225).
