@@ -8369,3 +8369,7 @@ paused job shows slightly old numbers rather than an empty section.
 ### 2026-12-12 — Correct PS5 Pro Bundle tariff
 
 - Standard PS5 Pro bundles with PS VR2, PS Portal or Logitech G29 use ฿650/day, ฿4,000/week and ฿5,000 deposit across the booking site, quick quote, Bot/LIFF and Delivery. The 30-day tier is ฿12,800 under the existing console-plus-equipment rule. Corporate quotes use the company base tariff plus the revised bundle supplement.
+
+## 2026-12-14 — Shop alerts for staff-requested identity proof
+
+- The Bot sends a bilingual shop alert to LINE, Discord, Telegram and email after Delivery App accepts photos and signature for review. The alert identifies the rental and directs staff to review it in Delivery App. It omits identity-photo links.
