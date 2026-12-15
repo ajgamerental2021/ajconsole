@@ -1,3 +1,7 @@
+## No more offline Rental IDs (R0001-JRPE incident)
+
+Offline Rental ID path removed (site aa76399, DA 4b21507); R0001-JRPE renter must re-confirm.
+
 ## 2026-12-14 — หลักฐานรีวิวและคิวรับเครื่องมีปัญหา
 
 - Delivery App `037df8e`, migration 069 แยก Google Maps/Facebook ระหว่างส่วนลดตอนจองกับรีวิวตอนคืน ลูกค้าดูรูปที่ส่งแล้ว แอดมินสองคนเปิดรูปและตัดสินรายช่องทางจาก LINE ยอดคืนคำนวณจากแต่ละขั้นตามเดิม
