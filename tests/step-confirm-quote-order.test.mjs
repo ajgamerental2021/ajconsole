@@ -33,6 +33,7 @@ function checkout({ lang, noContract, failFirstContext = false, failQuote = fals
       demoDelivery.quote = failQuote ? null : { subtotal: 500, total: 400, outbound: { quotationId: `q-${calls.length}` } };
     },
     calcSummary: () => ({ total: 3400 }),
+    dropOfflineRentalCode: () => false,
     ensureRentalCode: async () => { calls.push('allocate'); return 'AJ-20261014-RTEST'; },
     rememberRental() {},
     prepareContractHandoff: async () => {

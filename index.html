@@ -11151,14 +11151,6 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       return null;
     }
   }
-  function offlineCodeSuffix(){
-    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    let out = "";
-    const bytes = new Uint8Array(4);
-    (window.crypto || window.msCrypto).getRandomValues(bytes);
-    bytes.forEach(b => { out += alphabet[b % alphabet.length]; });
-    return out;
-  }
   /**
    * Ask the allocator web app for the next code. It reserves the number under a
    * lock before answering, so two customers checking out at the same moment can
@@ -11169,18 +11161,63 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     const script = String(localStorage.getItem("aj_rental_code_webapp_url") || CONFIG.rentalCodeWebApp || "").trim();
     const endpoint = api || script;
     if(!endpoint) return "";
-    const url = new URL(endpoint);
-    // The Apps Script build routes on ?action=; the backend has its own path.
-    if(!api) url.searchParams.set("action", "allocateRentalCode");
-    url.searchParams.set("ymd", ymd);
-    url.searchParams.set("source", "booking-web");
-    const res = await bookingFetch(url.toString(), {cache:"no-store"}, 12000);
-    if(!res.ok) throw new Error(`Rental code allocator ${res.status}`);
-    const data = await res.json();
-    if(!data || data.ok !== true || !data.code) throw new Error(String((data && data.error) || "allocator refused"));
-    const code = String(data.code).trim();
-    if(!/^AJ-\d{8}-R\d{4,}$/.test(code)) throw new Error("allocator returned a malformed code");
-    return code;
+    // 15/12/2026: one slow answer sent a renter down the offline path, and the
+    // code it made (AJ-…-R0001-JRPE) is refused by the Bot and the Delivery App,
+    // so the rental could be neither saved nor found. Ask again, then ask the
+    // same backend at its Render address, before giving up.
+    const urls = [endpoint, endpoint];
+    try{
+      const primary = new URL(endpoint);
+      if(api && /(^|\.)ajgamerental\.com$/i.test(primary.hostname)) urls.push(`https://${RENTAL_CODE_FALLBACK_HOST}${primary.pathname}`);
+    }catch{}
+    let lastError = null;
+    for(let i = 0; i < urls.length; i++){
+      if(i) await new Promise(resolve => setTimeout(resolve, 1200));
+      try{
+        const url = new URL(urls[i]);
+        // The Apps Script build routes on ?action=; the backend has its own path.
+        if(!api) url.searchParams.set("action", "allocateRentalCode");
+        url.searchParams.set("ymd", ymd);
+        url.searchParams.set("source", "booking-web");
+        const res = await bookingFetch(url.toString(), {cache:"no-store"}, 15000);
+        if(!res.ok) throw new Error(`Rental code allocator ${res.status}`);
+        const data = await res.json();
+        if(!data || data.ok !== true || !data.code) throw new Error(String((data && data.error) || "allocator refused"));
+        const code = String(data.code).trim();
+        if(!/^AJ-\d{8}-R\d{4,}$/.test(code)) throw new Error("allocator returned a malformed code");
+        return code;
+      }catch(error){
+        lastError = error;
+        console.warn("Rental code allocator attempt failed", i + 1, error);
+      }
+    }
+    throw lastError || new Error("allocator unavailable");
+  }
+  const RENTAL_CODE_FALLBACK_HOST = "delivery-app-backend-68pm.onrender.com";
+  /** A code from the old offline path: nothing downstream accepts it. */
+  function isOfflineRentalCode(code){
+    return /^AJ-\d{8}-R\d{4,}-[A-Z0-9]+$/i.test(String(code || "").trim());
+  }
+  /**
+   * A renter left holding an offline code (15/12/2026) can neither pay nor be
+   * found by the shop, and was sent no email: the Bot refuses the format, so
+   * nothing was saved under it. Drop it as restartRentalWithNewCode does and
+   * reopen step 3; confirming again issues a real code and sends everything.
+   */
+  function dropOfflineRentalCode(){
+    const old = String(state.calc.rentalCode || "").trim();
+    if(!isOfflineRentalCode(old)) return false;
+    const wasOpen = !!state.calc.demoOrderOpen;
+    if(state.calc.demoIdentityFor === old) demoProfile.identityUploaded = false;
+    Object.assign(state.calc, {rentalCode:"", rentalCodeSig:"", demoOrderCode:"", demoOrderOpen:false,
+      demoAgreementFor:"", demoIdentityFor:"", confirmedRental:null,
+      beamPaymentLink:"", beamPaymentKey:"", beamPaymentExpiresAt:""});
+    saveLocal();
+    void releaseBookingHold(old).catch(() => {});
+    if(wasOpen) toast(state.lang === "en"
+      ? "Your rental needs a new Rental ID. Nothing was paid. Please check the details and tap Confirm again."
+      : "รายการเช่านี้ต้องใช้รหัสการเช่าใหม่ ยังไม่มีการชำระเงิน กรุณาตรวจข้อมูลแล้วกดยืนยันรายการอีกครั้ง", 8000);
+    return true;
   }
   async function nextRentalCode(used){
     const ymd = rentalCodeDate();
@@ -11192,21 +11229,13 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
         return reserved;
       }
     }catch(error){
-      console.warn("Rental code allocator unavailable, allocating offline", error);
+      console.warn("Rental code allocator unavailable", error);
     }
-
-    // Offline path: the sheet read is cached and other browsers are invisible to
-    // us, so the sequential number alone is not safe. A random suffix keeps the
-    // code readable and still unique.
-    if(!used) used = await bookingWait(existingRentalCodes(), 5000).catch(() => null) || new Set();
-    let next = 1;
-    used.forEach(code => {
-      const n = rentalCodeNumber(code, ymd);
-      if(n >= next) next = n + 1;
-    });
-    while(used.has(formatRentalCode(ymd, next))) next++;
-    localStorage.setItem(key, String(next));
-    return `${formatRentalCode(ymd, next)}-${offlineCodeSuffix()}`;
+    // No offline code: the Bot and the Delivery App refuse anything but
+    // AJ-YYYYMMDD-R####, so a made-up code only strands the renter. Say so and
+    // let them try again in a moment, before any payment starts.
+    void used;
+    throw Object.assign(new Error("rental_code_unavailable"), {code:"rental_code_unavailable"});
   }
   let rentalCodeRequest = null;
   async function ensureRentalCode(summary=calcSummary()){
@@ -12482,6 +12511,8 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       // The Bot refuses a unified booking without a live, server-issued
       // delivery quotation. Obtain it before creating the booking context.
       await ensureDemoDeliveryQuote();
+      // A code from the old offline path is never confirmed again (15/12/2026).
+      dropOfflineRentalCode();
       const summary = calcSummary();
       const code = await ensureRentalCode(summary);
       rememberRental(code);
@@ -12550,6 +12581,10 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       }
       if(error?.code === "rental_details_changed"){
         showRentalChangedPopup(() => confirmDemoOrder());
+        return;
+      }
+      if(error?.code === "rental_code_unavailable"){
+        showDemoProgressProblem(state.lang === "en" ? "We could not issue your Rental ID just now. Nothing was sent or paid. Please tap Confirm again in a moment." : "ระบบออกรหัสการเช่าไม่ได้ชั่วคราว ยังไม่มีการส่งหรือชำระเงิน กรุณากดยืนยันอีกครั้งในอีกสักครู่", state.calc.step);
         return;
       }
       showDemoProgressProblem((error?.code === "booking_hold_conflict" ? error.message : (state.lang === "en" ? "The rental could not be prepared right now. Please try again. If this continues, contact AJ." : "เตรียมข้อมูลการเช่าไม่สำเร็จ กรุณาลองอีกครั้ง หากยังติดขัดให้ติดต่อร้าน")), error?.code === "booking_hold_conflict" ? 1 : state.calc.step, {field: error?.code === "booking_hold_conflict" ? "startDate" : ""});
@@ -13000,6 +13035,8 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       }
       toast(["rental_update_failed", "link_invalid", "console_pending_not_found", "rental_not_found"].includes(error?.code)
         ? (state.lang === "en" ? "Your changes could not be saved yet. No payment was started. Please try Pay now again." : "ยังบันทึกการแก้ไขไม่สำเร็จ ระบบยังไม่เริ่มชำระเงิน กรุณากดชำระอีกครั้ง")
+        : error?.code === "rental_code_unavailable"
+        ? (state.lang === "en" ? "We could not issue your Rental ID just now. No payment was started. Please try again in a moment." : "ระบบออกรหัสการเช่าไม่ได้ชั่วคราว ยังไม่ได้เริ่มชำระเงิน กรุณาลองอีกครั้งในอีกสักครู่")
         : error?.code === "console_pending_submission_failed"
         ? (state.lang === "en" ? "We could not save your rental for the shop. No payment was started. Please try again." : "บันทึกรายการให้ร้านไม่สำเร็จ ยังไม่ได้เริ่มชำระเงิน กรุณาลองอีกครั้ง")
         : /timeout|abort|network|failed to fetch|load failed/i.test(String(error?.name || "") + " " + String(error?.message || ""))
@@ -20003,6 +20040,7 @@ We apologize for the inconvenience and hope everyone stays safe.`
     // Shown first on every visit, above whatever pop-up the link opens.
     void loadSiteAnnouncement().then(applySiteAnnouncement);
     void loadWisePaymentPolicy();
+    if(dropOfflineRentalCode()) render();
     void loadBookingSettings();
     void loadLineFriendPromoSetting();
     window.setTimeout(() => { void maybeShowLineFriendPromo(); }, 2000);
