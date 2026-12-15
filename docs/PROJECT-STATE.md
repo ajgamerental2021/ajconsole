@@ -1,3 +1,7 @@
+## Round trip (งานไป-กลับ): one car for delivery + return
+
+Round trip dispatch live (DA d701a7e).
+
 ## No more offline Rental IDs (R0001-JRPE incident)
 
 Offline Rental ID path removed (site aa76399, DA 4b21507); R0001-JRPE renter must re-confirm.
