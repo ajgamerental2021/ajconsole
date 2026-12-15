@@ -18,3 +18,11 @@ test('storage, save and server failures are named to the renter, in Thai and Eng
   assert.match(problems, /ระบบเก็บรูปขัดข้องชั่วคราว/);
   assert.match(problems, /AJ's photo storage is briefly unavailable/);
 });
+
+test('a rental the shop has no record of says so (TH/EN) instead of "try again"', () => {
+  const page = html;
+  assert.match(page, /reason:String\(result\.reason \|\| ""\)/);
+  assert.match(page, /code === "booking_save_failed" && error\?\.reason === "booking_not_found"/);
+  assert.match(page, /AJ cannot find this rental/);
+  assert.match(page, /ร้านไม่พบรายการเช่านี้ในระบบ/);
+});

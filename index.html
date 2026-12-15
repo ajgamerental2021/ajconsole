@@ -6736,7 +6736,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     if(response.ok && result.ok) return result;
     if(result.error === "already_upgraded") return {ok:true, already:true};
     if((response.status >= 500 || result.error === "upgrade_in_progress") && await identityUpgradeLanded(token)) return {ok:true, already:true};
-    throw Object.assign(new Error(result.error || `identity_upgrade_${response.status}`), {code:result.error || (response.status === 413 ? "too_large" : `http_${response.status}`), fields:Array.isArray(result.fields) ? result.fields : []});
+    throw Object.assign(new Error(result.error || `identity_upgrade_${response.status}`), {code:result.error || (response.status === 413 ? "too_large" : `http_${response.status}`), fields:Array.isArray(result.fields) ? result.fields : [], reason:String(result.reason || "")});
   }
   /** The upgrade went through after all: the Bot's record says it is done (checked for up to 90 seconds). */
   async function identityUpgradeLanded(token){
@@ -6799,6 +6799,10 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     if(code === "booking_not_found") return {id:"", message:en ? "AJ is still saving this rental. Please tap Send again in a minute." : "ระบบกำลังบันทึกรายการเช่านี้ กรุณากดส่งอีกครั้งในอีก 1 นาที"};
     if(code === "identity_upgrade_unavailable") return {id:"", message:tr("identityUpgradeUnavailable")};
     if(code === "identity_storage_unavailable") return {id:"", message:en ? "AJ's photo storage is briefly unavailable. Everything you entered is still here; tap Send again." : "ระบบเก็บรูปขัดข้องชั่วคราว ข้อมูลที่กรอกยังอยู่ครบ กดส่งอีกครั้งได้"};
+    // 15/12/2026: the shop has no record of this rental at all (R0001-JRPE): trying again cannot help.
+    if(code === "booking_save_failed" && error?.reason === "booking_not_found") return {id:"", message:en
+      ? `AJ cannot find this rental (${state.calc.rentalCode || "no Rental ID"}). Nothing was paid. Please contact AJ on LINE @ajgame with this Rental ID.`
+      : `ร้านไม่พบรายการเช่านี้ในระบบ (${state.calc.rentalCode || "ไม่มีรหัสการเช่า"}) ยังไม่มีการชำระเงิน กรุณาทักร้านทาง LINE @ajgame พร้อมรหัสการเช่านี้`};
     if(code === "booking_save_failed" || code === "server_error") return {id:"", message:en ? `AJ could not save this just now (${code}). Everything you entered is still here; tap Send again.` : `ระบบบันทึกไม่สำเร็จชั่วคราว (${code}) ข้อมูลที่กรอกยังอยู่ครบ กดส่งอีกครั้งได้`};
     if(code === "identity_images_invalid") return {id:"verifyNowIdDocument", message:tr("identityPhotoDecode")};
     if(/^(identity_upload_limit|identity_upload_timeout|identity_upload_not_received|identity_upload_failed|booking_context_not_found)$/.test(code)) return {id:"", message:identityUploadProblemText(error)};
