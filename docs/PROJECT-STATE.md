@@ -1,3 +1,7 @@
+## Round trip cards use device names; identity save says why it failed
+
+Round trip device names (DA 58aa06b); identity save reason (bot 44691b1, site 3256e2d).
+
 ## Round trip (งานไป-กลับ): one car for delivery + return
 
 Round trip dispatch live (DA d701a7e).
