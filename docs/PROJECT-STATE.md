@@ -1,3 +1,7 @@
+## Three-stop trips: editable last stop, arrow driver note, numbered round-trip card
+
+Done and pushed. Live round-trip test with a real order still pending the owner.
+
 ## Round trip: neutral Thai driver note; folded queue card
 
 Round trip note + folded card (DA f528c10).
