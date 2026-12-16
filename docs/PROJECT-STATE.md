@@ -1,3 +1,7 @@
+## Reliability pass 17/12: queued cross-system forwards, LINE push retry, proactive rule, Postgres status
+
+Deployed. Open: customer profile edit forward still single-shot (needs latest-value queue); LINE quota alert via a non-LINE channel; owner decisions: 4 PS5-Pro rows (unblocks Postgres 6.4a), Finance hand edits, contract search 3.1/3.2.
+
 ## Thai mobile + passport: Thai ID default, 'Are you Thai?' dialog, shop 'ขอบัตรประชาชนแทน'
 
 Deployed. Not yet tried on the real R0005 booking. The contract keeps the passport number; record the Thai ID number with the shop identity form after review if needed.
