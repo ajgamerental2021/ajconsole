@@ -1156,6 +1156,11 @@ body.unified-flow-demo .input.is-invalid{border-color:#d92d20;box-shadow:0 0 0 3
 body.unified-flow-demo .option-row.is-invalid{border-color:#d92d20;background:#fff5f4}
 body.unified-flow-demo .field-error{margin:6px 0 0;color:#b42318;font-weight:800;line-height:1.45}
 body.unified-flow-demo .demo-id-type{display:flex;flex-wrap:wrap;gap:8px}
+.thai-passport-prompt{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.thai-passport-card{background:#fff;color:#111827;border-radius:16px;max-width:420px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:10px}
+.thai-passport-card h3{margin:0;font-size:20px;line-height:1.35}.thai-passport-card h3 small{display:block;font-size:14px;color:#6b7280;font-weight:600}
+.thai-passport-card p{margin:0;line-height:1.55}.thai-passport-card .thai-passport-en{color:#4b5563;font-size:14px}
+.thai-passport-card .btn{width:100%;min-height:46px;white-space:normal}
 body.unified-flow-demo .demo-id-type label{display:flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid #d0d5dd;border-radius:999px;background:#fff;font-weight:800;cursor:pointer}
 body.unified-flow-demo .demo-id-type label:has(input:checked){border-color:#e10000;background:#fff7f7;color:#8b0000}
 body.unified-flow-demo .demo-address-note{margin:6px 0 0;padding:9px 12px;border-radius:10px;background:#eef4ff;color:#1d4ed8;font-weight:700;line-height:1.45}
@@ -3423,14 +3428,16 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     // "" follows the page language (Thai → Thai ID, English → passport) until
     // the customer picks one; a foreign renter can use Thai and still pick passport.
     identityType:"", identityUploaded:false, identityOnFileLast4:"", identityExpiry:"",
-    identityDraftId:"", identityDraftLast4:""
+    identityDraftId:"", identityDraftLast4:"",
+    // A Thai mobile number with a passport: the renter said they are not Thai (17/12/2026).
+    identityForeignConfirmed:false
   };
   // What the customer typed survives a refresh or a closed tab for 24 hours.
   // The document number is not among it: it lives in a server-side draft and
   // the page keeps only that draft's id and last four characters.
   const DEMO_PROFILE_KEY = "aj_demo_profile_v1";
   const DEMO_PROFILE_TTL_MS = 24 * 60 * 60 * 1000;
-  const DEMO_PROFILE_FIELDS = ["preferredContactChannel","refundBankId","refundAccountName","refundDeferred","noThaiBankAccount","wiseEmail","fullName","phone","email","deliveryInstructions","deliveryNoteLocation","deliveryNotes","addressLine","subdistrict","district","province","postalCode","maps","mapsText","mapsPlace","termsAccepted","termsAcceptedVersion","identitySkipped","noThaiAddress","identityType","identityUploaded","identityExpiry","identityDraftId","identityDraftLast4","identityOnFileLast4","addressFromProfile"];
+  const DEMO_PROFILE_FIELDS = ["preferredContactChannel","refundBankId","refundAccountName","refundDeferred","noThaiBankAccount","wiseEmail","fullName","phone","email","deliveryInstructions","deliveryNoteLocation","deliveryNotes","addressLine","subdistrict","district","province","postalCode","maps","mapsText","mapsPlace","termsAccepted","termsAcceptedVersion","identitySkipped","noThaiAddress","identityType","identityUploaded","identityExpiry","identityDraftId","identityDraftLast4","identityOnFileLast4","addressFromProfile","identityForeignConfirmed"];
   let demoProfileSaveTimer = 0;
   // The delivery place priced in the calculator, carried into step 2's
   // Google Maps box so the customer does not paste it again. Only a Google
@@ -5762,7 +5769,66 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     else if(byId("demoOrderPage")?.firstChild) byId("demoOrderPage").innerHTML = "";
   }
   function demoIdentityType(){
-    return demoProfile.identityType || (state.lang === "en" ? "passport" : "thai_id");
+    // A Thai mobile number means a Thai ID card by default, even on the English
+    // page (R0005, 17/12/2026: a Thai renter on the English page sent a passport).
+    return demoProfile.identityType || (state.lang === "en" && !demoThaiMobile() ? "passport" : "thai_id");
+  }
+  /** A Thai mobile number (06/08/09), however it was typed: 08x…, +66 8x…, 668x…. */
+  function demoThaiMobile(phone = demoProfile.phone){
+    const digits = String(thaiPhoneText(phone) || "").replace(/\D/g, "");
+    return /^0[689]\d{8}$/.test(digits);
+  }
+  /** Passport chosen with a Thai mobile number, and the renter has not said they are not Thai. */
+  function demoThaiPassportUnconfirmed(){
+    return demoIdentityType() === "passport" && demoThaiMobile() && !demoProfile.identityForeignConfirmed;
+  }
+  // "Are you Thai?" — its own layer, so it works over the verify-now pop-up too.
+  // Thai renters switch the page to Thai and the document to a Thai ID card in
+  // one tap; a foreigner with a Thai SIM keeps the passport.
+  function openThaiPassportPrompt(){
+    if(byId("thaiPassportPrompt")) return;
+    const layer = document.createElement("div");
+    layer.id = "thaiPassportPrompt";
+    layer.className = "thai-passport-prompt";
+    layer.setAttribute("role", "dialog");
+    layer.setAttribute("aria-modal", "true");
+    layer.setAttribute("aria-labelledby", "thaiPassportPromptTitle");
+    layer.innerHTML = `<div class="thai-passport-card">
+      <h3 id="thaiPassportPromptTitle">คุณเป็นคนไทยใช่ไหม?<small>Are you Thai?</small></h3>
+      <p>เบอร์โทรที่กรอกเป็นเบอร์มือถือไทย คนไทยต้องยืนยันตัวตนด้วยบัตรประชาชน ใช้ Passport ไม่ได้</p>
+      <p class="thai-passport-en">You entered a Thai mobile number. Thai citizens must verify with their Thai ID card, not a passport.</p>
+      <button class="btn primary" type="button" data-thai-passport="thai">ใช่ เปลี่ยนเป็นภาษาไทยและใช้บัตรประชาชน</button>
+      <button class="btn" type="button" data-thai-passport="foreign">ไม่ใช่ ฉันเป็นชาวต่างชาติ · No, I am not Thai</button>
+    </div>`;
+    layer.querySelectorAll("[data-thai-passport]").forEach(button => button.addEventListener("click", () => answerThaiPassportPrompt(button.dataset.thaiPassport)));
+    document.body.appendChild(layer);
+    layer.querySelector('[data-thai-passport="thai"]')?.focus();
+    trackAnalytics("thai_passport_prompt", {value:"shown"});
+  }
+  function answerThaiPassportPrompt(answer){
+    byId("thaiPassportPrompt")?.remove();
+    trackAnalytics("thai_passport_prompt", {value:answer});
+    if(answer === "thai"){
+      demoProfile.identityType = "thai_id";
+      demoProfile.identityForeignConfirmed = false;
+      // A passport's number, expiry and photos are no use for a Thai ID card.
+      if(demoProfile.identityNumber && !thaiIdValid(String(demoProfile.identityNumber).trim())){
+        demoProfile.identityNumber = "";
+        demoProfile.identityExpiry = "";
+        demoProfile.identityDraftId = "";
+        demoProfile.identityDraftLast4 = "";
+      }
+      demoProfile.idDocument = null;
+      demoProfile.selfieWithId = null;
+      state.lang = "th";
+      trackAnalytics("language_changed", {value:"th"});
+    }else if(answer === "foreign"){
+      demoProfile.identityType = "passport";
+      demoProfile.identityForeignConfirmed = true;
+    }
+    saveDemoProfile({now:true});
+    render();
+    if(verifyForDepositActive) renderVerifyNowModal();
   }
   function demoIdentityStatus(){
     if(demoIdentityCoveredByAgreement()) return "verified_master_agreement";
@@ -6844,6 +6910,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
         ? `${problems[0].message} ${en ? `(and ${problems.length - 1} more, marked in red)` : `(และอีก ${problems.length - 1} รายการที่ขึ้นสีแดง)`}`
         : problems[0].message);
       showDemoStep3Problems(problems, ".verify-now");
+      if(problems.some(problem => problem.id === "demoIdentityTypeGroup")) openThaiPassportPrompt();
       return;
     }
     showDemoStep3Problems([], ".verify-now");
@@ -7402,6 +7469,9 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     const need = (id, ok, message) => { if(!ok) problems.push({id, message}); };
     need("demoIdDocument", demoIdentityReady(), en ? "Upload both photos, or choose Verify later." : "อัปโหลดรูปทั้ง 2 รูป หรือเลือกยืนยันตัวตนภายหลัง");
     if(!demoProfile.identitySkipped && !demoIdentityCoveredByAgreement() && !state.calc.noContract){
+      // A passport the photo reader chose, or one kept from before the phone was typed.
+      need("demoIdentityTypeGroup", !demoThaiPassportUnconfirmed(),
+        en ? "Thai mobile number: Thai citizens verify with a Thai ID card. Choose Thai ID card, or confirm in the pop-up that you are not Thai." : "เบอร์มือถือไทย: คนไทยต้องยืนยันตัวตนด้วยบัตรประชาชน เลือกบัตรประชาชน หรือยืนยันในหน้าต่างที่ขึ้นมาว่าเป็นชาวต่างชาติ");
       const identity = String(demoProfile.identityNumber || "").trim();
       need("demoIdentityNumber", ((!identity && demoProfile.identityDraftLast4) || (demoIdentityType() === "passport" ? /^[A-Z0-9]{6,10}$/i.test(identity) : thaiIdValid(identity))),
         en ? "Retake a clear document photo or check the document number." : "ถ่ายรูปเอกสารใหม่ให้ชัดหรือตรวจเลขเอกสาร");
@@ -7550,7 +7620,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   function demoIdentityFieldsHtml(){
     const en = state.lang === "en";
     return `<div class="demo-profile-grid">
-        <div class="field wide"><span class="label">${en ? "Document type" : "ประเภทเอกสาร"}</span><div class="demo-id-type" role="radiogroup"><label><input type="radio" name="demoIdentityType" value="thai_id" ${demoIdentityType()==="thai_id"?"checked":""}>${en ? "Thai ID card" : "บัตรประชาชน"}</label><label><input type="radio" name="demoIdentityType" value="passport" ${demoIdentityType()==="passport"?"checked":""}>Passport</label></div></div>
+        <div class="field wide"><span class="label">${en ? "Document type" : "ประเภทเอกสาร"}</span><div class="demo-id-type" id="demoIdentityTypeGroup" role="radiogroup"><label><input type="radio" name="demoIdentityType" value="thai_id" ${demoIdentityType()==="thai_id"?"checked":""}>${en ? "Thai ID card" : "บัตรประชาชน"}</label><label><input type="radio" name="demoIdentityType" value="passport" ${demoIdentityType()==="passport"?"checked":""}>Passport</label></div></div>
         <div class="field"><label class="label" for="demoIdentityNumber">${demoIdentityType()==="passport" ? (en ? "Passport number" : "เลข Passport") : (en ? "Thai ID number" : "เลขบัตรประชาชน")}<span class="req">*</span></label><input class="input" id="demoIdentityNumber" autocomplete="off" ${demoIdentityType()==="passport" ? "maxlength=10 autocapitalize=characters" : "inputmode=numeric maxlength=13"} value="${esc(demoProfile.identityNumber)}" placeholder="${demoProfile.identityDraftLast4 && !demoProfile.identityNumber ? esc(`${"•".repeat(8)}${demoProfile.identityDraftLast4}`) : ""}"></div>
         <div class="field"><label class="label" for="demoIdentityExpiry">${demoIdentityType()==="passport" ? (en ? "Passport expiry date" : "วันหมดอายุ Passport") : (en ? "Thai ID card expiry date" : "วันหมดอายุของบัตรประชาชน")}<span class="req">*</span></label><input class="input${demoIdentityExpired() ? " is-invalid" : ""}" id="demoIdentityExpiry" type="date" value="${esc(demoProfile.identityExpiry)}"></div>
       </div>`;
@@ -11430,6 +11500,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       lineDisplayName: UNIFIED_FLOW_DEMO ? (bookingLineConnection()?.displayName || "") : String(localStorage.getItem("aj_line_display_name") || ""),
       contactChannel: UNIFIED_FLOW_DEMO ? (en ? (demoProfile.preferredContactChannel || "email") : "line") : "",
       identityType: UNIFIED_FLOW_DEMO && !state.calc.noContract ? demoIdentityType() : "",
+      identityForeignConfirmed: UNIFIED_FLOW_DEMO && !state.calc.noContract && demoIdentityType() === "passport" && demoThaiMobile() && !!demoProfile.identityForeignConfirmed,
       identityLast4: UNIFIED_FLOW_DEMO && !state.calc.noContract ? (String(demoProfile.identityNumber || "").trim().slice(-4) || demoProfile.identityDraftLast4) : "",
       identityDraftId: UNIFIED_FLOW_DEMO && !state.calc.noContract ? demoProfile.identityDraftId : "",
       identityExpiry: UNIFIED_FLOW_DEMO && !state.calc.noContract ? String(demoProfile.identityExpiry || "").trim() : "",
@@ -12463,6 +12534,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
         if(state.calc.step === 2) showDemoStep2Problems();
         else showDemoStep3Problems(problems);
         showDemoProgressProblem(problems[0].message, state.calc.step, {field: problems[0].id});
+        if(problems.some(problem => problem.id === "demoIdentityTypeGroup")) openThaiPassportPrompt();
         return;
       }
       if(!(await checkDemoQueueAutomatically())) return;
@@ -19274,7 +19346,15 @@ We apologize for the inconvenience and hope everyone stays safe.`
         render();
         if(verifyForDepositActive) renderVerifyNowModal();
       }
-      if(event.target.name === "demoIdentityType"){ demoProfile.identityType = event.target.value; render(); if(verifyForDepositActive) renderVerifyNowModal(); }
+      if(event.target.name === "demoIdentityType"){
+        // Passport with a Thai mobile number: ask first (17/12/2026).
+        if(event.target.value === "passport" && demoThaiMobile() && !demoProfile.identityForeignConfirmed){
+          document.querySelectorAll('input[name="demoIdentityType"][value="thai_id"]').forEach(input => { input.checked = true; });
+          openThaiPassportPrompt();
+          return;
+        }
+        demoProfile.identityType = event.target.value; render(); if(verifyForDepositActive) renderVerifyNowModal();
+      }
       if(event.target.id === "demoNoContractOpt"){
         setDemoNoContract(event.target.checked);
       }

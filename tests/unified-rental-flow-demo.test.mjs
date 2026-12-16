@@ -83,7 +83,8 @@ test('step 2 uses the map and note; identity number follows the document upload 
 
 test('document type is chosen separately from the page language', () => {
   assert.match(html, /name="demoIdentityType" value="passport"/);
-  assert.match(html, /return demoProfile\.identityType \|\| \(state\.lang === "en" \? "passport" : "thai_id"\)/);
+  // A Thai mobile number starts on the Thai ID card even on the English page (17/12/2026).
+  assert.match(html, /return demoProfile\.identityType \|\| \(state\.lang === "en" && !demoThaiMobile\(\) \? "passport" : "thai_id"\)/);
   assert.match(html, /demoIdentityType\(\) === "passport" \? \/\^\[A-Z0-9\]\{6,10\}\$\/i\.test\(identity\) : thaiIdValid\(identity\)/);
   assert.match(html, /identityType: UNIFIED_FLOW_DEMO && !state\.calc\.noContract \? demoIdentityType\(\) : ""/);
 });
