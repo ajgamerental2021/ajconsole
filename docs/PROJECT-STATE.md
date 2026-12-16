@@ -1,3 +1,7 @@
+## Game accounts: copyable customer page, TH/EN in-page switch
+
+Deployed. Owner to try the copy button on a real booking.
+
 ## LINE status: earlier bookings of the same phone link the next one; sent cards bind Customers
 
 Deployed. Booking 718 needs a check in the app after deploy; if it still shows unlinked, its LINE account is held by another phone in Customers and must be re-linked by staff.
