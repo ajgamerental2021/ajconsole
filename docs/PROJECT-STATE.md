@@ -1,3 +1,7 @@
+## LINE status: earlier bookings of the same phone link the next one; sent cards bind Customers
+
+Deployed. Booking 718 needs a check in the app after deploy; if it still shows unlinked, its LINE account is held by another phone in Customers and must be re-linked by staff.
+
 ## Three-stop trips: editable last stop, arrow driver note, numbered round-trip card
 
 Done and pushed. Live round-trip test with a real order still pending the owner.
