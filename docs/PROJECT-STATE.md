@@ -1,3 +1,7 @@
+## Thai mobile + passport: Thai ID default, 'Are you Thai?' dialog, shop 'ขอบัตรประชาชนแทน'
+
+Deployed. Not yet tried on the real R0005 booking. The contract keeps the passport number; record the Thai ID number with the shop identity form after review if needed.
+
 ## Game accounts: copyable customer page, TH/EN in-page switch
 
 Deployed. Owner to try the copy button on a real booking.
