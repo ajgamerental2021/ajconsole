@@ -1,3 +1,7 @@
+## Review proof admin page: in-page photo viewer with close button
+
+Deployed (commit live on backend).
+
 ## Model pages: removed the 'delivered in about 2 hours' claim
 
 Pushed and checked live.
