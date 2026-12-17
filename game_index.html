@@ -6149,6 +6149,8 @@ function toggleLang() {
   document.documentElement.lang = currentLang;
   document.getElementById('btn-lang').textContent = TRANSLATIONS[currentLang].lang_toggle;
   applyLang();
+  // The picker's image-size button writes its own words (17/12/2026: it stayed Thai in English).
+  if (typeof applyPickSize === 'function') applyPickSize();
 }
 
 // The pick modal's two notices (storage, no game changes during the rental)
@@ -6531,6 +6533,8 @@ function applyPickSize() {
   const names = isEn ? { s: 'Small', m: 'Medium', l: 'Large' } : { s: 'เล็ก', m: 'กลาง', l: 'ใหญ่' };
   const lbl = document.getElementById('pf-label-size');
   if (lbl) lbl.textContent = `${isEn ? 'Image size' : 'ขนาดรูป'}: ${names[pickSize]}`;
+  const btn = document.getElementById('pfsort-size');
+  if (btn) btn.setAttribute('aria-label', isEn ? 'Game image size' : 'ขนาดรูปเกม');
 }
 function cyclePickSize() {
   pickSize = PICK_SIZES[(PICK_SIZES.indexOf(pickSize) + 1) % PICK_SIZES.length];

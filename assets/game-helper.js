@@ -1,25 +1,24 @@
 /*
  * "ให้ AJ ช่วยเลือก" — game discovery for the game picker (17/12/2026).
  *
- * One small strip, collapsed by default, above the catalogue and inside the
- * picker:  [ไม่รู้จะเลือกเกมไหน? ให้ AJ ช่วยเลือก] [เล่นกับใคร] [ชุดเกมพร้อมเล่น] [บอก AJ]
- * Each tile opens one compact tool under the strip; tapping it again (or ✕)
- * folds it away, so the games and the picked list stay in view.
+ * It takes no room of its own (owner's choice "แบบ A", 17/12): one red pill,
+ * "ให้ AJ ช่วยเลือก" / "Let AJ help", sits first in the picker's existing row
+ * of sort and view buttons (and under the catalogue search). Tapping it raises
+ * a sheet from the bottom with three ways to choose:
  *
- *   Phase 1  เล่นกับใคร   occasion chips that narrow the games on screen
- *   Phase 2  ชุดเกม       ready-made packs, added in one tap
+ *   Phase 1  เล่นกับใคร   occasion chips; one tap filters the games and the
+ *                          sheet closes, leaving a small "เล่นกับใคร: …  ✕" chip
+ *   Phase 2  ชุดเกม       ready-made packs (edited in Admin, tab "ชุดเกม"),
+ *                          added or taken out as a whole set
  *   Phase 3  บอก AJ       the customer types what they want; the AI picks from
- *                          this console's games (Bot /api/game-selection/suggest,
- *                          AI in the Delivery App). Offline or over its limits,
- *                          the page answers from the same words itself.
+ *                          this console's games (/api/game-selection/suggest).
+ *                          Offline or over its limits, the page answers from
+ *                          the same words itself.
  *
- * Every row that can be wider than the screen has ‹ › arrows: they show only
- * when there is more to see that way, and tapping one scrolls.
- *
- * Nothing new is stored: occasions come from each game's genre tags and
- * players field (both edited in Admin), packs from PACKS below matched by
- * game name, and games are added through the page's own togglePick, so the
- * 10-game cap and every other rule still apply.
+ * Every word is in Thai and English and follows the page's language switch.
+ * Games are added through the page's own togglePick, so the 10-game cap and
+ * every other rule still apply. Occasions come from each game's genre tags and
+ * players field (both edited in Admin).
  *
  * This file is the source. `node scripts/build-demo-game-selection.mjs`
  * inlines it into demo-game-selection.html, and with `--merge` into
@@ -225,7 +224,8 @@
       local: true,
       picks: picks.map((g) => {
         const p = playersLabel(g);
-        const genre = genreOf(g).find((x) => !/^เล่น/.test(x)) || '';
+        // A genre in the reader's language: Thai tags read wrong in an English answer.
+        const genre = genreOf(g).find((x) => !/^เล่น/.test(x) && (!en || !/[\u0E00-\u0E7F]/.test(x))) || '';
         return { id: String(g.id), reason: [p ? (en ? `${p} players` : `เล่นได้ ${p} คน`) : '', genre].filter(Boolean).join(' · ') };
       }),
     };
@@ -267,74 +267,68 @@
 
   const style = document.createElement('style');
   style.textContent = `
-  .ajh{max-width:780px;margin:2px auto 12px;padding:0 4px;font-size:13px}
-  #pick-helper .ajh{margin:0;padding:8px 12px 4px;max-width:none}
-  .ajh-scroll{position:relative}
-  .ajh-track{display:flex;gap:8px;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 2px 4px}
-  .ajh-track::-webkit-scrollbar{display:none}
-  .ajh-arrow{position:absolute;top:0;bottom:4px;z-index:4;width:36px;border:0;padding:0;display:flex;align-items:center;cursor:pointer;color:var(--text,#111)}
-  .ajh-arrow span{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.25)}
-  .ajh-arrow.l{left:-2px;justify-content:flex-start;background:linear-gradient(90deg,var(--ajh-bg,#fff) 35%,transparent)}
-  .ajh-arrow.r{right:-2px;justify-content:flex-end;background:linear-gradient(270deg,var(--ajh-bg,#fff) 35%,transparent)}
-  .ajh-arrow[hidden]{display:none}
-  .ajh-lead{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;background:var(--accent,#c00);color:#fff;border-radius:12px;padding:7px 12px;min-height:46px;line-height:1.25}
-  .ajh-lead b{font-size:13px}
-  .ajh-lead small{font-size:11.5px;opacity:.9}
-  .ajh-tile{flex:0 0 auto;display:flex;align-items:center;gap:8px;text-align:left;font:inherit;cursor:pointer;border:1.5px solid transparent;border-radius:12px;padding:7px 11px;min-height:46px;line-height:1.25;color:#222}
-  .ajh-tile b{display:block;font-size:13px}
-  .ajh-tile small{display:block;font-size:11px;color:#666;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .ajh-tile .ajh-ico{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:#fff}
-  .ajh-tile.occ{background:#fff6df;border-color:#f3d48a}.ajh-tile.occ .ajh-ico{color:#b7791f}
-  .ajh-tile.pack{background:#e9f8ee;border-color:#a8dfb8}.ajh-tile.pack .ajh-ico{color:#1f8a4c}
-  .ajh-tile.ask{background:#e3f6f6;border-color:#9fd9d9}.ajh-tile.ask .ajh-ico{color:#137a7f}
-  .ajh-tile.open{box-shadow:0 0 0 2px var(--accent,#c00) inset}
-  .ajh-tile.set small{color:var(--accent,#c00);font-weight:700}
-  .ajh-panel{position:relative;margin-top:6px;border:1.5px solid var(--border,#e5e5e5);border-radius:14px;background:#fff;padding:9px 10px 8px;--ajh-bg:#fff}
-  .ajh-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 6px}
-  .ajh-panel-head b{font-size:13px}
-  .ajh-x{border:0;background:#f2f2f2;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#555;flex:0 0 auto}
-  .ajh-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--border,#ddd);border-radius:999px;padding:6px 11px;font:inherit;font-size:12.5px;background:#fafafa;color:#333;cursor:pointer;white-space:nowrap}
+  .ajh-pill{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;border:0;border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:700;line-height:1.2;color:#fff;background:linear-gradient(90deg,var(--accent,#c00),#e2462b);box-shadow:0 2px 8px rgba(204,0,0,.28);cursor:pointer;white-space:nowrap}
+  .ajh-pill:focus-visible,.ajh-opt:focus-visible,.ajh-chip:focus-visible{outline:2px solid #111;outline-offset:2px}
+  #catalog-helper .ajh-line{max-width:780px;margin:0 auto 12px;padding:0 4px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  #pick-helper .ajh-line{display:flex;flex-wrap:wrap;gap:6px;padding:6px 12px 0}
+  #pick-helper:empty,#pick-helper .ajh-line:empty{display:none}
+  .ajh-active{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #f3d48a;background:#fff6df;color:#7a4a00;border-radius:999px;padding:4px 5px 4px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+  .ajh-active i{display:inline-flex;width:18px;height:18px;border-radius:50%;background:#fff;align-items:center;justify-content:center;color:#555;font-style:normal}
+  .ajh-dim{position:fixed;inset:0;z-index:2500;background:rgba(0,0,0,.4);opacity:0;transition:opacity .18s}
+  .ajh-sheet{position:fixed;left:50%;bottom:0;z-index:2501;width:100%;max-width:560px;max-height:82vh;max-height:82dvh;display:flex;flex-direction:column;background:#fff;color:#222;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18);transform:translate(-50%,100%);transition:transform .22s ease;font-size:13px}
+  .ajh-open .ajh-dim{opacity:1}.ajh-open .ajh-sheet{transform:translate(-50%,0)}
+  .ajh-grab{width:40px;height:4px;border-radius:4px;background:#ddd;margin:8px auto 2px;flex:0 0 auto}
+  .ajh-sh-h{display:flex;align-items:center;gap:8px;padding:6px 14px 10px;border-bottom:1px solid #f0f0f0;flex:0 0 auto}
+  .ajh-sh-h b{display:block;font-size:15px;line-height:1.3}.ajh-sh-h small{display:block;font-size:12px;color:#777}
+  .ajh-sh-h .grow{flex:1;min-width:0}
+  .ajh-round{flex:0 0 auto;width:32px;height:32px;border:0;border-radius:50%;background:#f2f2f2;color:#444;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .ajh-sh-b{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px calc(16px + env(safe-area-inset-bottom));flex:1 1 auto}
+  .ajh-opt{width:100%;display:flex;align-items:center;gap:12px;text-align:left;font:inherit;color:#222;border-radius:14px;padding:12px;margin-bottom:8px;border:1.5px solid;cursor:pointer}
+  .ajh-opt .ico{flex:0 0 auto;width:38px;height:38px;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center}
+  .ajh-opt b{display:block;font-size:14px}.ajh-opt small{display:block;font-size:12px;color:#666;margin-top:1px}
+  .ajh-opt .go{margin-left:auto;color:#999;flex:0 0 auto}
+  .ajh-opt.occ{background:#fff6df;border-color:#f3d48a}.ajh-opt.occ .ico{color:#b7791f}
+  .ajh-opt.pack{background:#e9f8ee;border-color:#a8dfb8}.ajh-opt.pack .ico{color:#1f8a4c}
+  .ajh-opt.ask{background:#e3f6f6;border-color:#9fd9d9}.ajh-opt.ask .ico{color:#137a7f}
+  .ajh-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .ajh-chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #ddd;border-radius:999px;padding:8px 12px;font:inherit;font-size:13px;background:#fafafa;color:#333;cursor:pointer}
   .ajh-chip .n{font-size:11px;color:#888;font-family:'DM Mono',monospace}
-  .ajh-chip.on{background:var(--accent,#c00);border-color:var(--accent,#c00);color:#fff;font-weight:700}
-  .ajh-chip.on .n{color:#fff;opacity:.85}
+  .ajh-chip.on{background:var(--accent,#c00);border-color:var(--accent,#c00);color:#fff;font-weight:700}.ajh-chip.on .n{color:#fff;opacity:.85}
   .ajh-chip:disabled{opacity:.4;cursor:default}
-  .ajh-note{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#555;margin:4px 2px 0}
-  .ajh-link{border:0;background:none;color:var(--accent,#c00);font:inherit;font-size:12px;font-weight:700;cursor:pointer;padding:2px 4px}
-  .ajh-card{flex:0 0 auto;width:212px;border:1.5px solid #eee;border-radius:12px;padding:8px;background:#fff;display:flex;flex-direction:column;gap:5px}
+  .ajh-hint{font-size:12px;color:#777;margin:0 2px 10px}
+  .ajh-wide{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:12px;border:1.5px solid #ddd;border-radius:10px;padding:9px;background:#fff;font:inherit;font-size:13px;font-weight:700;color:#444;cursor:pointer}
+  .ajh-card{border:1.5px solid #eee;border-radius:12px;padding:10px;background:#fff;display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+  .ajh-card.picked{border-color:#a8dfb8;background:#f6fcf8}
   .ajh-card-top{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
-  .ajh-card-top b{font-size:13px;line-height:1.25}
-  .ajh-card-top span{font-size:10.5px;color:#888;white-space:nowrap}
-  .ajh-card-sub{font-size:11px;color:#777;line-height:1.3}
-  .ajh-thumbs{display:flex;gap:4px}
-  .ajh-thumbs img,.ajh-thumbs i{width:36px;height:48px;border-radius:6px;object-fit:cover;background:#eee;display:block}
-  .ajh-add{display:flex;align-items:center;justify-content:center;gap:5px;border:0;border-radius:9px;padding:7px 8px;background:var(--accent,#c00);color:#fff;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+  .ajh-card-top b{font-size:14px;line-height:1.25;display:inline-flex;align-items:center;gap:5px}.ajh-card-top span{font-size:11px;color:#888;white-space:nowrap}
+  .ajh-card-sub{font-size:12px;color:#777;line-height:1.3}
+  .ajh-thumbs{display:flex;flex-wrap:wrap;gap:5px}
+  .ajh-thumbs span{position:relative;display:block}
+  .ajh-thumbs img,.ajh-thumbs i{width:40px;height:54px;border-radius:6px;object-fit:cover;background:#eee;display:block}
+  .ajh-thumbs span.in::after{content:'';position:absolute;inset:0;border-radius:6px;box-shadow:inset 0 0 0 2px #1f8a4c}
+  .ajh-add{display:flex;align-items:center;justify-content:center;gap:5px;border:0;border-radius:9px;padding:9px 8px;background:var(--accent,#c00);color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
   .ajh-add.done{background:#e9f8ee;color:#1f7a45}
   .ajh-add.remove{background:#fff;color:var(--accent,#c00);border:1.5px solid var(--accent,#c00)}
-  .ajh-in{display:flex;align-items:center;justify-content:center;gap:4px;font-size:11.5px;font-weight:700;color:#1f7a45}
-  .ajh-card.picked{border-color:#a8dfb8;background:#f6fcf8}
-  .ajh-thumbs span{position:relative;display:block}
-  .ajh-thumbs span.in::after{content:'';position:absolute;inset:0;border-radius:6px;box-shadow:inset 0 0 0 2px #1f8a4c}
-  .ajh-link.small{font-size:11.5px;padding:0;align-self:center}
-  .ajh-add:disabled{opacity:.55;cursor:default}
+  .ajh-in{display:flex;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:700;color:#1f7a45}
+  .ajh-link{border:0;background:none;color:var(--accent,#c00);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;padding:4px}
+  .ajh-select{width:100%;margin-bottom:10px;border:1.5px solid #ddd;border-radius:10px;padding:8px;font:inherit;font-size:13px;background:#fff}
   .ajh-ask{display:flex;gap:6px}
-  .ajh-ask input{flex:1;min-width:0;border:1.5px solid var(--border,#ddd);border-radius:10px;padding:8px 10px;font:inherit;font-size:13px}
+  .ajh-ask input{flex:1;min-width:0;border:1.5px solid #ddd;border-radius:10px;padding:10px;font:inherit;font-size:16px}
   .ajh-ask input:focus{outline:none;border-color:var(--accent,#c00)}
-  .ajh-ask button{flex:0 0 auto;border:0;border-radius:10px;padding:0 12px;background:var(--accent,#c00);color:#fff;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+  .ajh-ask button{flex:0 0 auto;border:0;border-radius:10px;padding:0 14px;background:var(--accent,#c00);color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
   .ajh-ask button:disabled{opacity:.6}
-  .ajh-examples{margin-top:6px}
-  .ajh-example{flex:0 0 auto;border:1px dashed #bbb;border-radius:999px;padding:4px 10px;font:inherit;font-size:11.5px;color:#555;background:#fff;cursor:pointer;white-space:nowrap}
-  .ajh-intro{font-size:12px;color:#333;margin:8px 2px 4px;line-height:1.4}
-  .ajh-res{flex:0 0 auto;width:236px;display:grid;grid-template-columns:40px 1fr;gap:8px;align-items:start;border:1.5px solid #eee;border-radius:12px;padding:7px;background:#fff}
-  .ajh-res img,.ajh-res i{width:40px;height:54px;border-radius:6px;object-fit:cover;background:#eee;display:block}
-  .ajh-res b{display:block;font-size:12.5px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .ajh-res p{margin:2px 0 5px;font-size:11px;color:#555;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .ajh-res .ajh-add{padding:4px 8px;font-size:11.5px;justify-content:flex-start;width:max-content}
-  .ajh-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:10.5px;color:#999}
-  .ajh-msg{font-size:12px;color:#1f7a45;font-weight:700;margin:4px 2px 0}
+  .ajh-examples{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .ajh-example{border:1px dashed #bbb;border-radius:999px;padding:5px 10px;font:inherit;font-size:12px;color:#555;background:#fff;cursor:pointer}
+  .ajh-intro{font-size:13px;color:#333;margin:12px 2px 6px;line-height:1.4}
+  .ajh-res{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;border:1.5px solid #eee;border-radius:12px;padding:8px;background:#fff;margin-bottom:8px}
+  .ajh-res img,.ajh-res i{width:44px;height:58px;border-radius:6px;object-fit:cover;background:#eee;display:block}
+  .ajh-res b{display:block;font-size:13px;line-height:1.25}
+  .ajh-res p{margin:2px 0 0;font-size:12px;color:#555;line-height:1.35}
+  .ajh-res .ajh-add{padding:7px 10px;font-size:12px;white-space:nowrap}
+  .ajh-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;font-size:11px;color:#999}
   .ajh-badge{position:absolute;top:6px;left:6px;z-index:3;display:inline-flex;align-items:center;gap:3px;background:rgba(0,0,0,.72);color:#fff;font-size:10.5px;font-weight:700;line-height:1;padding:4px 7px;border-radius:999px;pointer-events:none}
   .pick-card-media .ajh-badge{top:auto;bottom:6px}
   .ajh-list-badge{flex-shrink:0;display:inline-flex;align-items:center;gap:3px;font-size:10.5px;color:#777;font-weight:700}
-  @media (max-width:560px){.ajh-tile{min-height:42px;padding:6px 9px}.ajh-lead{min-height:42px;padding:6px 10px}.ajh-tile .ajh-ico{width:24px;height:24px}.ajh-panel{padding:8px 8px 6px}.ajh-thumbs img,.ajh-thumbs i{width:32px;height:42px}.ajh-card{width:196px}.ajh-res{width:220px}}
   #tab-packs .ajhp-card{margin-top:10px}
   #tab-packs .ajhp-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
   #tab-packs .ajhp-count{font-size:12px;color:#666}#tab-packs .ajhp-count.warn{color:#b45309;font-weight:700}
@@ -353,164 +347,49 @@
   #tab-packs .ajhp-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
   #tab-packs .ajhp-status{margin-top:8px;font-size:13px;font-weight:700}
   #tab-packs .ajhp-status.ok{color:#1f7a45}#tab-packs .ajhp-status.warn{color:#b45309}#tab-packs .ajhp-status.error{color:#c00}
-  .ajh select{border:1.5px solid var(--border,#ddd);border-radius:10px;padding:7px 8px;font:inherit;font-size:12.5px;background:#fff}
   `;
   document.head.appendChild(style);
 
   /* ---------- state ---------- */
   let savedPacks = null; // the Admin's packs (ajgame-packs.json), once loaded
   const state = {
-    catalog: { tool: '', occasion: '', query: '', answer: null, loading: false, msg: '', askPlatform: '' },
-    picker: { tool: '', occasion: '', query: '', answer: null, loading: false, msg: '' },
+    catalog: { occasion: '', query: '', answer: null, loading: false, platform: '' },
+    picker: { occasion: '', query: '', answer: null, loading: false, platform: '' },
   };
+  const sheet = { scope: '', view: '' }; // the one open sheet, if any
   const allGames = () => (typeof games === 'undefined' ? [] : games);
   const platformList = () => (typeof platforms === 'undefined' ? [] : platforms);
   const poolFor = (pid) => allGames().filter((g) => !pid || pid === 'all' || gameMatchesPlatform(g, pid));
   const gameById = (id) => allGames().find((g) => String(g.id) === String(id));
   const platformName = (pid) => (platformList().find((p) => p.id === pid) || {}).name || pid;
-  const playable = (pid) => platformList().filter((p) => poolFor(p.id).length);
-  /** The console a tool works on: the picker's, else the catalogue tab, else what the customer chose in the panel. */
+  const playable = () => platformList().filter((p) => poolFor(p.id).length);
+  /** The console a tool works on: the picker's, else the catalogue tab, else the one chosen in the sheet. */
   function scopePlatform(scope) {
     if (scope === 'picker') return typeof pickActivePlatform !== 'undefined' ? pickActivePlatform : '';
     const tab = typeof activePlatformTab === 'undefined' ? 'all' : activePlatformTab;
     return tab && tab !== 'all' ? tab : '';
   }
+  /** Where packs and Ask AJ look: the scope's console, else the console chosen in the sheet, else the first. */
+  function toolPlatform(scope) {
+    const fixed = scopePlatform(scope);
+    if (fixed) return fixed;
+    const chosen = state[scope].platform;
+    return playable().some((p) => p.id === chosen) ? chosen : ((playable()[0] || {}).id || '');
+  }
   const picked = () => (typeof pickedGames === 'undefined' ? [] : pickedGames);
   const cap = () => (typeof MAX_PICK === 'undefined' ? 10 : MAX_PICK);
+  const toast = (msg) => { try { if (typeof showToast === 'function') showToast(msg); } catch (e) { /* no toast */ } };
+  const occLabel = (o) => (en() ? o.en : o.th);
 
-  /* ---------- scroll rows with arrows ---------- */
-  function scroller(key, inner) {
-    return `<div class="ajh-scroll" data-ajh-scroll="${key}"><button type="button" class="ajh-arrow l" hidden aria-label="${t('เลื่อนซ้าย', 'Scroll left')}" onclick="ajhScroll(this,-1)"><span>${svg('left', 16, 2.4)}</span></button><div class="ajh-track">${inner}</div><button type="button" class="ajh-arrow r" hidden aria-label="${t('เลื่อนขวา', 'Scroll right')}" onclick="ajhScroll(this,1)"><span>${svg('right', 16, 2.4)}</span></button></div>`;
-  }
-  function syncArrows(box) {
-    const track = box.querySelector('.ajh-track');
-    if (!track) return;
-    const max = track.scrollWidth - track.clientWidth;
-    box.querySelector('.ajh-arrow.l').hidden = track.scrollLeft <= 2;
-    box.querySelector('.ajh-arrow.r').hidden = max <= 2 || track.scrollLeft >= max - 2;
-  }
-  root.ajhScroll = function (button, dir) {
-    const box = button.closest('.ajh-scroll');
-    const track = box && box.querySelector('.ajh-track');
-    if (track) track.scrollBy({ left: dir * Math.max(140, track.clientWidth * 0.7), behavior: 'smooth' });
-  };
-  const scrolled = {};
-  function wireScrollers(host, scope) {
-    host.querySelectorAll('.ajh-scroll').forEach((box) => {
-      const key = `${scope}:${box.dataset.ajhScroll}`;
-      const track = box.querySelector('.ajh-track');
-      if (scrolled[key]) track.style.scrollBehavior = 'auto', track.scrollLeft = scrolled[key], track.style.scrollBehavior = '';
-      track.addEventListener('scroll', () => { scrolled[key] = track.scrollLeft; syncArrows(box); }, { passive: true });
-      syncArrows(box);
-      requestAnimationFrame(() => syncArrows(box));
-    });
-  }
-  window.addEventListener('resize', () => document.querySelectorAll('.ajh-scroll').forEach(syncArrows));
-
-  /* ---------- the strip ---------- */
-  function stripHtml(scope) {
-    const s = state[scope];
-    const occ = occasionById(s.occasion);
-    const tile = (tool, cls, icon, title, sub, set) => `<button type="button" class="ajh-tile ${cls}${s.tool === tool ? ' open' : ''}${set ? ' set' : ''}" aria-expanded="${s.tool === tool}" onclick="ajhTool('${scope}','${tool}')"><span class="ajh-ico">${svg(icon, 17)}</span><span><b>${title}</b><small>${sub}</small></span></button>`;
-    const strip = `<div class="ajh-lead"><b>${t('ไม่รู้จะเลือกเกมไหน?', 'Not sure what to pick?')}</b><small>${t('ให้ AJ ช่วยเลือก ›', 'Let AJ help ›')}</small></div>`
-      + tile('occasion', 'occ', 'party', t('เล่นกับใคร', 'Who’s playing'), occ ? esc(en() ? occ.en : occ.th) : t('เลือกตามโอกาส', 'Pick by occasion'), !!occ)
-      + tile('packs', 'pack', 'pack', t('ชุดเกมพร้อมเล่น', 'Ready-made packs'), t('กดครั้งเดียวได้ครบ', 'Add a set in one tap'), false)
-      + tile('ask', 'ask', 'spark', t('บอก AJ ว่าอยากเล่นแบบไหน', 'Tell AJ what you like'), t('พิมพ์ได้เลย ไทยหรืออังกฤษ', 'Type in Thai or English'), !!s.answer);
-    return `<div class="ajh">${scroller('strip', strip)}${s.tool ? panelHtml(scope) : ''}</div>`;
+  /* ---------- the entry: one pill, plus a chip while a filter is on ---------- */
+  const pillHtml = (scope) => `<button type="button" class="ajh-pill" data-ajh-pill="${scope}" aria-haspopup="dialog" onclick="ajhOpen('${scope}')">${svg('spark', 15, 2)}<span>${t('ให้ AJ ช่วยเลือก', 'Let AJ help')}</span></button>`;
+  function activeHtml(scope) {
+    const o = occasionById(state[scope].occasion);
+    if (!o) return '';
+    return `<button type="button" class="ajh-active" onclick="ajhOccasion('${scope}','')" aria-label="${esc(t(`ยกเลิกตัวกรอง ${o.th}`, `Clear the ${o.en} filter`))}">${svg(o.id, 13)}<span>${esc(t(`เล่นกับใคร: ${o.th}`, `Playing: ${o.en}`))}</span><i>${svg('close', 10, 2.6)}</i></button>`;
   }
 
-  function panelHead(scope, title) {
-    return `<div class="ajh-panel-head"><b>${title}</b><button type="button" class="ajh-x" aria-label="${t('ปิด', 'Close')}" onclick="ajhTool('${scope}','')">${svg('close', 14, 2.2)}</button></div>`;
-  }
-
-  function panelHtml(scope) {
-    const s = state[scope];
-    const pid = scopePlatform(scope);
-    if (s.tool === 'occasion') {
-      const pool = poolFor(pid || 'all');
-      const chips = OCCASIONS.map((o) => {
-        const n = pool.filter(o.test).length;
-        const on = s.occasion === o.id;
-        return `<button type="button" class="ajh-chip${on ? ' on' : ''}" data-occ="${o.id}" ${n || on ? '' : 'disabled'} aria-pressed="${on}" onclick="ajhOccasion('${scope}','${o.id}')">${svg(o.id, 15)}<span>${en() ? o.en : o.th}</span><span class="n">${n}</span></button>`;
-      }).join('');
-      const o = occasionById(s.occasion);
-      const shown = o ? pool.filter(o.test).length : 0;
-      const note = o
-        ? `<div class="ajh-note"><span>${en() ? `Showing ${o.en.toLowerCase()}: ${shown} game${shown === 1 ? '' : 's'}` : `แสดงเฉพาะ ${o.th}: ${shown} เกม`}</span><button type="button" class="ajh-link" onclick="ajhOccasion('${scope}','')">${t('ดูทั้งหมด', 'Show all')}</button></div>`
-        : `<div class="ajh-note"><span>${t('กดเพื่อกรองเกมด้านล่าง', 'Tap to filter the games below')}</span></div>`;
-      return `<div class="ajh-panel">${panelHead(scope, t('เล่นกับใคร? เลือกได้เลย', 'Who are you playing with?'))}${scroller('occasion', chips)}${note}</div>`;
-    }
-    if (s.tool === 'packs') {
-      const pids = pid ? [pid] : playable().map((p) => p.id);
-      const cards = pids.flatMap((id) => packsFor(id, poolFor(id), savedPacks).map((pack) => packCard(scope, id, pack, !pid))).join('');
-      const body = cards ? scroller('packs', cards) : `<div class="ajh-note"><span>${t('ยังไม่มีชุดเกมสำหรับเครื่องนี้', 'No packs for this console yet')}</span></div>`;
-      return `<div class="ajh-panel">${panelHead(scope, t('ชุดเกมพร้อมเล่น · ร้านจัดให้แล้ว แก้ทีหลังได้', 'Ready-made packs · change them any time'))}${body}${s.msg ? `<div class="ajh-msg">${esc(s.msg)}</div>` : ''}</div>`;
-    }
-    if (s.tool === 'ask') return askPanel(scope, pid);
-    return '';
-  }
-
-  function packCard(scope, pid, pack, showConsole) {
-    const ids = pack.games.map((g) => String(g.id));
-    const have = ids.filter((id) => picked().includes(id)).length;
-    const inPicker = scope === 'picker';
-    const all = inPicker && have === ids.length;
-    const some = inPicker && have > 0 && !all;
-    const thumbs = pack.games.map((g) => `<span class="${inPicker && picked().includes(String(g.id)) ? 'in' : ''}">${g.imgUrl ? `<img src="${esc(g.imgUrl)}" alt="${esc(g.name)}" title="${esc(g.name)}" loading="lazy">` : '<i></i>'}</span>`).join('');
-    const call = (action) => `ajhPack('${scope}','${pid}','${pack.id}','${action}')`;
-    let buttons;
-    if (all) {
-      buttons = `<div class="ajh-in">${svg('check', 13, 2.4)}${t('อยู่ในรายการแล้ว', 'In your list')}</div><button type="button" class="ajh-add remove" onclick="${call('remove')}">${svg('close', 13, 2.4)}${t(`เอาชุดนี้ออก (${ids.length} เกม)`, `Remove this set (${ids.length})`)}</button>`;
-    } else if (some) {
-      buttons = `<button type="button" class="ajh-add" onclick="${call('add')}">${svg('plus', 14, 2.4)}${t(`เพิ่มอีก ${ids.length - have} เกม`, `Add ${ids.length - have} more`)}</button><button type="button" class="ajh-link small" onclick="${call('remove')}">${t(`เอา ${have} เกมของชุดนี้ออก`, `Remove the ${have} from this set`)}</button>`;
-    } else {
-      buttons = `<button type="button" class="ajh-add" onclick="${call('add')}">${svg('plus', 14, 2.4)}${inPicker ? t(`เพิ่มทั้งชุด (${ids.length} เกม)`, `Add all ${ids.length}`) : t(`เลือกชุดนี้ (${ids.length} เกม)`, `Pick this set (${ids.length})`)}</button>`;
-    }
-    const meta = `${showConsole ? `${esc(platformName(pid))} · ` : ''}${esc(en() ? pack.metaEn : pack.metaTh)}`;
-    return `<div class="ajh-card${all ? ' picked' : ''}" data-pack="${esc(pack.id)}"><div class="ajh-card-top"><b>${svg(pack.icon, 14)} ${esc((en() ? pack.en : pack.th) || pack.th || pack.en)}</b><span>${meta}</span></div><div class="ajh-card-sub">${esc((en() ? pack.subEn : pack.subTh) || '')}</div><div class="ajh-thumbs">${thumbs}</div>${buttons}</div>`;
-  }
-
-  const EXAMPLES = [
-    ['เพื่อนมา 6 คน ปาร์ตี้ปีใหม่', '6 friends, New Year party'],
-    ['เล่นกับแฟน 2 คน ชอบช่วยกัน', 'Two of us, we like co-op'],
-    ['ลูก 7 ขวบ เล่นกับพ่อแม่', 'Kid aged 7 with parents'],
-    ['เล่นคนเดียว ชอบเนื้อเรื่อง', 'Solo, love a good story'],
-  ];
-
-  function askPanel(scope, pid) {
-    const s = state[scope];
-    const choices = playable();
-    const target = pid || s.askPlatform || (choices[0] && choices[0].id) || '';
-    const select = !pid && choices.length
-      ? `<select aria-label="${t('เครื่องเกม', 'Console')}" onchange="ajhAskPlatform('${scope}',this.value)">${choices.map((p) => `<option value="${esc(p.id)}"${p.id === target ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select>`
-      : '';
-    const examples = EXAMPLES.map(([th, enText]) => `<button type="button" class="ajh-example" onclick="ajhExample('${scope}',this.textContent)">${esc(en() ? enText : th)}</button>`).join('');
-    let out = '';
-    if (s.loading) out = `<div class="ajh-intro">${t('AJ กำลังเลือกเกมให้…', 'AJ is picking…')}</div>`;
-    else if (s.answer) {
-      const rows = s.answer.picks.map((p) => resultCard(scope, p)).filter(Boolean).join('');
-      const ids = s.answer.picks.map((p) => p.id).filter((id) => gameById(id));
-      out = `<div class="ajh-intro">${esc(s.answer.intro || '')}</div>${scroller('answer', rows)}`
-        + `<div class="ajh-foot"><span>${t('เลือกจากเกมที่ร้านมีจริงเท่านั้น', 'Only games the shop has')}${s.answer.local ? '' : ' · AI'}</span>${ids.length > 1 ? `<button type="button" class="ajh-link" onclick="ajhAddAnswer('${scope}')">${scope === 'picker' ? t(`เพิ่มทั้ง ${ids.length} เกม`, `Add all ${ids.length}`) : t(`เลือกทั้ง ${ids.length} เกม`, `Pick all ${ids.length}`)}</button>` : ''}</div>`;
-    }
-    return `<div class="ajh-panel">${panelHead(scope, t('บอก AJ ว่าอยากเล่นแบบไหน', 'Tell AJ what you’d like'))}`
-      + `<form class="ajh-ask" onsubmit="event.preventDefault();ajhAsk('${scope}')">${select}<input type="text" maxlength="300" enterkeyhint="search" value="${esc(s.query)}" placeholder="${t('เช่น เพื่อน 4 คน ชอบแข่งรถ', 'e.g. 4 friends, racing')}" oninput="ajhQuery('${scope}',this.value)"><button type="submit" ${s.loading ? 'disabled' : ''}>${t('ให้ AJ เลือก', 'Ask AJ')}</button></form>`
-      + (s.answer || s.loading ? '' : `<div class="ajh-examples">${scroller('examples', examples)}</div>`)
-      + out + (s.msg ? `<div class="ajh-msg">${esc(s.msg)}</div>` : '') + '</div>';
-  }
-
-  function resultCard(scope, pick) {
-    const g = gameById(pick.id);
-    if (!g) return '';
-    const inList = picked().includes(String(g.id));
-    const label = scope === 'picker'
-      ? (inList ? `${svg('check', 13, 2.4)}${t('เพิ่มแล้ว', 'Added')}` : `${svg('plus', 13, 2.4)}${t('เพิ่มเข้ารายการ', 'Add to list')}`)
-      : `${svg('plus', 13, 2.4)}${t('เลือกเกมนี้', 'Pick this')}`;
-    return `<div class="ajh-res">${g.imgUrl ? `<img src="${esc(g.imgUrl)}" alt="" loading="lazy">` : '<i></i>'}<div><b title="${esc(g.name)}">${esc(g.name)}</b><p>${esc(pick.reason || '')}</p><button type="button" class="ajh-add${scope === 'picker' && inList ? ' done' : ''}" onclick="ajhAddGames('${scope}',['${esc(String(g.id))}'],true)">${label}</button></div></div>`;
-  }
-
-  /* ---------- hosts ---------- */
-  function ensureHost(id, after) {
+  function ensureAfter(id, after) {
     let host = document.getElementById(id);
     if (!host && after) {
       host = document.createElement('div');
@@ -520,29 +399,191 @@
     return host;
   }
   function renderCatalog() {
-    const host = ensureHost('catalog-helper', document.querySelector('.inline-search-bar'));
-    if (!host) return;
-    host.innerHTML = stripHtml('catalog');
-    wireScrollers(host, 'catalog');
+    const host = ensureAfter('catalog-helper', document.querySelector('.inline-search-bar'));
+    if (host) host.innerHTML = `<div class="ajh-line">${pillHtml('catalog')}${activeHtml('catalog')}</div>`;
+    if (sheet.scope === 'catalog') renderSheet();
   }
   function renderPicker() {
-    const host = ensureHost('pick-helper', document.getElementById('pick-search-filter'));
-    if (!host) return;
+    const row = document.querySelector('#pick-search-filter .pick-filter-sort');
+    if (row) {
+      let pill = row.querySelector('[data-ajh-pill]');
+      if (!pill) { row.insertAdjacentHTML('afterbegin', pillHtml('picker')); pill = row.querySelector('[data-ajh-pill]'); }
+      else pill.outerHTML = pillHtml('picker');
+    }
+    const host = ensureAfter('pick-helper', document.getElementById('pick-search-filter'));
     const bar = document.getElementById('pick-search-filter');
     const open = typeof pickActivePlatform !== 'undefined' && pickActivePlatform && bar && bar.style.display !== 'none';
-    if (!open) { host.innerHTML = ''; return; }
-    host.innerHTML = stripHtml('picker');
-    wireScrollers(host, 'picker');
+    if (host) host.innerHTML = open && state.picker.occasion ? `<div class="ajh-line">${activeHtml('picker')}</div>` : '';
+    if (sheet.scope === 'picker') renderSheet();
   }
-  const render = (scope) => (scope === 'picker' ? renderPicker() : renderCatalog());
+
+  /* ---------- the sheet ---------- */
+  let lastFocus = null;
+  function sheetRoot() {
+    let rootEl = document.getElementById('ajh-sheet-root');
+    if (!rootEl) {
+      rootEl = document.createElement('div');
+      rootEl.id = 'ajh-sheet-root';
+      rootEl.hidden = true;
+      rootEl.innerHTML = '<div class="ajh-dim" onclick="ajhClose()"></div><div class="ajh-sheet" role="dialog" aria-modal="true" aria-labelledby="ajh-sheet-title"></div>';
+      document.body.appendChild(rootEl);
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheet.scope) root.ajhClose(); });
+    }
+    return rootEl;
+  }
+
+  function renderSheet() {
+    if (!sheet.scope) return;
+    const scope = sheet.scope;
+    const box = sheetRoot().querySelector('.ajh-sheet');
+    const titles = {
+      home: [t('ไม่รู้จะเลือกเกมไหน? ให้ AJ ช่วยเลือก', 'Not sure what to pick? Let AJ help'), t('เลือกได้ 1 วิธี', 'Choose one way')],
+      occasion: [t('เล่นกับใคร?', 'Who are you playing with?'), t('กดแล้วเกมด้านหลังจะถูกกรองให้', 'Tap one to filter the games')],
+      packs: [t('ชุดเกมพร้อมเล่น', 'Ready-made packs'), t('ร้านจัดให้แล้ว กดครั้งเดียวได้ครบ แก้ทีหลังได้', 'Picked by the shop · add in one tap, change any time')],
+      ask: [t('บอก AJ ว่าอยากเล่นแบบไหน', 'Tell AJ what you’d like'), t('พิมพ์ได้เลย ไทยหรืออังกฤษ', 'Type in Thai or English')],
+    };
+    const [title, sub] = titles[sheet.view] || titles.home;
+    const fixed = scopePlatform(scope);
+    const consoleLine = fixed ? `${esc(platformName(fixed))} · ` : '';
+    const back = sheet.view !== 'home'
+      ? `<button type="button" class="ajh-round" aria-label="${t('ย้อนกลับ', 'Back')}" onclick="ajhView('home')">${svg('left', 16, 2.4)}</button>` : '';
+    let body = '';
+    if (sheet.view === 'occasion') body = occasionView(scope);
+    else if (sheet.view === 'packs') body = packsView(scope);
+    else if (sheet.view === 'ask') body = askView(scope);
+    else body = homeView(scope);
+    const keep = box.querySelector('.ajh-sh-b');
+    const scrollTop = keep && box.dataset.view === sheet.view ? keep.scrollTop : 0;
+    box.dataset.view = sheet.view;
+    box.innerHTML = `<div class="ajh-grab"></div><div class="ajh-sh-h">${back}<div class="grow"><b id="ajh-sheet-title">${title}</b><small>${consoleLine}${sub}</small></div><button type="button" class="ajh-round" aria-label="${t('ปิด', 'Close')}" onclick="ajhClose()">${svg('close', 14, 2.4)}</button></div><div class="ajh-sh-b">${body}</div>`;
+    box.querySelector('.ajh-sh-b').scrollTop = scrollTop;
+  }
+
+  function homeView(scope) {
+    const o = occasionById(state[scope].occasion);
+    const opt = (view, cls, icon, title, sub) => `<button type="button" class="ajh-opt ${cls}" onclick="ajhView('${view}')"><span class="ico">${svg(icon, 20)}</span><span><b>${title}</b><small>${sub}</small></span><span class="go">${svg('right', 16, 2.2)}</span></button>`;
+    return opt('occasion', 'occ', 'party', t('เล่นกับใคร', 'Who’s playing'), o ? esc(t(`ตอนนี้: ${o.th}`, `Now: ${o.en}`)) : t('ปาร์ตี้ · 2 คน · ครอบครัว · คนเดียว · แข่งรถ…', 'Party · two · family · solo · racing…'))
+      + opt('packs', 'pack', 'pack', t('ชุดเกมพร้อมเล่น', 'Ready-made packs'), t('ร้านจัดให้แล้ว กดครั้งเดียวได้ครบ', 'Picked by the shop, added in one tap'))
+      + opt('ask', 'ask', 'spark', t('บอก AJ ว่าอยากเล่นแบบไหน', 'Tell AJ what you like'), t('พิมพ์ได้เลย เช่น "เพื่อน 4 คน ชอบแข่งรถ"', 'Type it, e.g. "4 friends, racing"'));
+  }
+
+  function occasionView(scope) {
+    const pid = scopePlatform(scope);
+    const pool = poolFor(pid || 'all');
+    const current = state[scope].occasion;
+    const chips = OCCASIONS.map((o) => {
+      const n = pool.filter(o.test).length;
+      const on = current === o.id;
+      return `<button type="button" class="ajh-chip${on ? ' on' : ''}" data-occ="${o.id}" ${n || on ? '' : 'disabled'} aria-pressed="${on}" onclick="ajhOccasion('${scope}','${o.id}')">${svg(o.id, 15)}<span>${occLabel(o)}</span><span class="n">${n}</span></button>`;
+    }).join('');
+    const clear = current ? `<button type="button" class="ajh-wide" onclick="ajhOccasion('${scope}','')">${svg('close', 13, 2.4)}${t('ดูเกมทั้งหมด (ยกเลิกตัวกรอง)', 'Show all games (clear the filter)')}</button>` : '';
+    return `<div class="ajh-hint">${t('ตัวเลข = จำนวนเกมที่มีให้เลือก', 'Numbers = games you can pick from')}</div><div class="ajh-chips">${chips}</div>${clear}`;
+  }
+
+  function consoleSelect(scope) {
+    if (scopePlatform(scope)) return '';
+    const target = toolPlatform(scope);
+    return `<select class="ajh-select" aria-label="${t('เครื่องเกม', 'Console')}" onchange="ajhPlatform('${scope}',this.value)">${playable().map((p) => `<option value="${esc(p.id)}"${p.id === target ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select>`;
+  }
+
+  function packsView(scope) {
+    const pid = toolPlatform(scope);
+    const cards = pid ? packsFor(pid, poolFor(pid), savedPacks).map((pack) => packCard(scope, pid, pack)).join('') : '';
+    return consoleSelect(scope) + (cards || `<div class="ajh-hint">${t('ยังไม่มีชุดเกมสำหรับเครื่องนี้', 'No packs for this console yet')}</div>`);
+  }
+
+  function packCard(scope, pid, pack) {
+    const ids = pack.games.map((g) => String(g.id));
+    const have = ids.filter((id) => picked().includes(id)).length;
+    const inPicker = scope === 'picker';
+    const all = inPicker && have === ids.length;
+    const some = inPicker && have > 0 && !all;
+    const thumbs = pack.games.map((g) => `<span class="${inPicker && picked().includes(String(g.id)) ? 'in' : ''}">${g.imgUrl ? `<img src="${esc(g.imgUrl)}" alt="${esc(g.name)}" title="${esc(g.name)}" loading="lazy">` : '<i></i>'}</span>`).join('');
+    const call = (action) => `ajhPack('${scope}','${esc(pid)}','${esc(pack.id)}','${action}')`;
+    let buttons;
+    if (all) {
+      buttons = `<div class="ajh-in">${svg('check', 13, 2.4)}${t('อยู่ในรายการแล้ว', 'In your list')}</div><button type="button" class="ajh-add remove" onclick="${call('remove')}">${svg('close', 13, 2.4)}${t(`เอาชุดนี้ออก (${ids.length} เกม)`, `Remove this set (${ids.length})`)}</button>`;
+    } else if (some) {
+      buttons = `<button type="button" class="ajh-add" onclick="${call('add')}">${svg('plus', 14, 2.4)}${t(`เพิ่มอีก ${ids.length - have} เกม`, `Add ${ids.length - have} more`)}</button><button type="button" class="ajh-link" onclick="${call('remove')}">${t(`เอา ${have} เกมของชุดนี้ออก`, `Remove the ${have} from this set`)}</button>`;
+    } else {
+      buttons = `<button type="button" class="ajh-add" onclick="${call('add')}">${svg('plus', 14, 2.4)}${inPicker ? t(`เพิ่มทั้งชุด (${ids.length} เกม)`, `Add all ${ids.length}`) : t(`เลือกชุดนี้ (${ids.length} เกม)`, `Pick this set (${ids.length})`)}</button>`;
+    }
+    const name = (en() ? pack.en : pack.th) || pack.th || pack.en;
+    const sub = (en() ? pack.subEn : pack.subTh) || '';
+    const meta = (en() ? pack.metaEn : pack.metaTh) || '';
+    return `<div class="ajh-card${all ? ' picked' : ''}" data-pack="${esc(pack.id)}"><div class="ajh-card-top"><b>${svg(pack.icon, 15)} ${esc(name)}</b><span>${esc(meta)}</span></div>${sub ? `<div class="ajh-card-sub">${esc(sub)}</div>` : ''}<div class="ajh-thumbs">${thumbs}</div>${buttons}</div>`;
+  }
+
+  const EXAMPLES = [
+    ['เพื่อนมา 6 คน ปาร์ตี้ปีใหม่', '6 friends, New Year party'],
+    ['เล่นกับแฟน 2 คน ชอบช่วยกัน', 'Two of us, we like co-op'],
+    ['ลูก 7 ขวบ เล่นกับพ่อแม่', 'Kid aged 7 with parents'],
+    ['เล่นคนเดียว ชอบเนื้อเรื่อง', 'Solo, love a good story'],
+  ];
+
+  function askView(scope) {
+    const s = state[scope];
+    const examples = EXAMPLES.map(([th, enText]) => `<button type="button" class="ajh-example" onclick="ajhExample('${scope}',this.textContent)">${esc(en() ? enText : th)}</button>`).join('');
+    let out = '';
+    if (s.loading) out = `<div class="ajh-intro" role="status">${t('AJ กำลังเลือกเกมให้…', 'AJ is picking…')}</div>`;
+    else if (s.answer) {
+      const rows = s.answer.picks.map((p) => resultRow(scope, p)).filter(Boolean).join('');
+      const ids = s.answer.picks.map((p) => p.id).filter((id) => gameById(id));
+      const missing = ids.filter((id) => !picked().includes(id)).length;
+      const addAll = ids.length > 1 && (scope !== 'picker' || missing)
+        ? `<button type="button" class="ajh-add" style="width:100%;margin-top:4px" onclick="ajhAddAnswer('${scope}')">${svg('plus', 14, 2.4)}${scope === 'picker' ? t(`เพิ่มที่เหลือ ${missing} เกม`, `Add the other ${missing}`) : t(`เลือกทั้ง ${ids.length} เกม`, `Pick all ${ids.length}`)}</button>` : '';
+      out = `<div class="ajh-intro">${esc(s.answer.intro || '')}</div>${rows}${addAll}<div class="ajh-foot"><span>${t('เลือกจากเกมที่ร้านมีจริงเท่านั้น', 'Only games the shop has')}</span><button type="button" class="ajh-link" onclick="ajhAskAgain('${scope}')">${t('ถามใหม่', 'Ask again')}</button></div>`;
+    }
+    return consoleSelect(scope)
+      + `<form class="ajh-ask" onsubmit="event.preventDefault();ajhAsk('${scope}')"><input type="text" maxlength="300" enterkeyhint="search" aria-label="${t('บอก AJ ว่าอยากเล่นแบบไหน', 'Tell AJ what you like')}" value="${esc(s.query)}" placeholder="${t('เช่น เพื่อน 4 คน ชอบแข่งรถ', 'e.g. 4 friends, racing')}" oninput="ajhQuery('${scope}',this.value)"><button type="submit" ${s.loading ? 'disabled' : ''}>${t('ให้ AJ เลือก', 'Ask AJ')}</button></form>`
+      + (s.answer || s.loading ? '' : `<div class="ajh-examples">${examples}</div>`)
+      + out;
+  }
+
+  function resultRow(scope, pick) {
+    const g = gameById(pick.id);
+    if (!g) return '';
+    const inList = picked().includes(String(g.id));
+    const label = scope === 'picker'
+      ? (inList ? `${svg('check', 13, 2.4)}${t('เพิ่มแล้ว', 'Added')}` : `${svg('plus', 13, 2.4)}${t('เพิ่ม', 'Add')}`)
+      : `${svg('plus', 13, 2.4)}${t('เลือก', 'Pick')}`;
+    return `<div class="ajh-res">${g.imgUrl ? `<img src="${esc(g.imgUrl)}" alt="" loading="lazy">` : '<i></i>'}<div><b>${esc(g.name)}</b><p>${esc(pick.reason || '')}</p></div><button type="button" class="ajh-add${scope === 'picker' && inList ? ' done' : ''}" aria-pressed="${scope === 'picker' && inList}" onclick="ajhAddGames('${scope}',['${esc(String(g.id))}'],true)">${label}</button></div>`;
+  }
 
   /* ---------- actions ---------- */
-  root.ajhTool = function (scope, tool) {
-    const s = state[scope];
-    s.tool = s.tool === tool ? '' : tool;
-    s.msg = '';
-    render(scope);
+  root.ajhOpen = function (scope, view) {
+    if (scope !== 'picker' && scope !== 'catalog') return;
+    lastFocus = document.activeElement;
+    sheet.scope = scope;
+    sheet.view = view || 'home';
+    const rootEl = sheetRoot();
+    rootEl.hidden = false;
+    renderSheet();
+    document.documentElement.style.overflow = 'hidden';
+    requestAnimationFrame(() => {
+      rootEl.classList.add('ajh-open');
+      const first = rootEl.querySelector('.ajh-sh-b button, .ajh-sh-b input');
+      if (first) first.focus({ preventScroll: true });
+    });
   };
+  root.ajhClose = function () {
+    if (!sheet.scope) return;
+    sheet.scope = '';
+    const rootEl = sheetRoot();
+    rootEl.classList.remove('ajh-open');
+    document.documentElement.style.overflow = '';
+    setTimeout(() => { if (!sheet.scope) rootEl.hidden = true; }, 230);
+    if (lastFocus && document.contains(lastFocus)) { try { lastFocus.focus({ preventScroll: true }); } catch (e) { /* gone */ } }
+  };
+  root.ajhView = function (view) {
+    sheet.view = ['home', 'occasion', 'packs', 'ask'].includes(view) ? view : 'home';
+    renderSheet();
+    const rootEl = sheetRoot();
+    const input = sheet.view === 'ask' && !state[sheet.scope].answer ? rootEl.querySelector('.ajh-ask input') : null;
+    const target = input || rootEl.querySelector('.ajh-sh-h .ajh-round');
+    if (target) target.focus({ preventScroll: true });
+  };
+  root.ajhPlatform = function (scope, pid) { state[scope].platform = pid; state[scope].answer = null; renderSheet(); };
   root.ajhOccasion = function (scope, id) {
     const s = state[scope];
     s.occasion = s.occasion === id ? '' : (occasionById(id) ? id : '');
@@ -553,37 +594,67 @@
     } else {
       root.renderPickBody();
     }
+    const o = occasionById(s.occasion);
+    if (sheet.scope === scope) root.ajhClose();
+    if (o) {
+      const pid = scopePlatform(scope);
+      const n = poolFor(pid || 'all').filter(o.test).length;
+      toast(t(`แสดงเฉพาะ ${o.th}: ${n} เกม`, `Showing ${o.en.toLowerCase()}: ${n} game${n === 1 ? '' : 's'}`));
+    } else {
+      toast(t('แสดงเกมทั้งหมดแล้ว', 'Showing all games'));
+    }
   };
   root.ajhQuery = function (scope, value) { state[scope].query = String(value || '').slice(0, 300); };
-  root.ajhAskPlatform = function (scope, pid) { state[scope].askPlatform = pid; state[scope].answer = null; render(scope); };
   root.ajhExample = function (scope, text) { state[scope].query = String(text || ''); root.ajhAsk(scope); };
+  root.ajhAskAgain = function (scope) { state[scope].answer = null; renderSheet(); const input = sheetRoot().querySelector('.ajh-ask input'); if (input) { input.focus(); input.select(); } };
 
-  /** Add games: in the picker through togglePick (the cap and every rule apply); from the catalogue, open the picker with them. */
-  root.ajhAddGames = function (scope, ids, single) {
-    const list = (ids || []).map(String).filter((id) => gameById(id));
-    if (!list.length) return;
-    const pid = scope === 'picker' ? pickActivePlatform : (scopePlatform('catalog') || state.catalog.askPlatform || (gameById(list[0]).platformId));
-    if (scope === 'catalog') {
-      root.openPickModal({ platformPending: true });
-      root.setPickPlatform(pid);
-    }
-    if (single && scope === 'picker' && picked().includes(list[0])) { root.togglePick(list[0]); return; }
+  /** Open the picker on a console (from the catalogue), ready to take games. */
+  function openPickerOn(pid) {
+    root.openPickModal({ platformPending: true });
+    root.setPickPlatform(pid);
+  }
+
+  /**
+   * Add games through the page's own togglePick (the 10-game cap and every
+   * rule still apply). From the catalogue this first opens the picker on that
+   * console. Returns how many were added and whether the list filled up.
+   */
+  function addToList(ids) {
     let added = 0; let full = false;
-    for (const id of list) {
+    for (const id of ids) {
       const g = gameById(id);
-      if (picked().includes(id) || (typeof isGameUnavailable === 'function' && isGameUnavailable(g))) continue;
+      if (!g || picked().includes(id) || (typeof isGameUnavailable === 'function' && isGameUnavailable(g))) continue;
       if (picked().length >= cap()) { full = true; break; }
       root.togglePick(id);
       if (picked().includes(id)) added += 1;
     }
-    const s = state.picker;
-    s.msg = full
-      ? t(`เพิ่มแล้ว ${added} เกม · ครบ ${cap()} เกมแล้ว เอาเกมอื่นออกก่อนถ้าอยากเพิ่ม`, `Added ${added} · your list is full (${cap()})`)
-      : (added ? t(`เพิ่มแล้ว ${added} เกม`, `Added ${added} game${added === 1 ? '' : 's'}`) : t('อยู่ในรายการแล้ว', 'Already in your list'));
-    if (scope === 'catalog') { s.tool = state.catalog.tool; s.answer = state.catalog.answer; s.query = state.catalog.query; }
-    renderPicker();
+    return { added, full };
+  }
+  const addedMessage = ({ added, full }) => (full
+    ? t(`เพิ่มแล้ว ${added} เกม · ครบ ${cap()} เกมแล้ว เอาเกมอื่นออกก่อนถ้าอยากเพิ่ม`, `Added ${added} · your list is full (${cap()})`)
+    : (added ? t(`เพิ่มแล้ว ${added} เกม`, `Added ${added} game${added === 1 ? '' : 's'}`) : t('อยู่ในรายการแล้ว', 'Already in your list')));
+
+  root.ajhAddGames = function (scope, ids, single) {
+    const list = (ids || []).map(String).filter((id) => gameById(id));
+    if (!list.length) return;
+    if (scope === 'catalog') {
+      openPickerOn(scopePlatform('catalog') || toolPlatform('catalog') || gameById(list[0]).platformId);
+      const result = addToList(list);
+      root.ajhClose();
+      toast(addedMessage(result));
+      return;
+    }
+    if (single && picked().includes(list[0])) {
+      root.togglePick(list[0]);
+      toast(t('เอาออกแล้ว 1 เกม', 'Removed 1 game'));
+      return;
+    }
+    const result = addToList(list);
+    toast(addedMessage(result));
+    if (!single || result.full) root.ajhClose();
   };
-  /** A pack's button: add the games not yet in the list, or take the whole set back out. */
+
+  /** A pack's button: add the games not yet in the list, or take the whole set back out. Either way the sheet closes. */
   root.ajhPack = function (scope, pid, packId, action) {
     const pack = packsFor(pid, poolFor(pid), savedPacks).find((p) => p.id === packId);
     if (!pack) return;
@@ -591,19 +662,15 @@
     if (action === 'remove' && scope === 'picker') {
       let removed = 0;
       for (const id of ids) if (picked().includes(id)) { root.togglePick(id); removed += 1; }
-      state.picker.msg = t(`เอาออกแล้ว ${removed} เกม`, `Removed ${removed} game${removed === 1 ? '' : 's'}`);
-      renderPicker();
+      root.ajhClose();
+      toast(t(`เอาออกแล้ว ${removed} เกม`, `Removed ${removed} game${removed === 1 ? '' : 's'}`));
       return;
     }
-    if (scope === 'catalog') {
-      root.openPickModal({ platformPending: true });
-      root.setPickPlatform(pid);
-      state.picker.tool = 'packs';
-      scope = 'picker';
-    }
-    root.ajhAddGames(scope, ids);
+    if (scope === 'catalog') openPickerOn(pid);
+    const result = addToList(ids);
+    root.ajhClose();
+    toast(addedMessage(result));
   };
-  root.ajhAddPack = function (scope, pid, packId) { root.ajhPack(scope, pid, packId, 'add'); };
   root.ajhAddAnswer = function (scope) {
     const answer = state[scope].answer;
     if (answer) root.ajhAddGames(scope, answer.picks.map((p) => p.id));
@@ -613,10 +680,10 @@
     const s = state[scope];
     const query = String(s.query || '').trim();
     if (query.length < 2 || s.loading) return;
-    const pid = scopePlatform(scope) || s.askPlatform || ((playable()[0] || {}).id);
+    const pid = toolPlatform(scope);
     const pool = poolFor(pid).filter((g) => !(typeof isGameUnavailable === 'function' && isGameUnavailable(g)));
-    s.loading = true; s.answer = null; s.msg = '';
-    render(scope);
+    s.loading = true; s.answer = null;
+    renderSheet();
     let answer = null;
     try {
       const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
@@ -634,7 +701,7 @@
     } catch (e) { /* the page answers itself below */ }
     s.loading = false;
     s.answer = answer || localSuggest(query, pool, en() ? 'en' : 'th');
-    render(scope);
+    renderSheet();
   };
 
   /* ---------- player badges ---------- */
@@ -701,10 +768,14 @@
     };
     root.renderPickBody.__ajh = true;
     after('setPlatformTab', () => { state.catalog.answer = null; renderCatalog(); });
-    after('resetPickPlatform', () => { Object.assign(state.picker, { tool: '', occasion: '', answer: null, msg: '' }); renderPicker(); });
+    after('resetPickPlatform', () => { Object.assign(state.picker, { occasion: '', answer: null }); if (sheet.scope === 'picker') root.ajhClose(); renderPicker(); });
+    after('closePickModal', () => { if (sheet.scope === 'picker') root.ajhClose(); });
+    // The page redraws its own words on a language switch; the pill, the
+    // filter chip and an open sheet follow.
+    after('toggleLang', () => { renderCatalog(); renderPicker(); renderSheet(); });
     const setPick = root.setPickPlatform;
     root.setPickPlatform = function () {
-      Object.assign(state.picker, { occasion: '', answer: null, msg: '' });
+      Object.assign(state.picker, { occasion: '', answer: null });
       return setPick.apply(this, arguments);
     };
     root.setPickPlatform.__ajh = true;

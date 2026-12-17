@@ -44,8 +44,8 @@ test('the demo lets out reads, Ask AJ, the Admin sign-in and a packs-only save; 
 
 test('production does not carry the features until --merge', () => {
   assert.doesNotMatch(live, /AJ-GAME-FEATURES:START/);
-  assert.doesNotMatch(live, /ajhTool/);
-  assert.match(demo, /AJ-GAME-FEATURES:START[\s\S]*ajhTool[\s\S]*AJ-GAME-FEATURES:END/);
+  assert.doesNotMatch(live, /ajhOpen/);
+  assert.match(demo, /AJ-GAME-FEATURES:START[\s\S]*ajhOpen[\s\S]*AJ-GAME-FEATURES:END/);
 });
 
 test('--merge inlines the same block once, and a rebuild replaces it rather than adding another', () => {
