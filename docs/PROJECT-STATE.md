@@ -1,3 +1,7 @@
+## Game picker AJ helper is live
+
+Live. Packs in Admin need GitHub Sync token on the device.
+
 ## Demo picker: ชุดเกม renamed แพ็คเกม
 
 Waiting for owner go-live decision.
