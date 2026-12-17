@@ -1,3 +1,7 @@
+## Lalamove: shop is the orderer on every leg; game-discovery mockups
+
+Waiting on owner to choose which game-discovery phase to build.
+
 ## Admin login: trims pasted password; Broadcast page shows the real reason
 
 Deployed. Owner to retry sign-in; if locked wait 15 min.
