@@ -154,3 +154,12 @@ test('the packs are their own Gist file, so a catalogue save never wipes them', 
   assert.match(src, /body: JSON\.stringify\(\{ files: \{ \[PACKS_FILE\]: \{ content: JSON\.stringify\(data, null, 2\) \} \} \}\)/);
   assert.match(live, /files: \{ 'ajgame-data\.json': \{ content: JSON\.stringify\(bundle, null, 2\) \} \}/, 'the catalogue save names only its own file');
 });
+
+test('on a phone the Ask AJ box shows first and the sheet rides on top of the keyboard (owner, iPhone 17/12)', () => {
+  const src = read('assets/game-helper.js');
+  assert.match(src, /const covered = Math\.max\(0, Math\.round\(layout - \(vv\.offsetTop \+ vv\.height\)\)\);/);
+  assert.match(src, /box\.style\.bottom = open \? `\$\{covered\}px` : '';/);
+  assert.match(src, /vv\[method\]\('resize', fitToKeyboard\);\n    vv\[method\]\('scroll', fitToKeyboard\);/);
+  assert.match(src, /sheet\.view === 'ask' && !state\[sheet\.scope\]\.answer && !touchScreen\(\)/, 'no keyboard forced open on a phone');
+  assert.match(src, /typing\.matches\('\.ajh-ask input'\) && touchScreen\(\)\) typing\.blur\(\);/, 'the keyboard goes away for the answer');
+});

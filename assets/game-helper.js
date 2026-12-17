@@ -277,6 +277,7 @@
   .ajh-dim{position:fixed;inset:0;z-index:2500;background:rgba(0,0,0,.4);opacity:0;transition:opacity .18s}
   .ajh-sheet{position:fixed;left:50%;bottom:0;z-index:2501;width:100%;max-width:560px;max-height:82vh;max-height:82dvh;display:flex;flex-direction:column;background:#fff;color:#222;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18);transform:translate(-50%,100%);transition:transform .22s ease;font-size:13px}
   .ajh-open .ajh-dim{opacity:1}.ajh-open .ajh-sheet{transform:translate(-50%,0)}
+  .ajh-sheet.kb{border-radius:16px;transition:none}.ajh-sheet.kb .ajh-grab{display:none}.ajh-sheet.kb .ajh-sh-b{padding-bottom:12px}
   .ajh-grab{width:40px;height:4px;border-radius:4px;background:#ddd;margin:8px auto 2px;flex:0 0 auto}
   .ajh-sh-h{display:flex;align-items:center;gap:8px;padding:6px 14px 10px;border-bottom:1px solid #f0f0f0;flex:0 0 auto}
   .ajh-sh-h b{display:block;font-size:15px;line-height:1.3}.ajh-sh-h small{display:block;font-size:12px;color:#777}
@@ -550,6 +551,40 @@
     return `<div class="ajh-res">${g.imgUrl ? `<img src="${esc(g.imgUrl)}" alt="" loading="lazy">` : '<i></i>'}<div><b>${esc(g.name)}</b><p>${esc(pick.reason || '')}</p></div><button type="button" class="ajh-add${scope === 'picker' && inList ? ' done' : ''}" aria-pressed="${scope === 'picker' && inList}" onclick="ajhAddGames('${scope}',['${esc(String(g.id))}'],true)">${label}</button></div>`;
   }
 
+  /* ---------- the phone keyboard ---------- */
+  // iPhone Safari does not lift a bottom-fixed sheet when the keyboard opens:
+  // the keyboard covered the whole sheet, typing included (owner, 17/12). The
+  // visual viewport says how much of the screen the keyboard takes; the sheet
+  // sits on top of it and shrinks to the room that is left.
+  const touchScreen = () => { try { return window.matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
+  function fitToKeyboard() {
+    const box = document.querySelector('#ajh-sheet-root .ajh-sheet');
+    const vv = window.visualViewport;
+    if (!box) return;
+    if (!sheet.scope || !vv) { box.style.bottom = ''; box.style.maxHeight = ''; box.classList.remove('kb'); return; }
+    const layout = document.documentElement.clientHeight || window.innerHeight;
+    const covered = Math.max(0, Math.round(layout - (vv.offsetTop + vv.height)));
+    const open = covered > 40;
+    box.style.bottom = open ? `${covered}px` : '';
+    box.style.maxHeight = open ? `${Math.max(180, Math.round(vv.height - 8))}px` : '';
+    box.classList.toggle('kb', open);
+  }
+  let fitting = false;
+  function watchKeyboard(on) {
+    const vv = window.visualViewport;
+    if (!vv || on === fitting) return;
+    fitting = on;
+    const method = on ? 'addEventListener' : 'removeEventListener';
+    vv[method]('resize', fitToKeyboard);
+    vv[method]('scroll', fitToKeyboard);
+  }
+  // The keyboard slides in after the focus; check again as it lands.
+  document.addEventListener('focusin', (e) => {
+    if (!sheet.scope || !(e.target instanceof Element) || !e.target.closest('#ajh-sheet-root')) return;
+    fitToKeyboard(); setTimeout(fitToKeyboard, 120); setTimeout(fitToKeyboard, 400);
+  });
+  document.addEventListener('focusout', () => { if (sheet.scope) setTimeout(fitToKeyboard, 120); });
+
   /* ---------- actions ---------- */
   root.ajhOpen = function (scope, view) {
     if (scope !== 'picker' && scope !== 'catalog') return;
@@ -560,6 +595,8 @@
     rootEl.hidden = false;
     renderSheet();
     document.documentElement.style.overflow = 'hidden';
+    watchKeyboard(true);
+    fitToKeyboard();
     requestAnimationFrame(() => {
       rootEl.classList.add('ajh-open');
       const first = rootEl.querySelector('.ajh-sh-b button, .ajh-sh-b input');
@@ -572,6 +609,8 @@
     const rootEl = sheetRoot();
     rootEl.classList.remove('ajh-open');
     document.documentElement.style.overflow = '';
+    watchKeyboard(false);
+    fitToKeyboard();
     setTimeout(() => { if (!sheet.scope) rootEl.hidden = true; }, 230);
     if (lastFocus && document.contains(lastFocus)) { try { lastFocus.focus({ preventScroll: true }); } catch (e) { /* gone */ } }
   };
@@ -579,7 +618,9 @@
     sheet.view = ['home', 'occasion', 'packs', 'ask'].includes(view) ? view : 'home';
     renderSheet();
     const rootEl = sheetRoot();
-    const input = sheet.view === 'ask' && !state[sheet.scope].answer ? rootEl.querySelector('.ajh-ask input') : null;
+    // On a phone the box is shown first and the keyboard opens when it is
+    // tapped; a computer goes straight to typing.
+    const input = sheet.view === 'ask' && !state[sheet.scope].answer && !touchScreen() ? rootEl.querySelector('.ajh-ask input') : null;
     const target = input || rootEl.querySelector('.ajh-sh-h .ajh-round');
     if (target) target.focus({ preventScroll: true });
   };
@@ -682,6 +723,9 @@
     if (query.length < 2 || s.loading) return;
     const pid = toolPlatform(scope);
     const pool = poolFor(pid).filter((g) => !(typeof isGameUnavailable === 'function' && isGameUnavailable(g)));
+    // Put the keyboard away so the answer has the screen.
+    const typing = document.activeElement;
+    if (typing && typing.matches && typing.matches('.ajh-ask input') && touchScreen()) typing.blur();
     s.loading = true; s.answer = null;
     renderSheet();
     let answer = null;
