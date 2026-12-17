@@ -1,3 +1,7 @@
+## Demo picker: ชุดเกม renamed แพ็คเกม
+
+Waiting for owner go-live decision.
+
 ## Demo picker: Ask AJ box above the iPhone keyboard
 
 Waiting for owner to retry on iPhone, then go-live decision.
