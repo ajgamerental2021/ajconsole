@@ -1,3 +1,7 @@
+## Demo picker: packs in Admin, remove a whole pack; space-saving options proposed
+
+Waiting for owner to choose A/B/C for the helper entry point.
+
 ## Demo picker: AJ helper strip (occasions, packs, Ask AJ AI) with scroll arrows
 
 Waiting on owner to try demo. Possible next: packs editable in Admin (Gist field).
