@@ -1,3 +1,7 @@
+## Web app: identity-review alert link no longer reopens Booking Log at every load
+
+Pushed; web app redeploys from main (delivery-app-web host is proxy-blocked here, live not verified). Owner choice pending for the 4 PS5-Pro rows.
+
 ## Reliability pass 17/12: queued cross-system forwards, LINE push retry, proactive rule, Postgres status
 
 Deployed. Open: customer profile edit forward still single-shot (needs latest-value queue); LINE quota alert via a non-LINE channel; owner decisions: 4 PS5-Pro rows (unblocks Postgres 6.4a), Finance hand edits, contract search 3.1/3.2.
