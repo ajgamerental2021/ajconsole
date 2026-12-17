@@ -1,3 +1,7 @@
+## Demo picker: AJ helper strip (occasions, packs, Ask AJ AI) with scroll arrows
+
+Waiting on owner to try demo. Possible next: packs editable in Admin (Gist field).
+
 ## Demo game picker with occasion chips at /demo-game-selection
 
 Waiting for owner to try the demo and say go live. Players field only filled for ~83 games in the fallback data; owner can improve chips via genre tags/players in Admin.
