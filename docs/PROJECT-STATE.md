@@ -1,3 +1,7 @@
+## Demo picker: Ask AJ box above the iPhone keyboard
+
+Waiting for owner to retry on iPhone, then go-live decision.
+
 ## Demo picker option A: one pill + bottom sheet; live picker size label i18n fix
 
 Waiting for owner to try the demo and say go live.
