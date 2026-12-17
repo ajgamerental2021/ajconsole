@@ -1,3 +1,7 @@
+## Demo game picker with occasion chips at /demo-game-selection
+
+Waiting for owner to try the demo and say go live. Players field only filled for ~83 games in the fallback data; owner can improve chips via genre tags/players in Admin.
+
 ## Lalamove: shop is the orderer on every leg; game-discovery mockups
 
 Waiting on owner to choose which game-discovery phase to build.
