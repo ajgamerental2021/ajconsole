@@ -1,3 +1,7 @@
+## Demo picker option A: one pill + bottom sheet; live picker size label i18n fix
+
+Waiting for owner to try the demo and say go live.
+
 ## Demo picker: packs in Admin, remove a whole pack; space-saving options proposed
 
 Waiting for owner to choose A/B/C for the helper entry point.
