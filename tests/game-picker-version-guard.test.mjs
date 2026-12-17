@@ -9,8 +9,8 @@ import { createHash } from 'node:crypto';
 // after you edit game_index.html: bump gamePickerVersion, then put the new
 // version and the new sha256 of game_index.html below.
 const PICKER = {
-  version: '20261217-1',
-  sha256: 'f655c5a6d267b756a7fad642696fc2c65c54cc6f5d586cf85a4bc367b93678cc',
+  version: '20261217-2',
+  sha256: '7d1e77c285dddf8119222197ce4f069b3e4ae6f31270c9612047c5c712483317',
 };
 
 test('game_index.html changes come with a gamePickerVersion bump', () => {

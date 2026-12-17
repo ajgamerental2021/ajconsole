@@ -42,9 +42,9 @@ test('the demo lets out reads, Ask AJ, the Admin sign-in and a packs-only save; 
   assert.match(demo, /#tab-platforms,#tab-games,#tab-genres,#tab-howto,#tab-faq,#tab-github\{display:none!important\}/);
 });
 
-test('production does not carry the features until --merge', () => {
-  assert.doesNotMatch(live, /AJ-GAME-FEATURES:START/);
-  assert.doesNotMatch(live, /ajhOpen/);
+test('live since 17/12/2026 (owner): game_index.html carries the same feature block as the demo, current with its sources', () => {
+  assert.equal(live.split('AJ-GAME-FEATURES:START').length, 2);
+  assert.equal(withFeatures(live), live, 'a feature source changed: run node scripts/build-demo-game-selection.mjs --merge and bump gamePickerVersion');
   assert.match(demo, /AJ-GAME-FEATURES:START[\s\S]*ajhOpen[\s\S]*AJ-GAME-FEATURES:END/);
 });
 
