@@ -6141,10 +6141,53 @@ const GENRE_EN = {
   'เล่นคนเดียว': 'Single Player', 'เล่น 2 คน': '2 Players',
   'เล่น 2-4 คน': '2–4 Players', 'เล่น 2-8 คน': '2–8 Players',
 };
+// Thai words inside genre tags, for tags the list above does not have yet
+// (owner 17/12/2026: a tag typed in Admin should read in English by itself).
+// Longest first, so มวยปล้ำ wins over มวย.
+const GENRE_WORDS_EN = [
+  ['สยองขวัญ', 'Horror'], ['ผจญภัย', 'Adventure'], ['ต่อสู้', 'Fighting'], ['กีฬา', 'Sports'],
+  ['ปาร์ตี้', 'Party'], ['ปาร์ตี', 'Party'], ['ครอบครัว', 'Family'], ['แข่งรถ', 'Racing'], ['ขับรถ', 'Driving'],
+  ['ดนตรี', 'Music'], ['จังหวะ', 'Rhythm'], ['เต้น', 'Dance'], ['ยิง', 'Shooter'], ['จำลอง', 'Simulation'],
+  ['ดราม่า', 'Drama'], ['ผ่อนคลาย', 'Casual'], ['ฟุตบอล', 'Soccer'], ['บาสเกตบอล', 'Basketball'],
+  ['มวยปล้ำ', 'Wrestling'], ['มวย', 'Boxing'], ['อนิเมะ', 'Anime'], ['ออกกำลังกาย', 'Fitness'],
+  ['ปริศนา', 'Puzzle'], ['ไขปริศนา', 'Puzzle'], ['วางแผน', 'Strategy'], ['กลยุทธ์', 'Strategy'],
+  ['สวมบทบาท', 'RPG'], ['โลกเปิด', 'Open World'], ['เอาชีวิตรอด', 'Survival'], ['ลอบเร้น', 'Stealth'],
+  ['การ์ด', 'Card'], ['เด็ก', 'Kids'], ['การศึกษา', 'Education'], ['โหด', 'Mature'], ['ผู้ใหญ่', 'Adult'],
+  ['แอ็คชั่น', 'Action'], ['แอคชั่น', 'Action'], ['แอ็กชัน', 'Action'], ['ตกปลา', 'Fishing'], ['ทำอาหาร', 'Cooking'],
+  ['ร่วมมือ', 'Co-op'], ['ช่วยกัน', 'Co-op'], ['ออนไลน์', 'Online'], ['เนื้อเรื่อง', 'Story'],
+  ['เล่นคนเดียว', 'Single Player'], ['สร้าง', 'Building'], ['แฟนตาซี', 'Fantasy'], ['สงคราม', 'War'],
+].sort((a, b) => b[0].length - a[0].length);
+const THAI_TEXT = /[\u0E00-\u0E7F]/;
+
+/** A genre tag in English: the list, then "เล่น N คน" counts, then its Thai words; English tags stay as they are. */
+function genreEn(raw) {
+  const g = String(raw || '').replace(/\s+/g, ' ').trim();
+  if (!g || !THAI_TEXT.test(g)) return g;
+  if (GENRE_EN[g]) return GENRE_EN[g];
+  let m = g.match(/^เล่น\s*(\d+)\s*[-–]\s*(\d+)\s*คน$/);
+  if (m) return `${m[1]}–${m[2]} Players`;
+  m = g.match(/^เล่น\s*(\d+)\s*คน(?:ขึ้นไป)?$/);
+  if (m) return m[1] === '1' ? 'Single Player' : `${m[1]}${/ขึ้นไป$/.test(g) ? '+' : ''} Players`;
+  const rest = g.replace(/^เกม\s*/, '');
+  if (GENRE_EN['เกม' + rest]) return GENRE_EN['เกม' + rest];
+  if (!THAI_TEXT.test(rest)) return rest;
+  let left = rest;
+  const found = [];
+  for (const [th, en] of GENRE_WORDS_EN) {
+    const at = left.indexOf(th);
+    if (at < 0) continue;
+    found.push([at, en]);
+    left = left.slice(0, at) + ' '.repeat(th.length) + left.slice(at + th.length);
+  }
+  const latin = (left.match(/[A-Za-z0-9][A-Za-z0-9+&' -]*/g) || []).map((x) => x.trim()).filter(Boolean);
+  const words = [...new Set(found.sort((a, b) => a[0] - b[0]).map((x) => x[1]).concat(latin))];
+  return words.length ? words.join(' ') : g;
+}
+
 function getGenreLabel(genres, lang) {
   if (!genres || !genres[0]) return '';
   const g = genres[0];
-  if (lang === 'en' && GENRE_EN[g]) return GENRE_EN[g];
+  if (lang === 'en') return genreEn(g);
   return g;
 }
 
@@ -6770,7 +6813,7 @@ function renderPickBody() {
         ? `<img class="pick-card-img" src="${escHtml(g.imgUrl)}" alt="${escHtml(g.name)}" loading="lazy" decoding="async" onerror="pickImageFailed(this)">`
         : '';
       const placeholderStyle = showImg ? 'display:none' : '';
-      const genreTag = (g.genre && g.genre[0]) ? `<div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--accent);background:var(--accent-light);padding:1px 6px;border-radius:8px;margin-bottom:3px;display:inline-block">${escHtml(g.genre[0])}</div>` : '';
+      const genreTag = (g.genre && g.genre[0]) ? `<div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--accent);background:var(--accent-light);padding:1px 6px;border-radius:8px;margin-bottom:3px;display:inline-block">${escHtml(getGenreLabel(g.genre, currentLang))}</div>` : '';
       // Unavailable overlay for pick modal
       const isUnavail = isGameUnavailable(g);
       const unavailPickRibbon = isUnavail ? (() => {
