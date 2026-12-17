@@ -1,3 +1,7 @@
+## Model pages: removed the 'delivered in about 2 hours' claim
+
+Pushed and checked live.
+
 ## Locked the 4 PS5-Pro rows' amounts; Postgres formula check all-match; Finance decision
 
 Postgres 6.4(a): one-week watch to 24/12/2026, then 6.4(b) bookings write to Postgres first. Finance moves like the other tables after 6.4(b).
