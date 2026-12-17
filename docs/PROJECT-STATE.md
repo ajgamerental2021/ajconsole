@@ -1,3 +1,7 @@
+## Genre tags auto-English; quotation joins the same model into one line
+
+Done; waiting on owner.
+
 ## Game picker AJ helper is live
 
 Live. Packs in Admin need GitHub Sync token on the device.
