@@ -1,3 +1,7 @@
+## Admin login: trims pasted password; Broadcast page shows the real reason
+
+Deployed. Owner to retry sign-in; if locked wait 15 min.
+
 ## Review proof admin page: in-page photo viewer with close button
 
 Deployed (commit live on backend).
