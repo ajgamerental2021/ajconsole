@@ -18,12 +18,28 @@ test('the committed demo is the current build (run node scripts/build-demo-game-
   assert.equal(demo, buildDemoPage(live));
 });
 
-test('the demo is not indexed, says so in both languages, has no Admin and sends nothing', () => {
+test('the demo is not indexed and says so in both languages', () => {
   assert.match(demo, /<meta name="robots" content="noindex,nofollow">/);
   assert.match(demo, /id="demoPageBanner"[^>]*>หน้าทดลอง[\s\S]*?Demo page/);
-  assert.match(demo, /getElementById\('catalog-admin-btn'\)\.hidden = true;/);
-  assert.match(demo, /if \(method !== 'GET' && method !== 'HEAD' && url\.indexOf\('\/api\/game-selection\/suggest'\) < 0\) return Promise\.reject/);
   assert.match(read('robots.txt'), /^Disallow: \/demo-game-selection$/m);
+});
+
+test('the demo lets out reads, Ask AJ, the Admin sign-in and a packs-only save; nothing else', () => {
+  const start = demo.indexOf('function allowed(url, method, body) {');
+  const end = demo.indexOf('\n  }\n', start) + 4;
+  const allowed = new Function(`${demo.slice(start, end)}; return allowed;`)();
+  const gist = 'https://api.github.com/gists/4c37e6a92859ce10f353d2ccb1ecbabd';
+  assert.equal(allowed('https://gist.githubusercontent.com/x/raw/ajgame-data.json', 'GET'), true);
+  assert.equal(allowed('https://app.ajgamerental.com/api/game-selection/suggest', 'POST', '{}'), true);
+  assert.equal(allowed('https://aj-line-oa-bot.onrender.com/api/admin/login', 'POST', '{}'), true);
+  assert.equal(allowed(gist, 'PATCH', JSON.stringify({ files: { 'ajgame-packs.json': { content: '{}' } } })), true);
+  assert.equal(allowed(gist, 'PATCH', JSON.stringify({ files: { 'ajgame-data.json': { content: '{}' } } })), false, 'never the catalogue');
+  assert.equal(allowed(gist, 'PATCH', JSON.stringify({ files: { 'ajgame-packs.json': {}, 'ajgame-data.json': {} } })), false);
+  assert.equal(allowed(gist, 'PATCH', 'not json'), false);
+  assert.equal(allowed('https://api.github.com/gists', 'POST', '{}'), false, 'no new Gist');
+  assert.equal(allowed('https://app.ajgamerental.com/api/game-selection/submit/abc', 'POST', '{}'), false, 'never a booking');
+  assert.match(demo, /#admin-panel \.admin-tabs \.atab:not\(\[data-ajh-packs\]\)\{display:none!important\}/);
+  assert.match(demo, /#tab-platforms,#tab-games,#tab-genres,#tab-howto,#tab-faq,#tab-github\{display:none!important\}/);
 });
 
 test('production does not carry the features until --merge', () => {
@@ -62,7 +78,7 @@ test('occasions come from the players field and genre tags', () => {
   assert.ok(matches('', re), 'no occasion shows everything');
 });
 
-test('packs keep only games the catalogue has, and hide a pack left with fewer than three', () => {
+test('packs keep only games the catalogue has, and hide a pack left with fewer than two', () => {
   const pool = [
     { id: 'a', name: 'Mario Kart World' }, { id: 'b', name: 'super smash bros  ultimate' },
     { id: 'c', name: 'Overcooked 2' }, { id: 'd', name: 'It Takes Two' },
@@ -105,4 +121,36 @@ test('Ask AJ without the AI answers from the words: people, occasion, then the s
   const vague = helper.localSuggest('อะไรก็ได้', pool, 'th');
   assert.equal(vague.picks.length, 4, 'always answers');
   assert.match(vague.intro, /ลองบอกเพิ่ม/);
+});
+
+test('packs saved in Admin: by game id, checked, and used instead of the defaults', () => {
+  const clean = helper.normalizePacks({ packs: {
+    switch2: [
+      { id: 'mine', icon: 'family', th: 'ชุด<b>ใหม่</b>', en: 'New', gameIds: ['a', 'a', 'b', 'bad id!', ...Array.from({ length: 20 }, (_, i) => `x${i}`)] },
+      { id: 'empty', th: 'ว่าง', gameIds: [] },
+      { th: '', en: '', gameIds: ['a'] },
+    ],
+    'bad console!': [{ th: 'x', gameIds: ['a'] }],
+  } });
+  assert.deepEqual(Object.keys(clean), ['switch2']);
+  assert.equal(clean.switch2.length, 1, 'a pack with no name or no games is dropped');
+  assert.equal(clean.switch2[0].th, 'ชุด b ใหม่ /b', 'no markup');
+  assert.deepEqual(clean.switch2[0].gameIds.slice(0, 3), ['a', 'b', 'x0']);
+  assert.equal(clean.switch2[0].gameIds.length, helper.MAX_PACK);
+  assert.equal(helper.normalizePacks(null), null);
+  assert.equal(helper.normalizePacks({}), null);
+
+  const pool = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }];
+  assert.deepEqual(helper.packsFor('switch2', pool, clean).map((p) => p.games.map((g) => g.id)), [['a', 'b']]);
+  assert.deepEqual(helper.packsFor('ps5', pool, clean), [], 'a console the Admin left empty shows no defaults');
+  const asIds = helper.defaultPacksAsIds([{ id: 'k', name: 'Mario Kart World', platformId: 'switch2' }, { id: 's', name: 'Super Smash Bros Ultimate', platformId: 'switch2' }], (g, pid) => g.platformId === pid);
+  assert.deepEqual(asIds.switch2.find((p) => p.id === 's2-party').gameIds, ['k', 's']);
+  assert.equal('names' in asIds.switch2[0], false);
+});
+
+test('the packs are their own Gist file, so a catalogue save never wipes them', () => {
+  const src = read('assets/game-helper.js');
+  assert.match(src, /const PACKS_FILE = 'ajgame-packs\.json';/);
+  assert.match(src, /body: JSON\.stringify\(\{ files: \{ \[PACKS_FILE\]: \{ content: JSON\.stringify\(data, null, 2\) \} \} \}\)/);
+  assert.match(live, /files: \{ 'ajgame-data\.json': \{ content: JSON\.stringify\(bundle, null, 2\) \} \}/, 'the catalogue save names only its own file');
 });

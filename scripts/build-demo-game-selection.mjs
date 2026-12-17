@@ -13,10 +13,10 @@
 // the exact same code. --merge is the "go live" switch: run it only when the
 // shop owner says so, then bump gamePickerVersion in index.html.
 //
-// The demo is never indexed, says it is a demo in both languages, hides the
-// catalogue Admin (so nothing is saved to the shared Gist from it) and sends
-// no game list to a customer's booking (the only request it lets out is the
-// read-only "Ask AJ" suggestion). tests/demo-game-selection.test.mjs
+// The demo is never indexed and says it is a demo in both languages. Its
+// Admin shows only the packs tab; the only writes it lets out are the Admin
+// sign-in and a save of the packs file (ajgame-packs.json), never the game
+// catalogue and never a customer's booking. "Ask AJ" is a read. tests/demo-game-selection.test.mjs
 // checks the committed demo is up to date.
 
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -62,23 +62,46 @@ export function buildDemoPage(source = read('game_index.html'), block = featureB
   replace('<title>AJ Game Rental — รายการเกม</title>', '<title>AJ Game Rental — รายการเกม (ทดลอง / Demo)</title>');
   replace('<body>', `<body>
 <div id="demoPageBanner" style="position:sticky;top:0;z-index:10000;background:#111;color:#fff;text-align:center;font:600 12px/1.4 system-ui,sans-serif;padding:6px 10px">หน้าทดลอง · ฟีเจอร์ใหม่ยังไม่เปิดบนหน้าจริง &nbsp;|&nbsp; Demo page · new features, not live yet</div>`);
-  // No Admin here: a save from the demo would write the shop's real catalogue.
-  replace("document.getElementById('catalog-admin-btn').hidden = new URLSearchParams(window.location.search).get('admin') !== '1';",
-    "document.getElementById('catalog-admin-btn').hidden = true; // demo: no Admin");
+  // Admin here (?admin=1, as on the live page) shows only the "ชุดเกม" tab:
+  // the packs are a file of their own, while a catalogue save from a page
+  // carrying untested code must never reach the shop's real game list.
+  replace('</head>', `<style>
+/* demo: Admin is the packs tab only */
+#admin-panel .admin-tabs .atab:not([data-ajh-packs]){display:none!important}
+#tab-platforms,#tab-games,#tab-genres,#tab-howto,#tab-faq,#tab-github{display:none!important}
+</style>
+</head>`);
   html = withFeatures(html, block);
   // Last, after the features: a booking's game-list link opened here must not
   // change the real booking.
   html = html.replace('</body>', `<script>
 /* demo-game-selection: never touch a real booking or the catalogue */
 window.DEMO_GAME_SELECTION = true;
-window.showLogin = function () { alert('หน้าทดลองไม่มี Admin / No Admin on the demo page'); };
 (function () {
+  var realOpenAdmin = window.openAdmin;
+  window.openAdmin = function () {
+    var out = realOpenAdmin.apply(this, arguments);
+    var tab = document.querySelector('#admin-panel .atab[data-ajh-packs]');
+    if (tab) window.switchAdminTab('packs', tab);
+    return out;
+  };
+  /** What may leave this page: reads; "Ask AJ"; the Admin sign-in; a save of the packs file and nothing else. */
+  function allowed(url, method, body) {
+    if (method === 'GET' || method === 'HEAD') return true;
+    if (url.indexOf('/api/game-selection/suggest') >= 0) return true;
+    if (method === 'POST' && url.indexOf('https://aj-line-oa-bot.onrender.com/api/admin/') === 0) return true;
+    var gists = 'https://api.github.com/gists/';
+    if (method === 'PATCH' && url.indexOf(gists) === 0 && /^[A-Za-z0-9]+$/.test(url.slice(gists.length))) {
+      try { var files = Object.keys(JSON.parse(String(body || '{}')).files || {}); return files.length === 1 && files[0] === 'ajgame-packs.json'; }
+      catch (e) { return false; }
+    }
+    return false;
+  }
   var realFetch = window.fetch;
   window.fetch = function (input, init) {
     var url = String(input && input.url || input);
     var method = String(init && init.method || 'GET').toUpperCase();
-    // The one call allowed out: "Ask AJ" reads a suggestion and changes nothing.
-    if (method !== 'GET' && method !== 'HEAD' && url.indexOf('/api/game-selection/suggest') < 0) return Promise.reject(new Error('demo page: ' + method + ' ' + url + ' blocked'));
+    if (!allowed(url, method, init && init.body)) return Promise.reject(new Error('demo page: ' + method + ' ' + url + ' blocked'));
     return realFetch.apply(this, arguments);
   };
 })();

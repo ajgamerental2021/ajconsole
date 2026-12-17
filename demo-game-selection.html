@@ -2655,6 +2655,11 @@
   }
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+/* demo: Admin is the packs tab only */
+#admin-panel .admin-tabs .atab:not([data-ajh-packs]){display:none!important}
+#tab-platforms,#tab-games,#tab-genres,#tab-howto,#tab-faq,#tab-github{display:none!important}
+</style>
 </head>
 <body>
 <div id="demoPageBanner" style="position:sticky;top:0;z-index:10000;background:#111;color:#fff;text-align:center;font:600 12px/1.4 system-ui,sans-serif;padding:6px 10px">หน้าทดลอง · ฟีเจอร์ใหม่ยังไม่เปิดบนหน้าจริง &nbsp;|&nbsp; Demo page · new features, not live yet</div>
@@ -4584,7 +4589,7 @@ function closeTrailer(e) {
 /* ──────────────────────────────────────
    LOGIN
 ────────────────────────────────────── */
-document.getElementById('catalog-admin-btn').hidden = true; // demo: no Admin
+document.getElementById('catalog-admin-btn').hidden = new URLSearchParams(window.location.search).get('admin') !== '1';
 const ADMIN_API_BASE = 'https://aj-line-oa-bot.onrender.com';
 const CATALOG_ADMIN_TOKEN_KEY = 'aj_catalog_admin_token';
 let catalogAdminToken = sessionStorage.getItem(CATALOG_ADMIN_TOKEN_KEY) || '';
@@ -8234,16 +8239,66 @@ document.addEventListener('touchstart', function(e) {
 
   const norm = (s) => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
 
-  /** The packs for one console, each with the catalogue's games it found. */
-  function packsFor(platformId, pool) {
-    return (PACKS[platformId] || []).map((pack) => {
+  /**
+   * The packs for one console, each with the catalogue's games it found. A
+   * pack names its games by id (saved from Admin) or by name (the built-in
+   * defaults). `source` is the Admin's saved packs when there are any.
+   */
+  function packsFor(platformId, pool, source) {
+    const list = source && Array.isArray(source[platformId]) ? source[platformId] : (source ? [] : (PACKS[platformId] || []));
+    return list.map((pack) => {
       const found = [];
-      for (const name of pack.names) {
+      for (const id of pack.gameIds || []) {
+        const g = pool.find((x) => String(x.id) === String(id));
+        if (g && !found.includes(g)) found.push(g);
+      }
+      for (const name of pack.names || []) {
         const g = pool.find((x) => norm(x.name) === norm(name));
         if (g && !found.includes(g)) found.push(g);
       }
       return { ...pack, games: found };
-    }).filter((pack) => pack.games.length >= 3);
+    }).filter((pack) => pack.games.length >= MIN_PACK);
+  }
+
+  const MIN_PACK = 2;
+  const MAX_PACK = 10;
+  const PACK_ICONS = ['party', 'two', 'family', 'solo', 'racing', 'sports', 'fighting', 'horror'];
+  const text = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]+/g, ' ').trim().slice(0, max);
+
+  /**
+   * The Admin's packs file (ajgame-packs.json in the catalogue Gist), checked:
+   * known consoles only, at most 12 packs each, 10 games a pack, short text.
+   * Returns null when the file is missing or unusable, so the defaults show.
+   */
+  function normalizePacks(data) {
+    const byConsole = data && typeof data === 'object' && data.packs && typeof data.packs === 'object' ? data.packs : null;
+    if (!byConsole) return null;
+    const out = {};
+    for (const [pid, list] of Object.entries(byConsole)) {
+      if (!/^[A-Za-z0-9_-]{1,40}$/.test(pid) || !Array.isArray(list)) continue;
+      out[pid] = list.slice(0, 12).map((raw, i) => {
+        const ids = [...new Set((Array.isArray(raw && raw.gameIds) ? raw.gameIds : []).map((x) => text(x, 40)).filter((x) => /^[A-Za-z0-9_-]+$/.test(x)))].slice(0, MAX_PACK);
+        return {
+          id: /^[A-Za-z0-9_-]{1,40}$/.test(String(raw && raw.id)) ? String(raw.id) : `${pid}-${i + 1}`,
+          icon: PACK_ICONS.includes(raw && raw.icon) ? raw.icon : 'party',
+          th: text(raw && raw.th, 40), en: text(raw && raw.en, 40),
+          metaTh: text(raw && raw.metaTh, 20), metaEn: text(raw && raw.metaEn, 20),
+          subTh: text(raw && raw.subTh, 60), subEn: text(raw && raw.subEn, 60),
+          gameIds: ids,
+        };
+      }).filter((pack) => (pack.th || pack.en) && pack.gameIds.length);
+    }
+    return out;
+  }
+
+  /** The built-in packs as the Admin starts editing them: by game id, for the games this catalogue has. */
+  function defaultPacksAsIds(allGames, inPlatform) {
+    const out = {};
+    for (const pid of Object.keys(PACKS)) {
+      const pool = allGames.filter((g) => inPlatform(g, pid));
+      out[pid] = packsFor(pid, pool).map(({ games: found, names, ...pack }) => ({ ...pack, gameIds: found.map((g) => String(g.id)) }));
+    }
+    return out;
   }
 
   /** The words that point at an occasion (Thai and English). */
@@ -8295,7 +8350,7 @@ document.addEventListener('touchstart', function(e) {
     };
   }
 
-  const api = { OCCASIONS, PACKS, maxPlayers, playersLabel, matches, packsFor, localSuggest };
+  const api = { OCCASIONS, PACKS, PACK_ICONS, MIN_PACK, MAX_PACK, maxPlayers, playersLabel, matches, packsFor, normalizePacks, defaultPacksAsIds, localSuggest };
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
   if (typeof document === 'undefined') return;
 
@@ -8373,6 +8428,12 @@ document.addEventListener('touchstart', function(e) {
   .ajh-thumbs img,.ajh-thumbs i{width:36px;height:48px;border-radius:6px;object-fit:cover;background:#eee;display:block}
   .ajh-add{display:flex;align-items:center;justify-content:center;gap:5px;border:0;border-radius:9px;padding:7px 8px;background:var(--accent,#c00);color:#fff;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
   .ajh-add.done{background:#e9f8ee;color:#1f7a45}
+  .ajh-add.remove{background:#fff;color:var(--accent,#c00);border:1.5px solid var(--accent,#c00)}
+  .ajh-in{display:flex;align-items:center;justify-content:center;gap:4px;font-size:11.5px;font-weight:700;color:#1f7a45}
+  .ajh-card.picked{border-color:#a8dfb8;background:#f6fcf8}
+  .ajh-thumbs span{position:relative;display:block}
+  .ajh-thumbs span.in::after{content:'';position:absolute;inset:0;border-radius:6px;box-shadow:inset 0 0 0 2px #1f8a4c}
+  .ajh-link.small{font-size:11.5px;padding:0;align-self:center}
   .ajh-add:disabled{opacity:.55;cursor:default}
   .ajh-ask{display:flex;gap:6px}
   .ajh-ask input{flex:1;min-width:0;border:1.5px solid var(--border,#ddd);border-radius:10px;padding:8px 10px;font:inherit;font-size:13px}
@@ -8393,11 +8454,30 @@ document.addEventListener('touchstart', function(e) {
   .pick-card-media .ajh-badge{top:auto;bottom:6px}
   .ajh-list-badge{flex-shrink:0;display:inline-flex;align-items:center;gap:3px;font-size:10.5px;color:#777;font-weight:700}
   @media (max-width:560px){.ajh-tile{min-height:42px;padding:6px 9px}.ajh-lead{min-height:42px;padding:6px 10px}.ajh-tile .ajh-ico{width:24px;height:24px}.ajh-panel{padding:8px 8px 6px}.ajh-thumbs img,.ajh-thumbs i{width:32px;height:42px}.ajh-card{width:196px}.ajh-res{width:220px}}
+  #tab-packs .ajhp-card{margin-top:10px}
+  #tab-packs .ajhp-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
+  #tab-packs .ajhp-count{font-size:12px;color:#666}#tab-packs .ajhp-count.warn{color:#b45309;font-weight:700}
+  #tab-packs .ajhp-tools{margin-left:auto;display:flex;gap:6px}
+  #tab-packs .ajhp-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+  @media (max-width:560px){#tab-packs .ajhp-grid{grid-template-columns:1fr}}
+  #tab-packs .ajhp-games{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+  #tab-packs .ajhp-game{display:inline-flex;align-items:center;gap:6px;border:1px solid #ddd;border-radius:10px;padding:3px 4px 3px 3px;font-size:12.5px;background:#fff}
+  #tab-packs .ajhp-game.gone{border-color:#f59e0b;background:#fffbeb}
+  #tab-packs .ajhp-game img{width:24px;height:32px;object-fit:cover;border-radius:4px}
+  #tab-packs .ajhp-game button{border:0;background:#f2f2f2;border-radius:6px;width:22px;height:22px;cursor:pointer}
+  #tab-packs .ajhp-results{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+  #tab-packs .ajhp-result{display:flex;align-items:center;gap:8px;border:1px solid #eee;border-radius:8px;background:#fff;padding:4px 8px;font:inherit;font-size:13px;cursor:pointer;text-align:left}
+  #tab-packs .ajhp-result img{width:24px;height:32px;object-fit:cover;border-radius:4px}
+  #tab-packs .ajhp-result b{margin-left:auto;color:var(--accent,#c00)}
+  #tab-packs .ajhp-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  #tab-packs .ajhp-status{margin-top:8px;font-size:13px;font-weight:700}
+  #tab-packs .ajhp-status.ok{color:#1f7a45}#tab-packs .ajhp-status.warn{color:#b45309}#tab-packs .ajhp-status.error{color:#c00}
   .ajh select{border:1.5px solid var(--border,#ddd);border-radius:10px;padding:7px 8px;font:inherit;font-size:12.5px;background:#fff}
   `;
   document.head.appendChild(style);
 
   /* ---------- state ---------- */
+  let savedPacks = null; // the Admin's packs (ajgame-packs.json), once loaded
   const state = {
     catalog: { tool: '', occasion: '', query: '', answer: null, loading: false, msg: '', askPlatform: '' },
     picker: { tool: '', occasion: '', query: '', answer: null, loading: false, msg: '' },
@@ -8481,7 +8561,7 @@ document.addEventListener('touchstart', function(e) {
     }
     if (s.tool === 'packs') {
       const pids = pid ? [pid] : playable().map((p) => p.id);
-      const cards = pids.flatMap((id) => packsFor(id, poolFor(id)).map((pack) => packCard(scope, id, pack, !pid))).join('');
+      const cards = pids.flatMap((id) => packsFor(id, poolFor(id), savedPacks).map((pack) => packCard(scope, id, pack, !pid))).join('');
       const body = cards ? scroller('packs', cards) : `<div class="ajh-note"><span>${t('ยังไม่มีชุดเกมสำหรับเครื่องนี้', 'No packs for this console yet')}</span></div>`;
       return `<div class="ajh-panel">${panelHead(scope, t('ชุดเกมพร้อมเล่น · ร้านจัดให้แล้ว แก้ทีหลังได้', 'Ready-made packs · change them any time'))}${body}${s.msg ? `<div class="ajh-msg">${esc(s.msg)}</div>` : ''}</div>`;
     }
@@ -8494,12 +8574,19 @@ document.addEventListener('touchstart', function(e) {
     const have = ids.filter((id) => picked().includes(id)).length;
     const inPicker = scope === 'picker';
     const all = inPicker && have === ids.length;
-    const thumbs = pack.games.map((g) => (g.imgUrl ? `<img src="${esc(g.imgUrl)}" alt="${esc(g.name)}" title="${esc(g.name)}" loading="lazy">` : '<i></i>')).join('');
-    const label = all
-      ? `${svg('check', 14, 2.4)}${t('อยู่ในรายการแล้ว', 'All in your list')}`
-      : `${svg('plus', 14, 2.4)}${inPicker ? t(`เพิ่มทั้งชุด (${ids.length} เกม)`, `Add all ${ids.length}`) : t(`เลือกชุดนี้ (${ids.length} เกม)`, `Pick this set (${ids.length})`)}`;
+    const some = inPicker && have > 0 && !all;
+    const thumbs = pack.games.map((g) => `<span class="${inPicker && picked().includes(String(g.id)) ? 'in' : ''}">${g.imgUrl ? `<img src="${esc(g.imgUrl)}" alt="${esc(g.name)}" title="${esc(g.name)}" loading="lazy">` : '<i></i>'}</span>`).join('');
+    const call = (action) => `ajhPack('${scope}','${pid}','${pack.id}','${action}')`;
+    let buttons;
+    if (all) {
+      buttons = `<div class="ajh-in">${svg('check', 13, 2.4)}${t('อยู่ในรายการแล้ว', 'In your list')}</div><button type="button" class="ajh-add remove" onclick="${call('remove')}">${svg('close', 13, 2.4)}${t(`เอาชุดนี้ออก (${ids.length} เกม)`, `Remove this set (${ids.length})`)}</button>`;
+    } else if (some) {
+      buttons = `<button type="button" class="ajh-add" onclick="${call('add')}">${svg('plus', 14, 2.4)}${t(`เพิ่มอีก ${ids.length - have} เกม`, `Add ${ids.length - have} more`)}</button><button type="button" class="ajh-link small" onclick="${call('remove')}">${t(`เอา ${have} เกมของชุดนี้ออก`, `Remove the ${have} from this set`)}</button>`;
+    } else {
+      buttons = `<button type="button" class="ajh-add" onclick="${call('add')}">${svg('plus', 14, 2.4)}${inPicker ? t(`เพิ่มทั้งชุด (${ids.length} เกม)`, `Add all ${ids.length}`) : t(`เลือกชุดนี้ (${ids.length} เกม)`, `Pick this set (${ids.length})`)}</button>`;
+    }
     const meta = `${showConsole ? `${esc(platformName(pid))} · ` : ''}${esc(en() ? pack.metaEn : pack.metaTh)}`;
-    return `<div class="ajh-card" data-pack="${pack.id}"><div class="ajh-card-top"><b>${svg(pack.icon, 14)} ${esc(en() ? pack.en : pack.th)}</b><span>${meta}</span></div><div class="ajh-card-sub">${esc(en() ? pack.subEn : pack.subTh)}</div><div class="ajh-thumbs">${thumbs}</div><button type="button" class="ajh-add${all ? ' done' : ''}" ${all ? 'disabled' : ''} onclick="ajhAddPack('${scope}','${pid}','${pack.id}')">${label}</button></div>`;
+    return `<div class="ajh-card${all ? ' picked' : ''}" data-pack="${esc(pack.id)}"><div class="ajh-card-top"><b>${svg(pack.icon, 14)} ${esc((en() ? pack.en : pack.th) || pack.th || pack.en)}</b><span>${meta}</span></div><div class="ajh-card-sub">${esc((en() ? pack.subEn : pack.subTh) || '')}</div><div class="ajh-thumbs">${thumbs}</div>${buttons}</div>`;
   }
 
   const EXAMPLES = [
@@ -8615,17 +8702,27 @@ document.addEventListener('touchstart', function(e) {
     if (scope === 'catalog') { s.tool = state.catalog.tool; s.answer = state.catalog.answer; s.query = state.catalog.query; }
     renderPicker();
   };
-  root.ajhAddPack = function (scope, pid, packId) {
-    const pack = packsFor(pid, poolFor(pid)).find((p) => p.id === packId);
+  /** A pack's button: add the games not yet in the list, or take the whole set back out. */
+  root.ajhPack = function (scope, pid, packId, action) {
+    const pack = packsFor(pid, poolFor(pid), savedPacks).find((p) => p.id === packId);
     if (!pack) return;
+    const ids = pack.games.map((g) => String(g.id));
+    if (action === 'remove' && scope === 'picker') {
+      let removed = 0;
+      for (const id of ids) if (picked().includes(id)) { root.togglePick(id); removed += 1; }
+      state.picker.msg = t(`เอาออกแล้ว ${removed} เกม`, `Removed ${removed} game${removed === 1 ? '' : 's'}`);
+      renderPicker();
+      return;
+    }
     if (scope === 'catalog') {
       root.openPickModal({ platformPending: true });
       root.setPickPlatform(pid);
       state.picker.tool = 'packs';
       scope = 'picker';
     }
-    root.ajhAddGames(scope, pack.games.map((g) => String(g.id)));
+    root.ajhAddGames(scope, ids);
   };
+  root.ajhAddPack = function (scope, pid, packId) { root.ajhPack(scope, pid, packId, 'add'); };
   root.ajhAddAnswer = function (scope) {
     const answer = state[scope].answer;
     if (answer) root.ajhAddGames(scope, answer.picks.map((p) => p.id));
@@ -8730,8 +8827,210 @@ document.addEventListener('touchstart', function(e) {
       return setPick.apply(this, arguments);
     };
     root.setPickPlatform.__ajh = true;
+    installAdminTab();
+    loadSavedPacks();
     root.renderSections();
     return true;
+  }
+
+
+  /* ---------- packs from Admin (ajgame-packs.json in the catalogue Gist) ---------- */
+  // A file of its own: the catalogue save rewrites ajgame-data.json only, so
+  // a game edit can never wipe the packs, and a packs save never touches games.
+  const PACKS_FILE = 'ajgame-packs.json';
+  const gistIdNow = () => {
+    try { if (typeof loadGistConfigFromStorage === 'function') loadGistConfigFromStorage(); } catch (e) { /* no stored config */ }
+    return (typeof gistConfig !== 'undefined' && gistConfig.gistId) || (typeof DEFAULT_GIST_ID !== 'undefined' ? DEFAULT_GIST_ID : '');
+  };
+  function loadSavedPacks() {
+    const id = gistIdNow();
+    if (!id) return;
+    fetch(`https://gist.githubusercontent.com/ajgamerental2021/${encodeURIComponent(id)}/raw/${PACKS_FILE}?_=${Date.now()}`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        const packs = normalizePacks(data);
+        if (!packs) return;
+        savedPacks = packs;
+        renderCatalog();
+        renderPicker();
+      })
+      .catch(() => { /* the built-in packs stay */ });
+  }
+
+  const adminState = { packs: null, pid: '', search: {}, status: '', statusKind: '', saving: false };
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+  function adminPacks() {
+    if (!adminState.packs) adminState.packs = clone(savedPacks || defaultPacksAsIds(allGames(), gameMatchesPlatform));
+    return adminState.packs;
+  }
+  const adminList = () => { const all = adminPacks(); if (!all[adminState.pid]) all[adminState.pid] = []; return all[adminState.pid]; };
+  const ICON_TH = { party: 'กลุ่มเพื่อน', two: '2 คน', family: 'ครอบครัว', solo: 'คนเดียว', racing: 'แข่งรถ', sports: 'กีฬา', fighting: 'ต่อสู้', horror: 'สยองขวัญ' };
+
+  function renderPacksAdmin() {
+    const host = document.getElementById('tab-packs');
+    if (!host) return;
+    const choices = platformList().filter((p) => poolFor(p.id).length);
+    if (!adminState.pid || !choices.some((p) => p.id === adminState.pid)) adminState.pid = (choices[0] || {}).id || '';
+    const list = adminList();
+    const field = (i, key, label, value, max) => `<div class="form-row"><label class="form-label">${label}</label><input class="form-input" maxlength="${max}" value="${esc(value || '')}" oninput="ajhPackField(${i},'${key}',this.value)"></div>`;
+    const cards = list.map((pack, i) => {
+      const gamesHtml = (pack.gameIds || []).map((id, j) => {
+        const g = gameById(id);
+        return `<span class="ajhp-game${g ? '' : ' gone'}">${g && g.imgUrl ? `<img src="${esc(g.imgUrl)}" alt="">` : ''}<span>${esc(g ? g.name : `${id} (ไม่มีในรายการแล้ว)`)}</span><button type="button" title="เลื่อนขึ้น" onclick="ajhPackGame(${i},${j},'up')" ${j ? '' : 'disabled'}>‹</button><button type="button" title="เอาออก" onclick="ajhPackGame(${i},${j},'remove')">✕</button></span>`;
+      }).join('');
+      const n = (pack.gameIds || []).length;
+      return `<div class="admin-card ajhp-card"><div class="ajhp-head"><b>ชุดที่ ${i + 1}</b><span class="ajhp-count${n < MIN_PACK ? ' warn' : ''}">${n} เกม${n < MIN_PACK ? ' · ต้องมีอย่างน้อย 2 เกมถึงจะแสดง' : ''}</span>`
+        + `<span class="ajhp-tools"><button type="button" class="btn btn-secondary btn-sm" onclick="ajhPackMove(${i},-1)" ${i ? '' : 'disabled'}>ขึ้น</button><button type="button" class="btn btn-secondary btn-sm" onclick="ajhPackMove(${i},1)" ${i < list.length - 1 ? '' : 'disabled'}>ลง</button><button type="button" class="btn btn-danger btn-sm" onclick="ajhPackDelete(${i})">ลบชุด</button></span></div>`
+        + `<div class="ajhp-grid">${field(i, 'th', 'ชื่อชุด (ไทย)', pack.th, 40)}${field(i, 'en', 'Pack name (English)', pack.en, 40)}${field(i, 'subTh', 'คำอธิบายสั้น (ไทย)', pack.subTh, 60)}${field(i, 'subEn', 'Short line (English)', pack.subEn, 60)}${field(i, 'metaTh', 'จำนวนคน (ไทย) เช่น 2–4 คน', pack.metaTh, 20)}${field(i, 'metaEn', 'Players (English) e.g. 2–4 players', pack.metaEn, 20)}`
+        + `<div class="form-row"><label class="form-label">ไอคอน</label><select class="form-input" onchange="ajhPackField(${i},'icon',this.value)">${PACK_ICONS.map((ic) => `<option value="${ic}"${pack.icon === ic ? ' selected' : ''}>${ICON_TH[ic]}</option>`).join('')}</select></div></div>`
+        + `<div class="form-label" style="margin-top:6px">เกมในชุด (ลำดับตามที่แสดง)</div><div class="ajhp-games">${gamesHtml || '<span class="form-hint">ยังไม่มีเกม</span>'}</div>`
+        + (n < MAX_PACK ? `<input class="form-input" placeholder="พิมพ์ชื่อเกมเพื่อเพิ่ม…" value="${esc(adminState.search[i] || '')}" oninput="ajhPackSearch(${i},this.value)"><div class="ajhp-results" id="ajhp-results-${i}">${packSearchHtml(i)}</div>` : `<div class="form-hint">ครบ ${MAX_PACK} เกมแล้ว</div>`)
+        + '</div>';
+    }).join('');
+    host.innerHTML = `<div class="admin-card"><div class="admin-card-title">ชุดเกมพร้อมเล่น</div>`
+      + `<div class="form-hint">ชุดที่ลูกค้ากด "เพิ่มทั้งชุด" ได้ในหน้าเลือกเกม (แถบ "ให้ AJ ช่วยเลือก") ชุดละ ${MIN_PACK}–${MAX_PACK} เกม บันทึกแล้วลูกค้าเห็นภายในไม่กี่นาที</div>`
+      + `<div class="form-row" style="margin-top:10px"><label class="form-label">เครื่องเกม</label><select class="form-input" onchange="ajhPackPlatform(this.value)">${choices.map((p) => `<option value="${esc(p.id)}"${p.id === adminState.pid ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div></div>`
+      + cards
+      + `<div class="ajhp-actions"><button type="button" class="btn btn-secondary" onclick="ajhPackAdd()">＋ เพิ่มชุดใหม่</button><button type="button" class="btn btn-secondary" onclick="ajhPackDefaults()">ใช้ชุดเริ่มต้นของเครื่องนี้</button><button type="button" class="btn btn-primary" onclick="ajhPacksSave()" ${adminState.saving ? 'disabled' : ''}>${adminState.saving ? 'กำลังบันทึก…' : 'บันทึกชุดเกม (ทุกเครื่อง)'}</button></div>`
+      + (adminState.status ? `<div class="ajhp-status ${adminState.statusKind}">${esc(adminState.status)}</div>` : '');
+  }
+
+  function packSearchHtml(i) {
+    const q = norm(adminState.search[i] || '');
+    if (q.length < 1) return '';
+    const pack = adminList()[i];
+    const have = new Set((pack && pack.gameIds) || []);
+    const found = poolFor(adminState.pid).filter((g) => !have.has(String(g.id)) && norm(g.name).includes(q)).slice(0, 8);
+    if (!found.length) return '<div class="form-hint">ไม่พบเกมนี้ในเครื่องนี้</div>';
+    return found.map((g) => `<button type="button" class="ajhp-result" onclick="ajhPackGameAdd(${i},'${esc(String(g.id))}')">${g.imgUrl ? `<img src="${esc(g.imgUrl)}" alt="">` : ''}<span>${esc(g.name)}</span><b>＋</b></button>`).join('');
+  }
+
+  const touched = () => { adminState.status = 'ยังไม่ได้บันทึก'; adminState.statusKind = 'warn'; };
+  root.ajhPackPlatform = (pid) => { adminState.pid = pid; adminState.search = {}; renderPacksAdmin(); };
+  root.ajhPackField = (i, key, value) => {
+    const pack = adminList()[i];
+    if (!pack || !['th', 'en', 'subTh', 'subEn', 'metaTh', 'metaEn', 'icon'].includes(key)) return;
+    pack[key] = String(value || '');
+    touched();
+    const status = document.querySelector('#tab-packs .ajhp-status');
+    if (status) { status.textContent = adminState.status; status.className = 'ajhp-status warn'; }
+  };
+  root.ajhPackSearch = (i, value) => {
+    adminState.search[i] = value;
+    const box = document.getElementById(`ajhp-results-${i}`);
+    if (box) box.innerHTML = packSearchHtml(i);
+  };
+  root.ajhPackGameAdd = (i, id) => {
+    const pack = adminList()[i];
+    if (!pack) return;
+    pack.gameIds = pack.gameIds || [];
+    if (!pack.gameIds.includes(id) && pack.gameIds.length < MAX_PACK) pack.gameIds.push(id);
+    adminState.search[i] = '';
+    touched();
+    renderPacksAdmin();
+  };
+  root.ajhPackGame = (i, j, action) => {
+    const ids = (adminList()[i] || {}).gameIds || [];
+    if (action === 'remove') ids.splice(j, 1);
+    else if (action === 'up' && j > 0) [ids[j - 1], ids[j]] = [ids[j], ids[j - 1]];
+    touched();
+    renderPacksAdmin();
+  };
+  root.ajhPackMove = (i, dir) => {
+    const list = adminList();
+    const j = i + dir;
+    if (j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j], list[i]];
+    touched();
+    renderPacksAdmin();
+  };
+  root.ajhPackDelete = (i) => {
+    const list = adminList();
+    if (!list[i] || !confirm(`ลบชุด "${list[i].th || list[i].en || i + 1}"?`)) return;
+    list.splice(i, 1);
+    touched();
+    renderPacksAdmin();
+  };
+  root.ajhPackAdd = () => {
+    adminList().push({ id: `${adminState.pid}-${Date.now().toString(36)}`, icon: 'party', th: '', en: '', metaTh: '', metaEn: '', subTh: '', subEn: '', gameIds: [] });
+    touched();
+    renderPacksAdmin();
+  };
+  root.ajhPackDefaults = () => {
+    if (!confirm('แทนที่ชุดของเครื่องนี้ด้วยชุดเริ่มต้นของร้าน?')) return;
+    adminPacks()[adminState.pid] = clone(defaultPacksAsIds(allGames(), gameMatchesPlatform)[adminState.pid] || []);
+    touched();
+    renderPacksAdmin();
+  };
+
+  /** Problems that stop a save, in Thai for the shop. */
+  function packProblems(all) {
+    const problems = [];
+    for (const [pid, list] of Object.entries(all)) {
+      list.forEach((pack, i) => {
+        const name = `${platformName(pid)} ชุดที่ ${i + 1}`;
+        if (!String(pack.th || '').trim()) problems.push(`${name}: ใส่ชื่อชุด (ไทย)`);
+        if (!String(pack.en || '').trim()) problems.push(`${name}: ใส่ชื่อชุด (English)`);
+        if ((pack.gameIds || []).length < MIN_PACK) problems.push(`${name}: ต้องมีอย่างน้อย ${MIN_PACK} เกม`);
+      });
+    }
+    return problems;
+  }
+
+  root.ajhPacksSave = async function () {
+    const all = adminPacks();
+    const problems = packProblems(all);
+    if (problems.length) { adminState.status = `ยังบันทึกไม่ได้: ${problems.slice(0, 4).join(' · ')}`; adminState.statusKind = 'error'; renderPacksAdmin(); return; }
+    try { if (typeof loadGistConfigFromStorage === 'function') loadGistConfigFromStorage(); } catch (e) { /* none */ }
+    const token = typeof gistConfig !== 'undefined' ? gistConfig.token : '';
+    const gistId = typeof gistConfig !== 'undefined' ? gistConfig.gistId : '';
+    if (!token || !gistId) { adminState.status = 'เครื่องนี้ยังไม่ได้ตั้งค่า GitHub Sync: เปิด Admin ของหน้าเลือกเกม (game_index?admin=1) แท็บ GitHub Sync ใส่ Token และ Gist ID ในเครื่องนี้ก่อน แล้วกลับมากดบันทึก'; adminState.statusKind = 'error'; renderPacksAdmin(); return; }
+    const data = { version: 1, savedAt: new Date().toISOString(), packs: normalizePacks({ packs: all }) };
+    adminState.saving = true; renderPacksAdmin();
+    try {
+      const r = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
+        method: 'PATCH',
+        headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github.v3+json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ files: { [PACKS_FILE]: { content: JSON.stringify(data, null, 2) } } }),
+      });
+      if (!r.ok) throw new Error(r.status === 401 ? 'Token ไม่ถูกต้อง (401)' : r.status === 404 ? 'ไม่พบ Gist (404)' : `HTTP ${r.status}`);
+      savedPacks = data.packs;
+      adminState.packs = clone(savedPacks);
+      adminState.status = `บันทึกแล้ว ${new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })} · ลูกค้าเห็นภายในไม่กี่นาที`;
+      adminState.statusKind = 'ok';
+      renderCatalog();
+      renderPicker();
+    } catch (e) {
+      adminState.status = `บันทึกไม่สำเร็จ: ${e.message || e}`;
+      adminState.statusKind = 'error';
+    }
+    adminState.saving = false;
+    renderPacksAdmin();
+  };
+
+  /** The "ชุดเกม" tab next to the catalogue's own Admin tabs. */
+  function installAdminTab() {
+    const tabs = document.querySelector('#admin-panel .admin-tabs');
+    const github = document.getElementById('tab-github');
+    if (!tabs || !github || document.getElementById('tab-packs')) return;
+    const button = document.createElement('button');
+    button.className = 'atab';
+    button.dataset.ajhPacks = '1';
+    button.textContent = '📦 ชุดเกม';
+    button.setAttribute('onclick', "switchAdminTab('packs', this)");
+    const githubButton = [...tabs.querySelectorAll('.atab')].find((b) => /'github'/.test(b.getAttribute('onclick') || ''));
+    tabs.insertBefore(button, githubButton || null);
+    const panel = document.createElement('div');
+    panel.id = 'tab-packs';
+    panel.style.display = 'none';
+    github.parentNode.insertBefore(panel, github);
+    const original = root.switchAdminTab;
+    root.switchAdminTab = function (tab, el) {
+      const out = original.apply(this, arguments);
+      panel.style.display = tab === 'packs' ? 'block' : 'none';
+      if (tab === 'packs') { adminState.packs = null; adminState.status = ''; renderPacksAdmin(); }
+      return out;
+    };
   }
 
   root.ajGameHelper = api;
@@ -8742,14 +9041,31 @@ document.addEventListener('touchstart', function(e) {
 <script>
 /* demo-game-selection: never touch a real booking or the catalogue */
 window.DEMO_GAME_SELECTION = true;
-window.showLogin = function () { alert('หน้าทดลองไม่มี Admin / No Admin on the demo page'); };
 (function () {
+  var realOpenAdmin = window.openAdmin;
+  window.openAdmin = function () {
+    var out = realOpenAdmin.apply(this, arguments);
+    var tab = document.querySelector('#admin-panel .atab[data-ajh-packs]');
+    if (tab) window.switchAdminTab('packs', tab);
+    return out;
+  };
+  /** What may leave this page: reads; "Ask AJ"; the Admin sign-in; a save of the packs file and nothing else. */
+  function allowed(url, method, body) {
+    if (method === 'GET' || method === 'HEAD') return true;
+    if (url.indexOf('/api/game-selection/suggest') >= 0) return true;
+    if (method === 'POST' && url.indexOf('https://aj-line-oa-bot.onrender.com/api/admin/') === 0) return true;
+    var gists = 'https://api.github.com/gists/';
+    if (method === 'PATCH' && url.indexOf(gists) === 0 && /^[A-Za-z0-9]+$/.test(url.slice(gists.length))) {
+      try { var files = Object.keys(JSON.parse(String(body || '{}')).files || {}); return files.length === 1 && files[0] === 'ajgame-packs.json'; }
+      catch (e) { return false; }
+    }
+    return false;
+  }
   var realFetch = window.fetch;
   window.fetch = function (input, init) {
     var url = String(input && input.url || input);
     var method = String(init && init.method || 'GET').toUpperCase();
-    // The one call allowed out: "Ask AJ" reads a suggestion and changes nothing.
-    if (method !== 'GET' && method !== 'HEAD' && url.indexOf('/api/game-selection/suggest') < 0) return Promise.reject(new Error('demo page: ' + method + ' ' + url + ' blocked'));
+    if (!allowed(url, method, init && init.body)) return Promise.reject(new Error('demo page: ' + method + ' ' + url + ' blocked'));
     return realFetch.apply(this, arguments);
   };
 })();
