@@ -62,7 +62,7 @@ export function buildDemoPage(source = read('game_index.html'), block = featureB
   replace('<title>AJ Game Rental — รายการเกม</title>', '<title>AJ Game Rental — รายการเกม (ทดลอง / Demo)</title>');
   replace('<body>', `<body>
 <div id="demoPageBanner" style="position:sticky;top:0;z-index:10000;background:#111;color:#fff;text-align:center;font:600 12px/1.4 system-ui,sans-serif;padding:6px 10px">หน้าทดลอง · ฟีเจอร์ใหม่ยังไม่เปิดบนหน้าจริง &nbsp;|&nbsp; Demo page · new features, not live yet</div>`);
-  // Admin here (?admin=1, as on the live page) shows only the "ชุดเกม" tab:
+  // Admin here (?admin=1, as on the live page) shows only the "แพ็คเกม" tab:
   // the packs are a file of their own, while a catalogue save from a page
   // carrying untested code must never reach the shop's real game list.
   replace('</head>', `<style>

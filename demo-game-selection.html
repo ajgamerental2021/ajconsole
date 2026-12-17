@@ -8131,8 +8131,8 @@ document.addEventListener('touchstart', function(e) {
  *
  *   Phase 1  เล่นกับใคร   occasion chips; one tap filters the games and the
  *                          sheet closes, leaving a small "เล่นกับใคร: …  ✕" chip
- *   Phase 2  ชุดเกม       ready-made packs (edited in Admin, tab "ชุดเกม"),
- *                          added or taken out as a whole set
+ *   Phase 2  แพ็คเกม       ready-made packs (edited in Admin, tab "แพ็คเกม"),
+ *                          added or taken out as a whole pack
  *   Phase 3  บอก AJ       the customer types what they want; the AI picks from
  *                          this console's games (/api/game-selection/suggest).
  *                          Offline or over its limits, the page answers from
@@ -8563,7 +8563,7 @@ document.addEventListener('touchstart', function(e) {
     const titles = {
       home: [t('ไม่รู้จะเลือกเกมไหน? ให้ AJ ช่วยเลือก', 'Not sure what to pick? Let AJ help'), t('เลือกได้ 1 วิธี', 'Choose one way')],
       occasion: [t('เล่นกับใคร?', 'Who are you playing with?'), t('กดแล้วเกมด้านหลังจะถูกกรองให้', 'Tap one to filter the games')],
-      packs: [t('ชุดเกมพร้อมเล่น', 'Ready-made packs'), t('ร้านจัดให้แล้ว กดครั้งเดียวได้ครบ แก้ทีหลังได้', 'Picked by the shop · add in one tap, change any time')],
+      packs: [t('แพ็คเกมพร้อมเล่น', 'Ready-made packs'), t('ร้านจัดให้แล้ว กดครั้งเดียวได้ครบ แก้ทีหลังได้', 'Picked by the shop · add in one tap, change any time')],
       ask: [t('บอก AJ ว่าอยากเล่นแบบไหน', 'Tell AJ what you’d like'), t('พิมพ์ได้เลย ไทยหรืออังกฤษ', 'Type in Thai or English')],
     };
     const [title, sub] = titles[sheet.view] || titles.home;
@@ -8587,7 +8587,7 @@ document.addEventListener('touchstart', function(e) {
     const o = occasionById(state[scope].occasion);
     const opt = (view, cls, icon, title, sub) => `<button type="button" class="ajh-opt ${cls}" onclick="ajhView('${view}')"><span class="ico">${svg(icon, 20)}</span><span><b>${title}</b><small>${sub}</small></span><span class="go">${svg('right', 16, 2.2)}</span></button>`;
     return opt('occasion', 'occ', 'party', t('เล่นกับใคร', 'Who’s playing'), o ? esc(t(`ตอนนี้: ${o.th}`, `Now: ${o.en}`)) : t('ปาร์ตี้ · 2 คน · ครอบครัว · คนเดียว · แข่งรถ…', 'Party · two · family · solo · racing…'))
-      + opt('packs', 'pack', 'pack', t('ชุดเกมพร้อมเล่น', 'Ready-made packs'), t('ร้านจัดให้แล้ว กดครั้งเดียวได้ครบ', 'Picked by the shop, added in one tap'))
+      + opt('packs', 'pack', 'pack', t('แพ็คเกมพร้อมเล่น', 'Ready-made packs'), t('ร้านจัดให้แล้ว กดครั้งเดียวได้ครบ', 'Picked by the shop, added in one tap'))
       + opt('ask', 'ask', 'spark', t('บอก AJ ว่าอยากเล่นแบบไหน', 'Tell AJ what you like'), t('พิมพ์ได้เลย เช่น "เพื่อน 4 คน ชอบแข่งรถ"', 'Type it, e.g. "4 friends, racing"'));
   }
 
@@ -8613,7 +8613,7 @@ document.addEventListener('touchstart', function(e) {
   function packsView(scope) {
     const pid = toolPlatform(scope);
     const cards = pid ? packsFor(pid, poolFor(pid), savedPacks).map((pack) => packCard(scope, pid, pack)).join('') : '';
-    return consoleSelect(scope) + (cards || `<div class="ajh-hint">${t('ยังไม่มีชุดเกมสำหรับเครื่องนี้', 'No packs for this console yet')}</div>`);
+    return consoleSelect(scope) + (cards || `<div class="ajh-hint">${t('ยังไม่มีแพ็คเกมสำหรับเครื่องนี้', 'No packs for this console yet')}</div>`);
   }
 
   function packCard(scope, pid, pack) {
@@ -8626,11 +8626,11 @@ document.addEventListener('touchstart', function(e) {
     const call = (action) => `ajhPack('${scope}','${esc(pid)}','${esc(pack.id)}','${action}')`;
     let buttons;
     if (all) {
-      buttons = `<div class="ajh-in">${svg('check', 13, 2.4)}${t('อยู่ในรายการแล้ว', 'In your list')}</div><button type="button" class="ajh-add remove" onclick="${call('remove')}">${svg('close', 13, 2.4)}${t(`เอาชุดนี้ออก (${ids.length} เกม)`, `Remove this set (${ids.length})`)}</button>`;
+      buttons = `<div class="ajh-in">${svg('check', 13, 2.4)}${t('อยู่ในรายการแล้ว', 'In your list')}</div><button type="button" class="ajh-add remove" onclick="${call('remove')}">${svg('close', 13, 2.4)}${t(`เอาแพ็คนี้ออก (${ids.length} เกม)`, `Remove this pack (${ids.length})`)}</button>`;
     } else if (some) {
-      buttons = `<button type="button" class="ajh-add" onclick="${call('add')}">${svg('plus', 14, 2.4)}${t(`เพิ่มอีก ${ids.length - have} เกม`, `Add ${ids.length - have} more`)}</button><button type="button" class="ajh-link" onclick="${call('remove')}">${t(`เอา ${have} เกมของชุดนี้ออก`, `Remove the ${have} from this set`)}</button>`;
+      buttons = `<button type="button" class="ajh-add" onclick="${call('add')}">${svg('plus', 14, 2.4)}${t(`เพิ่มอีก ${ids.length - have} เกม`, `Add ${ids.length - have} more`)}</button><button type="button" class="ajh-link" onclick="${call('remove')}">${t(`เอา ${have} เกมของแพ็คนี้ออก`, `Remove the ${have} from this pack`)}</button>`;
     } else {
-      buttons = `<button type="button" class="ajh-add" onclick="${call('add')}">${svg('plus', 14, 2.4)}${inPicker ? t(`เพิ่มทั้งชุด (${ids.length} เกม)`, `Add all ${ids.length}`) : t(`เลือกชุดนี้ (${ids.length} เกม)`, `Pick this set (${ids.length})`)}</button>`;
+      buttons = `<button type="button" class="ajh-add" onclick="${call('add')}">${svg('plus', 14, 2.4)}${inPicker ? t(`เพิ่มทั้งแพ็ค (${ids.length} เกม)`, `Add the whole pack (${ids.length})`) : t(`เลือกแพ็คนี้ (${ids.length} เกม)`, `Pick this pack (${ids.length})`)}</button>`;
     }
     const name = (en() ? pack.en : pack.th) || pack.th || pack.en;
     const sub = (en() ? pack.subEn : pack.subTh) || '';
@@ -8818,7 +8818,7 @@ document.addEventListener('touchstart', function(e) {
     if (!single || result.full) root.ajhClose();
   };
 
-  /** A pack's button: add the games not yet in the list, or take the whole set back out. Either way the sheet closes. */
+  /** A pack's button: add the games not yet in the list, or take the whole pack back out. Either way the sheet closes. */
   root.ajhPack = function (scope, pid, packId, action) {
     const pack = packsFor(pid, poolFor(pid), savedPacks).find((p) => p.id === packId);
     if (!pack) return;
@@ -8998,19 +8998,19 @@ document.addEventListener('touchstart', function(e) {
         return `<span class="ajhp-game${g ? '' : ' gone'}">${g && g.imgUrl ? `<img src="${esc(g.imgUrl)}" alt="">` : ''}<span>${esc(g ? g.name : `${id} (ไม่มีในรายการแล้ว)`)}</span><button type="button" title="เลื่อนขึ้น" onclick="ajhPackGame(${i},${j},'up')" ${j ? '' : 'disabled'}>‹</button><button type="button" title="เอาออก" onclick="ajhPackGame(${i},${j},'remove')">✕</button></span>`;
       }).join('');
       const n = (pack.gameIds || []).length;
-      return `<div class="admin-card ajhp-card"><div class="ajhp-head"><b>ชุดที่ ${i + 1}</b><span class="ajhp-count${n < MIN_PACK ? ' warn' : ''}">${n} เกม${n < MIN_PACK ? ' · ต้องมีอย่างน้อย 2 เกมถึงจะแสดง' : ''}</span>`
-        + `<span class="ajhp-tools"><button type="button" class="btn btn-secondary btn-sm" onclick="ajhPackMove(${i},-1)" ${i ? '' : 'disabled'}>ขึ้น</button><button type="button" class="btn btn-secondary btn-sm" onclick="ajhPackMove(${i},1)" ${i < list.length - 1 ? '' : 'disabled'}>ลง</button><button type="button" class="btn btn-danger btn-sm" onclick="ajhPackDelete(${i})">ลบชุด</button></span></div>`
-        + `<div class="ajhp-grid">${field(i, 'th', 'ชื่อชุด (ไทย)', pack.th, 40)}${field(i, 'en', 'Pack name (English)', pack.en, 40)}${field(i, 'subTh', 'คำอธิบายสั้น (ไทย)', pack.subTh, 60)}${field(i, 'subEn', 'Short line (English)', pack.subEn, 60)}${field(i, 'metaTh', 'จำนวนคน (ไทย) เช่น 2–4 คน', pack.metaTh, 20)}${field(i, 'metaEn', 'Players (English) e.g. 2–4 players', pack.metaEn, 20)}`
+      return `<div class="admin-card ajhp-card"><div class="ajhp-head"><b>แพ็คที่ ${i + 1}</b><span class="ajhp-count${n < MIN_PACK ? ' warn' : ''}">${n} เกม${n < MIN_PACK ? ' · ต้องมีอย่างน้อย 2 เกมถึงจะแสดง' : ''}</span>`
+        + `<span class="ajhp-tools"><button type="button" class="btn btn-secondary btn-sm" onclick="ajhPackMove(${i},-1)" ${i ? '' : 'disabled'}>ขึ้น</button><button type="button" class="btn btn-secondary btn-sm" onclick="ajhPackMove(${i},1)" ${i < list.length - 1 ? '' : 'disabled'}>ลง</button><button type="button" class="btn btn-danger btn-sm" onclick="ajhPackDelete(${i})">ลบแพ็ค</button></span></div>`
+        + `<div class="ajhp-grid">${field(i, 'th', 'ชื่อแพ็ค (ไทย)', pack.th, 40)}${field(i, 'en', 'Pack name (English)', pack.en, 40)}${field(i, 'subTh', 'คำอธิบายสั้น (ไทย)', pack.subTh, 60)}${field(i, 'subEn', 'Short line (English)', pack.subEn, 60)}${field(i, 'metaTh', 'จำนวนคน (ไทย) เช่น 2–4 คน', pack.metaTh, 20)}${field(i, 'metaEn', 'Players (English) e.g. 2–4 players', pack.metaEn, 20)}`
         + `<div class="form-row"><label class="form-label">ไอคอน</label><select class="form-input" onchange="ajhPackField(${i},'icon',this.value)">${PACK_ICONS.map((ic) => `<option value="${ic}"${pack.icon === ic ? ' selected' : ''}>${ICON_TH[ic]}</option>`).join('')}</select></div></div>`
-        + `<div class="form-label" style="margin-top:6px">เกมในชุด (ลำดับตามที่แสดง)</div><div class="ajhp-games">${gamesHtml || '<span class="form-hint">ยังไม่มีเกม</span>'}</div>`
+        + `<div class="form-label" style="margin-top:6px">เกมในแพ็ค (ลำดับตามที่แสดง)</div><div class="ajhp-games">${gamesHtml || '<span class="form-hint">ยังไม่มีเกม</span>'}</div>`
         + (n < MAX_PACK ? `<input class="form-input" placeholder="พิมพ์ชื่อเกมเพื่อเพิ่ม…" value="${esc(adminState.search[i] || '')}" oninput="ajhPackSearch(${i},this.value)"><div class="ajhp-results" id="ajhp-results-${i}">${packSearchHtml(i)}</div>` : `<div class="form-hint">ครบ ${MAX_PACK} เกมแล้ว</div>`)
         + '</div>';
     }).join('');
-    host.innerHTML = `<div class="admin-card"><div class="admin-card-title">ชุดเกมพร้อมเล่น</div>`
-      + `<div class="form-hint">ชุดที่ลูกค้ากด "เพิ่มทั้งชุด" ได้ในหน้าเลือกเกม (แถบ "ให้ AJ ช่วยเลือก") ชุดละ ${MIN_PACK}–${MAX_PACK} เกม บันทึกแล้วลูกค้าเห็นภายในไม่กี่นาที</div>`
+    host.innerHTML = `<div class="admin-card"><div class="admin-card-title">แพ็คเกมพร้อมเล่น</div>`
+      + `<div class="form-hint">แพ็คที่ลูกค้ากด "เพิ่มทั้งแพ็ค" ได้ในหน้าเลือกเกม (แถบ "ให้ AJ ช่วยเลือก") แพ็คละ ${MIN_PACK}–${MAX_PACK} เกม บันทึกแล้วลูกค้าเห็นภายในไม่กี่นาที</div>`
       + `<div class="form-row" style="margin-top:10px"><label class="form-label">เครื่องเกม</label><select class="form-input" onchange="ajhPackPlatform(this.value)">${choices.map((p) => `<option value="${esc(p.id)}"${p.id === adminState.pid ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div></div>`
       + cards
-      + `<div class="ajhp-actions"><button type="button" class="btn btn-secondary" onclick="ajhPackAdd()">＋ เพิ่มชุดใหม่</button><button type="button" class="btn btn-secondary" onclick="ajhPackDefaults()">ใช้ชุดเริ่มต้นของเครื่องนี้</button><button type="button" class="btn btn-primary" onclick="ajhPacksSave()" ${adminState.saving ? 'disabled' : ''}>${adminState.saving ? 'กำลังบันทึก…' : 'บันทึกชุดเกม (ทุกเครื่อง)'}</button></div>`
+      + `<div class="ajhp-actions"><button type="button" class="btn btn-secondary" onclick="ajhPackAdd()">＋ เพิ่มแพ็คใหม่</button><button type="button" class="btn btn-secondary" onclick="ajhPackDefaults()">ใช้แพ็คเริ่มต้นของเครื่องนี้</button><button type="button" class="btn btn-primary" onclick="ajhPacksSave()" ${adminState.saving ? 'disabled' : ''}>${adminState.saving ? 'กำลังบันทึก…' : 'บันทึกแพ็คเกม (ทุกเครื่อง)'}</button></div>`
       + (adminState.status ? `<div class="ajhp-status ${adminState.statusKind}">${esc(adminState.status)}</div>` : '');
   }
 
@@ -9065,7 +9065,7 @@ document.addEventListener('touchstart', function(e) {
   };
   root.ajhPackDelete = (i) => {
     const list = adminList();
-    if (!list[i] || !confirm(`ลบชุด "${list[i].th || list[i].en || i + 1}"?`)) return;
+    if (!list[i] || !confirm(`ลบแพ็ค "${list[i].th || list[i].en || i + 1}"?`)) return;
     list.splice(i, 1);
     touched();
     renderPacksAdmin();
@@ -9076,7 +9076,7 @@ document.addEventListener('touchstart', function(e) {
     renderPacksAdmin();
   };
   root.ajhPackDefaults = () => {
-    if (!confirm('แทนที่ชุดของเครื่องนี้ด้วยชุดเริ่มต้นของร้าน?')) return;
+    if (!confirm('แทนที่แพ็คของเครื่องนี้ด้วยแพ็คเริ่มต้นของร้าน?')) return;
     adminPacks()[adminState.pid] = clone(defaultPacksAsIds(allGames(), gameMatchesPlatform)[adminState.pid] || []);
     touched();
     renderPacksAdmin();
@@ -9087,9 +9087,9 @@ document.addEventListener('touchstart', function(e) {
     const problems = [];
     for (const [pid, list] of Object.entries(all)) {
       list.forEach((pack, i) => {
-        const name = `${platformName(pid)} ชุดที่ ${i + 1}`;
-        if (!String(pack.th || '').trim()) problems.push(`${name}: ใส่ชื่อชุด (ไทย)`);
-        if (!String(pack.en || '').trim()) problems.push(`${name}: ใส่ชื่อชุด (English)`);
+        const name = `${platformName(pid)} แพ็คที่ ${i + 1}`;
+        if (!String(pack.th || '').trim()) problems.push(`${name}: ใส่ชื่อแพ็ค (ไทย)`);
+        if (!String(pack.en || '').trim()) problems.push(`${name}: ใส่ชื่อแพ็ค (English)`);
         if ((pack.gameIds || []).length < MIN_PACK) problems.push(`${name}: ต้องมีอย่างน้อย ${MIN_PACK} เกม`);
       });
     }
@@ -9127,7 +9127,7 @@ document.addEventListener('touchstart', function(e) {
     renderPacksAdmin();
   };
 
-  /** The "ชุดเกม" tab next to the catalogue's own Admin tabs. */
+  /** The "แพ็คเกม" tab next to the catalogue's own Admin tabs. */
   function installAdminTab() {
     const tabs = document.querySelector('#admin-panel .admin-tabs');
     const github = document.getElementById('tab-github');
@@ -9135,7 +9135,7 @@ document.addEventListener('touchstart', function(e) {
     const button = document.createElement('button');
     button.className = 'atab';
     button.dataset.ajhPacks = '1';
-    button.textContent = '📦 ชุดเกม';
+    button.textContent = '📦 แพ็คเกม';
     button.setAttribute('onclick', "switchAdminTab('packs', this)");
     const githubButton = [...tabs.querySelectorAll('.atab')].find((b) => /'github'/.test(b.getAttribute('onclick') || ''));
     tabs.insertBefore(button, githubButton || null);
