@@ -31,13 +31,13 @@ export const MODELS = [
 
 const FAQ = {
   th: [
-    ['ส่งเครื่องเร็วแค่ไหน', 'ส่งด่วนภายในประมาณ 2 ชั่วโมงในกรุงเทพฯ และปริมณฑล เลือกวันและเวลาส่งได้ตอนจองบนเว็บ'],
+    ['ส่งเครื่องเร็วแค่ไหน', 'ส่งถึงที่ในวันเริ่มเช่า ช่วง 10:00–18:00 จองก่อน 18:00 ปกติส่งได้ภายในวันเดียวกัน (เตรียมเครื่องและลงเกมประมาณ 2–3 ชั่วโมง) เลือกวันและเวลาส่งได้ตอนจองบนเว็บ'],
     ['ชำระเงินได้ช่องทางไหน', 'QR PromptPay บัตรเครดิต/เดบิต และ e-Wallet ผ่านหน้าชำระเงินที่ปลอดภัย'],
     ['ค่าประกันคืนเมื่อไร', 'คืนค่าประกันหลังรับเครื่องคืนและตรวจสภาพเรียบร้อย ยืนยันตัวตนตอนจองช่วยลดค่าประกันได้'],
     ['เช่าต่อได้ไหม', 'ได้ กดเช่าต่อจากเมนู LINE หรือหน้า "คิวเช่าของฉัน" ระบบคำนวณราคาให้ทันที ถ้าเครื่องยังว่าง'],
   ],
   en: [
-    ['How fast is delivery?', 'Express delivery in about 2 hours across Bangkok and nearby provinces. Choose the day and time when you book online.'],
+    ['How fast is delivery?', 'Delivered on your start day, between 10:00 and 18:00. Book before 18:00 and it can usually arrive the same day (preparing the device and installing games takes about 2–3 hours). Choose the day and time when you book online.'],
     ['How can I pay?', 'Thai QR PromptPay, credit or debit card, and e-wallets on a secure payment page.'],
     ['When do I get my deposit back?', 'After we collect the device and check it. Verifying your identity when you book lowers the deposit.'],
     ['Can I extend my rental?', 'Yes. Tap Extend in the LINE menu or on My rental; the price is worked out at once if the device is still free.'],
@@ -50,10 +50,10 @@ export function page(model, lang) {
   const en = lang === 'en';
   const path = en ? `/en/rent/${model.slug}/` : `/rent/${model.slug}/`;
   const other = en ? `/rent/${model.slug}/` : `/en/rent/${model.slug}/`;
-  const title = en ? `Rent ${model.name} in Bangkok | AJ Game Rental` : `เช่า ${model.name} กรุงเทพ ส่งด่วน | AJ Game Rental`;
+  const title = en ? `Rent ${model.name} in Bangkok | AJ Game Rental` : `เช่า ${model.name} กรุงเทพ ส่งถึงบ้าน | AJ Game Rental`;
   const description = en
-    ? `Rent a ${model.name} in Bangkok with express delivery in about 2 hours. ${model.en}`
-    : `เช่า ${model.name} ในกรุงเทพฯ ส่งด่วนประมาณ 2 ชม. ${model.th}`;
+    ? `Rent a ${model.name} in Bangkok, delivered to your door on your start day. ${model.en}`
+    : `เช่า ${model.name} ในกรุงเทพฯ ส่งถึงบ้านในวันเริ่มเช่า ${model.th}`;
   const book = `${SITE}/?console=${model.slug}${en ? '&lang=en' : ''}`;
   const faq = FAQ[lang];
   const ld = [
@@ -101,8 +101,8 @@ dt{font-weight:700;margin-top:10px}dd{margin:2px 0 0;color:var(--muted)}nav a{co
 <section>
 <h2>${en ? 'Why rent with AJ' : 'ทำไมเช่ากับ AJ'}</h2>
 <ul>
-${(en ? ['Express delivery in about 2 hours in Bangkok and nearby', 'Book and pay online; we confirm in LINE', 'Extend in a tap if you want to keep playing', 'Deposit back after return; verified customers pay a lower deposit']
-  : ['ส่งด่วนประมาณ 2 ชม. ในกรุงเทพฯ และปริมณฑล', 'จองและชำระออนไลน์ ร้านยืนยันทาง LINE', 'อยากเล่นต่อ กดเช่าต่อได้ทันที', 'คืนค่าประกันหลังคืนเครื่อง ยืนยันตัวตนแล้วค่าประกันถูกลง']).map((x) => `<li>${esc(x)}</li>`).join('\n')}
+${(en ? ['Delivered and collected at your door in Bangkok and nearby, same day if you book before 18:00', 'Book and pay online; we confirm in LINE', 'Extend in a tap if you want to keep playing', 'Deposit back after return; verified customers pay a lower deposit']
+  : ['ส่งถึงที่และรับคืนถึงที่ ในกรุงเทพฯ และปริมณฑล จองก่อน 18:00 ส่งได้ภายในวัน', 'จองและชำระออนไลน์ ร้านยืนยันทาง LINE', 'อยากเล่นต่อ กดเช่าต่อได้ทันที', 'คืนค่าประกันหลังคืนเครื่อง ยืนยันตัวตนแล้วค่าประกันถูกลง']).map((x) => `<li>${esc(x)}</li>`).join('\n')}
 </ul>
 </section>
 <section>
@@ -141,7 +141,7 @@ export function hub(lang) {
   const en = lang === 'en';
   const path = en ? '/en/rent/' : '/rent/';
   const title = en ? 'Game console and VR rental in Bangkok | AJ Game Rental' : 'เช่าเครื่องเกม VR และอุปกรณ์ กรุงเทพ | AJ Game Rental';
-  const description = en ? `Rent ${MODELS.length} devices in Bangkok with express delivery in about 2 hours.` : `เช่าเครื่องเกมและอุปกรณ์ ${MODELS.length} รุ่น ในกรุงเทพฯ ส่งด่วนประมาณ 2 ชม.`;
+  const description = en ? `Rent ${MODELS.length} devices in Bangkok, delivered to your door on your start day.` : `เช่าเครื่องเกมและอุปกรณ์ ${MODELS.length} รุ่น ในกรุงเทพฯ ส่งถึงบ้านในวันเริ่มเช่า`;
   const ld = { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: MODELS.map((m, i) => ({ '@type': 'ListItem', position: i + 1, name: m.name, url: `${SITE}${en ? '/en' : ''}/rent/${m.slug}/` })) };
   return `<!doctype html>
 <html lang="${lang}">

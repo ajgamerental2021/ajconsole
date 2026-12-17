@@ -28,7 +28,7 @@ test('each model has a Thai and an English page, built and current', () => {
 test('a model page: title, canonical, hreflang both ways, Product + FAQ, book link that preselects the device', () => {
   const th = page(MODELS.find((m) => m.slug === 'ps5-pro'), 'th');
   const en = page(MODELS.find((m) => m.slug === 'ps5-pro'), 'en');
-  assert.match(th, /<title>เช่า PS5 Pro กรุงเทพ ส่งด่วน \| AJ Game Rental<\/title>/);
+  assert.match(th, /<title>เช่า PS5 Pro กรุงเทพ ส่งถึงบ้าน \| AJ Game Rental<\/title>/);
   assert.match(en, /<title>Rent PS5 Pro in Bangkok \| AJ Game Rental<\/title>/);
   assert.match(th, /hreflang="en" href="https:\/\/ajgamerental\.com\/en\/rent\/ps5-pro\/"/);
   assert.match(en, /hreflang="th" href="https:\/\/ajgamerental\.com\/rent\/ps5-pro\/"/);
@@ -62,4 +62,16 @@ test('every model in stock on 10/12/2026 has pages; the hubs list them all', () 
   }
   const ps5 = page(MODELS[0], 'th');
   assert.ok(ps5.includes('href="/rent/ps5-pro/"') && ps5.includes('href="/rent/">ดูเครื่องทั้งหมด'), 'model pages link to each other and the hub');
+});
+
+// 17/12/2026: the model pages promised "about 2 hours" while the FAQ says device
+// preparation alone takes 2–3 hours. They now say what the shop does: delivered on
+// the start day, same day when booked before 18:00.
+test('no model page promises delivery in about 2 hours', () => {
+  const build = readFileSync(new URL('../scripts/build-rent-pages.mjs', import.meta.url), 'utf8');
+  assert.doesNotMatch(build, /2 ชม|2 ชั่วโมงใน|about 2 hours|ส่งด่วน/);
+  const ps5 = readFileSync(new URL('../rent/ps5/index.html', import.meta.url), 'utf8');
+  assert.match(ps5, /จองก่อน 18:00 ปกติส่งได้ภายในวันเดียวกัน \(เตรียมเครื่องและลงเกมประมาณ 2–3 ชั่วโมง\)/);
+  const en = readFileSync(new URL('../en/rent/ps5/index.html', import.meta.url), 'utf8');
+  assert.match(en, /Book before 18:00 and it can usually arrive the same day/);
 });
