@@ -1,3 +1,7 @@
+## Decision: return pickup contact stays the customer
+
+Closed. Open question left to owner: neutral wording for swap and transfer notes (not requested).
+
 ## Lalamove returns: shop-ordered note removed; neutral round-trip wording
 
 Placed by on returns still the customer (API limit); owner to choose: shop as pickup contact, or keep customer.
