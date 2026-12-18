@@ -1,3 +1,7 @@
+## Booking-confirmed welcome no longer sent for the balance paid at delivery
+
+Fix live. Next pay-on-delivery customer should get only the payment-verified card.
+
 ## Booking message options: safe when the table is missing; retry on read errors
 
 Booking switches live. Not yet tried by staff on a real booking.
