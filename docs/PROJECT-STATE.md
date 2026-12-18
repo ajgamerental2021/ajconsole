@@ -1,3 +1,7 @@
+## Deposit refund: PromptPay QR picture instead of a typed Thai account
+
+Live check pending deploy. Not yet tried with a real customer, a real bank-app QR, or on a real iPhone/Android LINE.
+
 ## Decision: return pickup contact stays the customer
 
 Closed. Open question left to owner: neutral wording for swap and transfer notes (not requested).
