@@ -1,3 +1,7 @@
+## Refund QR live; production build fix
+
+Refund QR feature live. Migration 073 not directly observable from here; if it had failed, uploads answer 503 and nothing else is affected. Not yet tried with a real customer / real bank QR / real phones.
+
 ## Deposit refund: PromptPay QR picture instead of a typed Thai account
 
 Live check pending deploy. Not yet tried with a real customer, a real bank-app QR, or on a real iPhone/Android LINE.
