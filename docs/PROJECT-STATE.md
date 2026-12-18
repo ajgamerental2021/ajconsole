@@ -1,3 +1,7 @@
+## Booking message options: safe when the table is missing; retry on read errors
+
+Booking switches live. Not yet tried by staff on a real booking.
+
 ## Dispatch card: blank line between driver notes
 
 Done.
