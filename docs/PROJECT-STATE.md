@@ -1,3 +1,7 @@
+## Lalamove returns: shop-ordered note removed; neutral round-trip wording
+
+Placed by on returns still the customer (API limit); owner to choose: shop as pickup contact, or keep customer.
+
 ## Booking-confirmed welcome no longer sent for the balance paid at delivery
 
 Fix live. Next pay-on-delivery customer should get only the payment-verified card.
