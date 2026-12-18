@@ -1,3 +1,7 @@
+## Dispatch: out of the motorcycle area always goes by car
+
+Live on backend (works even with the old web bundle). Not yet tried on a real out-of-area job.
+
 ## Refund QR live; production build fix
 
 Refund QR feature live. Migration 073 not directly observable from here; if it had failed, uploads answer 503 and nothing else is affected. Not yet tried with a real customer / real bank QR / real phones.
