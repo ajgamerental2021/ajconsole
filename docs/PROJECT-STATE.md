@@ -1,3 +1,7 @@
+## Lalamove: customer is the pickup contact on returns again
+
+Owner informed; offer name suffix option.
+
 ## Driver notes: customer notes on problem pickups/swaps/round trips; driver-match line on every order
 
 Done.
