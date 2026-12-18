@@ -1,3 +1,7 @@
+## Dispatch card: blank line between driver notes
+
+Done.
+
 ## Lalamove: customer is the pickup contact on returns again
 
 Owner informed; offer name suffix option.
