@@ -342,6 +342,15 @@ body.unified-flow-demo .demo-deposit-note{margin:2px 0 0;color:#c00000;font-size
 .demo-refund-policy{margin:8px 0 14px;padding:12px 14px;border:1px solid #b7e3c4;border-radius:12px;background:#eefaf2;color:#1d4d2b;font-size:14px}
 .demo-refund-policy ul{margin:6px 0 0;padding-left:20px;line-height:1.6}
 .demo-refund-policy .is-strong{color:#b42318;font-weight:800}
+.demo-refund-method{display:grid;gap:8px;margin:0 0 12px}
+.demo-refund-qr{display:grid;gap:10px;margin:4px 0 12px;padding:12px 14px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc}
+.demo-refund-qr-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.demo-refund-qr-thumb{width:112px;height:112px;object-fit:contain;border:1px solid #cbd5e1;border-radius:10px;background:#fff;cursor:zoom-in}
+.demo-refund-qr-actions{display:flex;gap:8px;flex-wrap:wrap}
+.demo-refund-qr .qr-ok{color:#15803d;font-weight:700}
+.demo-refund-qr .qr-error{color:#b42318;font-weight:700}
+.demo-refund-qr-zoom{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,.82);padding:16px}
+.demo-refund-qr-zoom img{max-width:min(92vw,560px);max-height:86vh;background:#fff;border-radius:12px}
 .demo-refund-policy a,.demo-wise-terms a{color:#5b21b6;font-weight:800}
 .demo-wise-panel{margin-top:12px;padding-top:12px;border-top:1px solid #e4e7ec}
 .demo-wise-panel h4{margin:0 0 8px}
@@ -2417,6 +2426,30 @@ You may ask to access, correct, object to, restrict or delete your data, or with
     if(changed) render();
     return changed;
   }
+  // PromptPay QR for the deposit refund on the booking page (19/12/2026): off
+  // until the owner turns it on in Admin → "Growth". ?refundqr=1 shows it on
+  // this tab only, for the owner's own test booking while it is off.
+  let bookingFeatures = {refundQrAtBooking:false};
+  const REFUND_QR_TEST_KEY = "aj_refund_qr_test_v1";
+  const refundQrTestMode = (() => {
+    let on = false;
+    try{
+      on = new URLSearchParams(location.search).get("refundqr") === "1";
+      if(on) sessionStorage.setItem(REFUND_QR_TEST_KEY, "1");
+      else on = sessionStorage.getItem(REFUND_QR_TEST_KEY) === "1";
+    }catch{}
+    return on;
+  })();
+  async function loadBookingFeatures(){
+    const response = await bookingFetch(`${CONFIG.apiBase}/api/booking-features`, {cache:"no-store"}, 10000);
+    if(!response.ok) return;
+    const data = await response.json();
+    const next = {refundQrAtBooking: data?.refundQrAtBooking === true};
+    if(next.refundQrAtBooking !== bookingFeatures.refundQrAtBooking){
+      bookingFeatures = next;
+      render();
+    }
+  }
   // Referral and gift cards (10/12/2026): off until the owner turns them on in Admin → "Growth".
   let growthPrograms = {referral:{enabled:false}, giftCards:{enabled:false}};
   const REFERRAL_KEY = "aj_referral_v1";
@@ -3425,6 +3458,8 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     mapsText:"", mapsPlace:null,
     lineDisplayName:"", lineUserId:"", preferredContactChannel:"", idDocument:null, selfieWithId:null,
     termsAccepted:false, termsAcceptedVersion:"", identitySkipped:false, noThaiAddress:true, addressFromProfile:false, refundBankId:"", refundAccountName:"", refundDeferred:false, noThaiBankAccount:false, wiseEmail:"", agreementConsent:false,
+    // "qr": a PromptPay QR picture in place of the typed account (19/12/2026), when the switch is on.
+    refundMethod:"bank",
     // "" follows the page language (Thai → Thai ID, English → passport) until
     // the customer picks one; a foreign renter can use Thai and still pick passport.
     identityType:"", identityUploaded:false, identityOnFileLast4:"", identityExpiry:"",
@@ -3437,7 +3472,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   // the page keeps only that draft's id and last four characters.
   const DEMO_PROFILE_KEY = "aj_demo_profile_v1";
   const DEMO_PROFILE_TTL_MS = 24 * 60 * 60 * 1000;
-  const DEMO_PROFILE_FIELDS = ["preferredContactChannel","refundBankId","refundAccountName","refundDeferred","noThaiBankAccount","wiseEmail","fullName","phone","email","deliveryInstructions","deliveryNoteLocation","deliveryNotes","addressLine","subdistrict","district","province","postalCode","maps","mapsText","mapsPlace","termsAccepted","termsAcceptedVersion","identitySkipped","noThaiAddress","identityType","identityUploaded","identityExpiry","identityDraftId","identityDraftLast4","identityOnFileLast4","addressFromProfile","identityForeignConfirmed"];
+  const DEMO_PROFILE_FIELDS = ["preferredContactChannel","refundBankId","refundAccountName","refundDeferred","refundMethod","noThaiBankAccount","wiseEmail","fullName","phone","email","deliveryInstructions","deliveryNoteLocation","deliveryNotes","addressLine","subdistrict","district","province","postalCode","maps","mapsText","mapsPlace","termsAccepted","termsAcceptedVersion","identitySkipped","noThaiAddress","identityType","identityUploaded","identityExpiry","identityDraftId","identityDraftLast4","identityOnFileLast4","addressFromProfile","identityForeignConfirmed"];
   let demoProfileSaveTimer = 0;
   // The delivery place priced in the calculator, carried into step 2's
   // Google Maps box so the customer does not paste it again. Only a Google
@@ -6314,10 +6349,19 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       demoProfile.mapsText = demoProfile.maps;
       demoProfile.mapsPlace = null;
     }
-    if(profile.refundBankId) demoProfile.refundBankId = String(profile.refundBankId).trim();
-    if(profile.refundBankName) demoReturningBankName = String(profile.refundBankName).trim();
+    // A PromptPay QR on file (19/12/2026): shown and carried while the switch is
+    // on; with it off the customer gives a typed account as before.
+    const qrOnFile = profile.refundQr && REFUND_QR_REF.test(String(profile.refundQr.ref || "")) ? profile.refundQr : null;
+    if(qrOnFile && demoRefundQrOffered() && !profile.refundDeferred && profile.noThaiBankAccount !== true && !REFUND_QR_REF.test(demoAgreement.qr.ref)){
+      demoProfile.refundMethod = "qr";
+      Object.assign(demoAgreement.qr, {ref:String(qrOnFile.ref), promptpayId:String(qrOnFile.promptpayId || ""), promptpayLabel:String(qrOnFile.promptpayLabel || qrOnFile.promptpayId || ""),
+        preview:/^https:\/\/([a-z0-9-]+\.)*ajgamerental\.com\/c\/refund-qr\//i.test(String(qrOnFile.imageUrl || "")) ? String(qrOnFile.imageUrl) : "", error:""});
+    }
+    const bankIsQr = String(profile.refundBankId || "").trim() === "promptpay_qr";
+    if(profile.refundBankId && !bankIsQr) demoProfile.refundBankId = String(profile.refundBankId).trim();
+    if(profile.refundBankName && !bankIsQr) demoReturningBankName = String(profile.refundBankName).trim();
     if(profile.refundAccountName) demoProfile.refundAccountName = String(profile.refundAccountName).trim();
-    if(profile.refundAccountNumber && !demoAgreement.account) demoAgreement.account = String(profile.refundAccountNumber).replace(/\D/g, "");
+    if(profile.refundAccountNumber && !demoAgreement.account && !bankIsQr) demoAgreement.account = String(profile.refundAccountNumber).replace(/\D/g, "");
     if(profile.noThaiBankAccount === true) demoProfile.noThaiBankAccount = true;
     if(profile.refundDeferred === true) demoProfile.refundDeferred = true;
     for(const key of ["wiseEmail","wiseFullName","wiseCountry","wiseCurrency","wiseBankName","wiseAccountNumber","wiseSwift"]){
@@ -6339,7 +6383,8 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     if(lineDisplayName) demoProfile.lineDisplayName = lineDisplayName;
     demoContactFromLine = !!(demoProfile.fullName || demoProfile.phone);
     demoRefundFromProfile = !demoProfile.refundDeferred && (
-      !!(demoAgreement.account && demoProfile.refundAccountName && (demoProfile.refundBankId || demoReturningBankName))
+      (demoUsesRefundQr() && demoRefundQrReady())
+      || !!(demoAgreement.account && demoProfile.refundAccountName && (demoProfile.refundBankId || demoReturningBankName))
       || !!(demoProfile.noThaiBankAccount && demoAgreement.wise.wiseEmail));
     demoReturningBaseline = JSON.stringify(demoReturningEditableProfile());
     state.calc.maps = demoProfile.maps;
@@ -7088,7 +7133,8 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       refundBankId:String(demoProfile.refundBankId || ""),
       refundAccountNumber:String(demoAgreement.account || ""), refundAccountName:String(demoProfile.refundAccountName || "").trim(),
       ...Object.fromEntries(["wiseEmail","wiseFullName","wiseCountry","wiseCurrency","wiseBankName","wiseAccountNumber","wiseSwift"].map(key => [key,String(demoAgreement.wise[key] || "").trim()])),
-      wisePayoutMethod:demoAgreement.wise.payout
+      wisePayoutMethod:demoAgreement.wise.payout,
+      ...demoRefundQrFields()
     };
   }
   async function saveReturningProfileEdits(){
@@ -7200,7 +7246,10 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   // Agreement the LINE contract form produces (PDF with the signature, Drive,
   // contracts sheet). The signature and the account number stay in page
   // memory only and are never written to this browser's storage.
-  const demoAgreement = {signature:"", ink:0, account:"", banks:[], currencies:[], banksRequested:false, renderedLang:"", renderedWise:null, submittedFor:"", resize:null, wise:{payout:"bank", wiseFullName:"", wiseCountry:"", wiseCurrency:"", wiseBankName:"", wiseAccountNumber:"", wiseSwift:"", wiseEmail:""}};
+  const demoAgreement = {signature:"", ink:0, account:"", banks:[], currencies:[], banksRequested:false, renderedLang:"", renderedWise:null, submittedFor:"", resize:null, wise:{payout:"bank", wiseFullName:"", wiseCountry:"", wiseCurrency:"", wiseBankName:"", wiseAccountNumber:"", wiseSwift:"", wiseEmail:""},
+    // The PromptPay QR (19/12/2026): the Delivery App keeps the picture; the
+    // booking carries its reference. The preview stays in page memory only.
+    qr:{ref:"", promptpayId:"", promptpayLabel:"", preview:"", busy:false, error:""}};
   function demoAgreementNeeded(){
     return UNIFIED_FLOW_DEMO && !demoIdentityCoveredByAgreement() && !state.calc.noContract;
   }
@@ -7212,9 +7261,107 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   function demoUsesWise(){
     return demoWiseEligible() && !!demoProfile.noThaiBankAccount;
   }
+  // A PromptPay QR picture in place of the typed Thai account (19/12/2026):
+  // offered once the owner switches it on (or on the owner's test link), to a
+  // Thai account only — never with Wise, never when the account comes later.
+  const REFUND_QR_REF = /^q\d{1,15}\.[A-Za-z0-9_-]{32}$/;
+  function demoRefundQrOffered(){
+    return UNIFIED_FLOW_DEMO && (bookingFeatures.refundQrAtBooking === true || refundQrTestMode) && !demoUsesWise();
+  }
+  function demoUsesRefundQr(){
+    return demoRefundQrOffered() && !demoProfile.refundDeferred && demoProfile.refundMethod === "qr";
+  }
+  function demoRefundQrReady(){
+    const name = String(demoProfile.refundAccountName || "").trim();
+    return REFUND_QR_REF.test(demoAgreement.qr.ref) && (!name || demoAccountNameValid(name));
+  }
+  // The refund fields the booking, the agreement and a returning profile send
+  // for a QR; nothing at all otherwise, so a booking without one is unchanged.
+  function demoRefundQrFields(){
+    if(!demoUsesRefundQr()) return {};
+    return {refundBankId:"promptpay_qr", refundBankName:"QR PromptPay", refundQrRef:demoAgreement.qr.ref,
+      refundAccountNumber:String(demoAgreement.qr.promptpayId || "").replace(/\D/g, ""), refundAccountName:String(demoProfile.refundAccountName || "").trim()};
+  }
+  // Large enough for any QR to stay readable; small enough to send quickly.
+  function shrinkRefundQr(file){
+    return new Promise((resolve, reject) => {
+      if(!file || (file.type && !file.type.startsWith("image/"))) return reject(new Error("image"));
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("image"));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("image"));
+        img.onload = () => {
+          const scale = Math.min(1, 1600 / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+          canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/jpeg", 0.92));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+  function demoRefundQrErrorText(code){
+    const en = state.lang === "en";
+    const words = {
+      no_qr: en ? "No QR code was found in this picture. Use a clear picture of the whole QR from your bank app's \"receive money\" screen." : "ไม่พบ QR ในรูปนี้ กรุณาใช้รูป QR รับเงินจากแอปธนาคารที่ชัดและเห็นครบทั้งรูป",
+      not_payment_qr: en ? "This QR is not a payment QR. Use the PromptPay QR from your bank app (Receive money / My QR)." : "QR นี้ไม่ใช่ QR รับเงิน กรุณาใช้ QR PromptPay จากแอปธนาคาร (เมนูรับเงิน / QR ของฉัน)",
+      image: en ? "This file cannot be used. Choose a JPG or PNG picture." : "ใช้ไฟล์นี้ไม่ได้ กรุณาเลือกรูป JPG หรือ PNG",
+      size: en ? "This picture is too large or too small. Choose another one." : "รูปใหญ่หรือเล็กเกินไป กรุณาเลือกรูปอื่น",
+      too_many_uploads: en ? "Too many pictures in a short time. Wait a few minutes, or enter the account number instead." : "อัปโหลดหลายครั้งเกินไปในเวลาสั้น ๆ รอสักครู่ หรือเลือกกรอกเลขบัญชีแทน",
+    };
+    return words[code] || (en ? "The picture could not be uploaded right now. Try again, or enter the account number instead." : "อัปโหลดรูปไม่สำเร็จในขณะนี้ ลองใหม่อีกครั้ง หรือเลือกกรอกเลขบัญชีแทน");
+  }
+  async function uploadDemoRefundQr(file){
+    const qr = demoAgreement.qr;
+    qr.busy = true; qr.error = "";
+    renderDemoRefundSection(); renderStepActions();
+    try{
+      const image = await shrinkRefundQr(file);
+      const response = await bookingFetch(`${CONFIG.apiBase}/api/booking/refund-qr`, {
+        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({image})
+      }, 45000);
+      const result = await response.json().catch(() => ({}));
+      if(!response.ok || !result.ok || !REFUND_QR_REF.test(String(result.ref || ""))) throw new Error(result.error || "unavailable");
+      Object.assign(qr, {ref:result.ref, promptpayId:String(result.promptpayId || ""), promptpayLabel:String(result.promptpayLabel || result.promptpayId || ""), preview:image, error:""});
+      clearDemoFieldError("demoRefundQrPick");
+    }catch(error){
+      qr.error = demoRefundQrErrorText(String(error?.message || ""));
+    }finally{
+      qr.busy = false;
+      renderDemoRefundSection(); renderStepActions();
+    }
+  }
+  function demoRefundQrHtml(){
+    const en = state.lang === "en";
+    const qr = demoAgreement.qr;
+    const picked = REFUND_QR_REF.test(qr.ref);
+    const status = qr.busy ? `<p class="hint" role="status">${en ? "Checking the QR…" : "กำลังตรวจรูป QR…"}</p>`
+      : qr.error ? `<p class="qr-error" role="alert">${esc(qr.error)}</p>`
+      : picked ? `<p class="qr-ok" role="status">${en ? "QR checked" : "ตรวจ QR แล้ว"}${qr.promptpayLabel ? ` · ${en ? "PromptPay" : "พร้อมเพย์"} ${esc(qr.promptpayLabel)}` : ""}</p>` : "";
+    return `<div class="demo-refund-qr" data-refund-qr>
+        <p class="hint">${en ? "Upload the PromptPay QR from your bank app (Receive money / My QR). AJ refunds the deposit by scanning it; your bank app shows the account name." : "อัปโหลดรูป QR PromptPay จากแอปธนาคาร (เมนูรับเงิน / QR ของฉัน) ร้านจะสแกนเพื่อโอนค่าประกันคืน แอปธนาคารจะแสดงชื่อบัญชีให้ร้านเห็นเอง"}</p>
+        <div class="demo-refund-qr-row">
+          ${qr.preview || picked ? (qr.preview ? `<img class="demo-refund-qr-thumb" id="demoRefundQrThumb" src="${esc(qr.preview)}" alt="${en ? "Your PromptPay QR" : "รูป QR PromptPay ของคุณ"}" title="${en ? "Tap to enlarge" : "แตะเพื่อดูขนาดใหญ่"}">` : "") : ""}
+          <div class="field demo-refund-qr-actions">
+            <button class="btn${picked ? "" : " primary"}" type="button" id="demoRefundQrPick" ${qr.busy ? "disabled" : ""}>${picked ? (en ? "Change picture" : "เปลี่ยนรูป") : (en ? "Choose QR picture" : "เลือกรูป QR")}</button>
+            ${picked ? `<button class="btn" type="button" id="demoRefundQrRemove" ${qr.busy ? "disabled" : ""}>${en ? "Remove" : "ลบรูป"}</button>` : ""}
+          </div>
+          <input type="file" id="demoRefundQrFile" accept="image/*" hidden>
+        </div>
+        ${status}
+        <div class="field"><label class="label" for="demoRefundName">${en ? "Bank account name (optional)" : "ชื่อบัญชี (ไม่บังคับ)"}</label><input class="input" id="demoRefundName" value="${esc(demoProfile.refundAccountName || "")}"></div>
+      </div>`;
+  }
   const DEMO_WISE_REQUIRED = {bank:["wiseFullName","wiseCountry","wiseCurrency","wiseBankName","wiseAccountNumber","wiseEmail"], email:["wiseEmail"], link:["wiseEmail"]};
   function demoRefundReady(){
     if(demoProfile.refundDeferred) return true;
+    if(demoUsesRefundQr()) return demoRefundQrReady();
     if(demoUsesWise()){
       const wise = demoAgreement.wise;
       return (DEMO_WISE_REQUIRED[wise.payout] || DEMO_WISE_REQUIRED.bank).every(key => String(wise[key] || "").trim())
@@ -7273,8 +7420,19 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     const en = state.lang === "en";
     return WISE_LINKS.map(([href, labelEn, labelTh]) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${esc(en ? labelEn : labelTh)}</a>`).join('<span aria-hidden="true"> · </span>');
   }
+  function demoRefundThaiFieldsHtml(en){
+    return `
+        <div class="field"><label class="label" for="demoRefundBank">${en ? "Bank" : "ธนาคาร"}<span class="req">*</span></label><select class="input" id="demoRefundBank">${demoBankOptionsHtml()}</select></div>
+        <div class="field"><label class="label" for="demoRefundAccount">${en ? "Bank account number" : "เลขที่บัญชี"}<span class="req">*</span></label><input class="input" id="demoRefundAccount" inputmode="numeric" autocomplete="off" maxlength="20" value="${esc(demoAgreement.account)}" placeholder="${en ? "Digits only" : "ตัวเลขเท่านั้น"}"><p class="hint" id="demoRefundAccountHint">${en ? "Your bank account number, not the number on your ATM or debit card." : "กรอกเลขบัญชีธนาคาร ไม่ใช่เลขหน้าบัตร ATM หรือบัตรเดบิต"}</p></div>
+        <div class="field wide"><label class="label" for="demoRefundName">${en ? "Bank account name" : "ชื่อบัญชี"}<span class="req">*</span></label><input class="input" id="demoRefundName" value="${esc(demoProfile.refundAccountName || "")}"></div>
+      `;
+  }
   function demoRefundSectionHtml(){
     const en = state.lang === "en";
+    if(state.calc.ret && state.calc.retVerified && demoRefundFromProfile && !demoRefundEditing && demoRefundReady() && demoUsesRefundQr()){
+      const qr = demoAgreement.qr;
+      return `<div class="demo-line-summary"><div class="demo-line-summary-head"><b>${en ? "PromptPay QR from your last rental" : "QR PromptPay จากการเช่าครั้งก่อน"}</b><button class="btn" type="button" id="demoRefundEdit">${en ? "Change" : "เปลี่ยน"}</button></div><div class="demo-refund-qr-row">${qr.preview ? `<img class="demo-refund-qr-thumb" id="demoRefundQrThumb" src="${esc(qr.preview)}" alt="${en ? "Your PromptPay QR" : "รูป QR PromptPay ของคุณ"}">` : ""}<p>${qr.promptpayLabel ? `${en ? "PromptPay" : "พร้อมเพย์"} ${esc(qr.promptpayLabel)}` : (en ? "QR on file" : "มีรูป QR ในระบบแล้ว")}</p></div></div>`;
+    }
     if(state.calc.ret && state.calc.retVerified && demoRefundFromProfile && !demoRefundEditing && demoRefundReady()){
       const bank = demoAgreement.banks.find(item => item.id === demoProfile.refundBankId);
       const title = demoUsesWise() ? "Wise" : (en ? bank?.en : bank?.th) || demoReturningBankName || demoProfile.refundBankId;
@@ -7299,11 +7457,13 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
         </ul>
       </div>
       <label class="option-row" data-refund-wise-choice><input type="checkbox" id="demoNoThaiBank" ${demoProfile.noThaiBankAccount ? "checked" : ""}><div><b>${en ? "I do not have a Thai bank account and would like to receive the security deposit refund through Wise" : "ไม่มีบัญชีธนาคารไทย และต้องการรับเงินค่าประกันคืนผ่าน Wise"}</b></div></label>
-      <div class="demo-profile-grid" data-refund-thai>
-        <div class="field"><label class="label" for="demoRefundBank">${en ? "Bank" : "ธนาคาร"}<span class="req">*</span></label><select class="input" id="demoRefundBank">${demoBankOptionsHtml()}</select></div>
-        <div class="field"><label class="label" for="demoRefundAccount">${en ? "Bank account number" : "เลขที่บัญชี"}<span class="req">*</span></label><input class="input" id="demoRefundAccount" inputmode="numeric" autocomplete="off" maxlength="20" value="${esc(demoAgreement.account)}" placeholder="${en ? "Digits only" : "ตัวเลขเท่านั้น"}"><p class="hint" id="demoRefundAccountHint">${en ? "Your bank account number, not the number on your ATM or debit card." : "กรอกเลขบัญชีธนาคาร ไม่ใช่เลขหน้าบัตร ATM หรือบัตรเดบิต"}</p></div>
-        <div class="field wide"><label class="label" for="demoRefundName">${en ? "Bank account name" : "ชื่อบัญชี"}<span class="req">*</span></label><input class="input" id="demoRefundName" value="${esc(demoProfile.refundAccountName || "")}"></div>
-      </div>
+      ${demoRefundQrOffered() ? `<div data-refund-thai>
+        <div class="demo-refund-method" role="radiogroup" aria-label="${en ? "How to receive the deposit refund" : "วิธีรับเงินค่าประกันคืน"}">
+          <label class="option-row"><input type="radio" name="demoRefundMethod" value="bank" ${demoUsesRefundQr() ? "" : "checked"}><div><b>${en ? "Enter my Thai bank account number" : "กรอกเลขบัญชีธนาคาร"}</b></div></label>
+          <label class="option-row"><input type="radio" name="demoRefundMethod" value="qr" ${demoUsesRefundQr() ? "checked" : ""}><div><b>${en ? "Upload my PromptPay QR" : "อัปโหลดรูป QR PromptPay"}</b><div class="hint">${en ? "No account number to type: the QR from your Thai bank app is enough." : "ไม่ต้องกรอกเลขบัญชี ใช้รูป QR รับเงินจากแอปธนาคารได้เลย"}</div></div></label>
+        </div>
+        ${demoUsesRefundQr() ? demoRefundQrHtml() : `<div class="demo-profile-grid">${demoRefundThaiFieldsHtml(en)}</div>`}
+      </div>` : `<div class="demo-profile-grid" data-refund-thai>${demoRefundThaiFieldsHtml(en)}</div>`}
       <div class="demo-wise-panel" data-refund-wise>
         <h4>${en ? "Wise Refund Details" : "รายละเอียดสำหรับคืนเงินผ่าน Wise"}</h4>
         <p class="demo-wise-terms"><b>${en ? "** Deposit refund: Wise (1–3 business days)" : "** คืนค่าประกันผ่าน Wise (1–3 วันทำการ)"}</b><br>${demoWiseLinksHtml()}</p>
@@ -7580,7 +7740,8 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
         } : {}),
         refundBankId: demoProfile.refundBankId,
         refundAccountNumber: demoAgreement.account,
-        refundAccountName: String(demoProfile.refundAccountName || "").trim()
+        refundAccountName: String(demoProfile.refundAccountName || "").trim(),
+        ...demoRefundQrFields()
       })
     }, 60000);
     const result = await response.json().catch(() => ({}));
@@ -7812,6 +7973,12 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     const en = state.lang === "en";
     const problems = [];
     const need = (id, ok, message) => { if(!ok) problems.push({id, message}); };
+    if(demoUsesRefundQr()){
+      need("demoRefundQrPick", REFUND_QR_REF.test(demoAgreement.qr.ref), demoAgreement.qr.error || (en ? "Upload your PromptPay QR, or choose to enter the account number." : "กรุณาอัปโหลดรูป QR PromptPay หรือเลือกกรอกเลขบัญชีแทน"));
+      const accountName = String(demoProfile.refundAccountName || "").trim();
+      if(accountName) need("demoRefundName", demoAccountNameValid(accountName), en ? "The account name must be letters only, as shown by the bank." : "ชื่อบัญชีต้องเป็นตัวอักษรเท่านั้น ตามที่ธนาคารแสดง");
+      return problems;
+    }
     if(demoUsesWise()){
       const wise = demoAgreement.wise;
       for(const key of DEMO_WISE_REQUIRED[wise.payout] || DEMO_WISE_REQUIRED.bank){
@@ -7916,7 +8083,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       render();
     }
     const problems = demoStep2Problems();
-    for(const id of ["demoCustomerName","demoCustomerPhone","demoIdentityNumber","demoIdentityExpiry","demoEmail","demoAddressLine","demoPostalCode","demoSubdistrict","demoDistrict","demoProvince","demoMaps","demoTermsOpt","demoRefundBank","demoRefundAccount","demoRefundName","demoWise_wiseFullName","demoWise_wiseCountry","demoWise_wiseCurrency","demoWise_wiseBankName","demoWise_wiseAccountNumber","demoWise_wiseEmail"]) clearDemoFieldError(id);
+    for(const id of ["demoCustomerName","demoCustomerPhone","demoIdentityNumber","demoIdentityExpiry","demoEmail","demoAddressLine","demoPostalCode","demoSubdistrict","demoDistrict","demoProvince","demoMaps","demoTermsOpt","demoRefundBank","demoRefundAccount","demoRefundName","demoRefundQrPick","demoWise_wiseFullName","demoWise_wiseCountry","demoWise_wiseCurrency","demoWise_wiseBankName","demoWise_wiseAccountNumber","demoWise_wiseEmail"]) clearDemoFieldError(id);
     for(const problem of problems){
       const field = byId(problem.id);
       if(!field) continue;
@@ -11520,6 +11687,8 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       wiseAccountNumber: UNIFIED_FLOW_DEMO && !demoProfile.refundDeferred && demoUsesWise() ? demoAgreement.wise.wiseAccountNumber : "",
       wiseSwift: UNIFIED_FLOW_DEMO && !demoProfile.refundDeferred && demoUsesWise() ? demoAgreement.wise.wiseSwift : "",
       wiseEmail: UNIFIED_FLOW_DEMO && !demoProfile.refundDeferred && demoUsesWise() ? demoAgreement.wise.wiseEmail : "",
+      // A PromptPay QR in place of the typed account (19/12/2026); nothing added otherwise.
+      ...(UNIFIED_FLOW_DEMO ? demoRefundQrFields() : {}),
       addressLine: "",
       subdistrict: UNIFIED_FLOW_DEMO ? demoProfile.subdistrict : "",
       district: UNIFIED_FLOW_DEMO ? demoProfile.district : "",
@@ -16009,7 +16178,8 @@ We apologize for the inconvenience and hope everyone stays safe.`
       version:1,
       calc:Object.fromEntries(LINE_DRAFT_CALC_FIELDS.map(key => [key,state.calc[key]])),
       profile:Object.fromEntries(DEMO_PROFILE_FIELDS.map(key => [key,demoProfile[key]])),
-      refund:{account:demoAgreement.account,wise:{...demoAgreement.wise},returningBankName:demoReturningBankName},
+      refund:{account:demoAgreement.account,wise:{...demoAgreement.wise},returningBankName:demoReturningBankName,
+        qr:{ref:String(demoAgreement.qr?.ref || ""),promptpayId:String(demoAgreement.qr?.promptpayId || ""),promptpayLabel:String(demoAgreement.qr?.promptpayLabel || "")}},
       returningBaseline:demoReturningBaseline,
       contactFromLine:demoContactFromLine,
       // The new tab has no storage of this one: the special rate goes with the draft.
@@ -16047,6 +16217,10 @@ We apologize for the inconvenience and hope everyone stays safe.`
     demoAgreement.account = String(draft.refund.account || "").slice(0,20);
     if(draft.refund.wise && typeof draft.refund.wise === "object") for(const key of Object.keys(demoAgreement.wise)) if(key in draft.refund.wise) demoAgreement.wise[key] = String(draft.refund.wise[key] || "").slice(0,200);
     demoReturningBankName = String(draft.refund.returningBankName || "").slice(0,120);
+    if(/^q\d{1,15}\.[A-Za-z0-9_-]{32}$/.test(String(draft.refund.qr?.ref || ""))){
+      demoAgreement.qr = Object.assign(demoAgreement.qr || {}, {ref:String(draft.refund.qr.ref), promptpayId:String(draft.refund.qr.promptpayId || "").slice(0,20),
+        promptpayLabel:String(draft.refund.qr.promptpayLabel || "").slice(0,30), preview:"", busy:false, error:""});
+    }
     demoReturningBaseline = String(draft.returningBaseline || "").slice(0,4000);
     demoContactFromLine = !!draft.contactFromLine;
     if(!state.calc.ret || !state.calc.retVerified){
@@ -17030,6 +17204,8 @@ We apologize for the inconvenience and hope everyone stays safe.`
       const [zones, growth] = await Promise.all([adminGrowthFetch("/api/admin/delivery-zones"), adminGrowthFetch("/api/admin/growth-programs")]);
       Object.assign(adminGrowth, {zones, growth:growth.settings, cards:growth.giftCards || [], loaded:true});
     }catch{ adminGrowth.error = "load"; }
+    // The booking page's PromptPay QR switch (19/12/2026), on its own: a failure leaves the rest usable.
+    try{ adminGrowth.features = (await adminGrowthFetch("/api/admin/booking-features")).settings; }catch{ adminGrowth.features = null; }
     adminGrowth.loading = false;
     if(state.adminTab === "growth") renderAdmin();
   }
@@ -17043,7 +17219,12 @@ We apologize for the inconvenience and hope everyone stays safe.`
       <td class="hint">${sug(i)?.trips ? `${sug(i).trips} ${en?"trips":"เที่ยว"} · ${en?"avg":"เฉลี่ย"} ฿${sug(i).averageLeg}${sug(i).suggestedRoundTrip ? ` · ${en?"suggest":"แนะนำ"} ฿${sug(i).suggestedRoundTrip}` : ""}` : (en?"no data yet":"ยังไม่มีข้อมูล")}</td></tr>`).join("");
     const card = (c) => `<tr><td><code>${esc(c.code)}</code></td><td>฿${c.amount}</td><td>฿${c.balance}</td><td>${esc(c.buyer || "")}</td><td>${c.voidedAt ? (en?"void":"ยกเลิก") : new Date(c.expiresAt) < new Date() ? (en?"expired":"หมดอายุ") : (en?"until ":"ถึง ")+String(c.expiresAt).slice(0,10)}</td>
       <td>${c.voidedAt ? "" : `<button class="btn" type="button" data-gift-void="${esc(c.code)}">${en?"Void":"ยกเลิก"}</button>`}</td></tr>`;
-    return `<div class="card"><h3>🚚 ${en?"Delivery priced by zone":"ค่าส่งตามโซน"}</h3>
+    const f = adminGrowth.features;
+    const qrCard = `<div class="card"><h3>${en?"PromptPay QR on the booking page":"QR PromptPay ตอนจอง"}</h3>
+      <p class="hint">${en?"Customers may upload their PromptPay QR instead of typing a Thai bank account for the deposit refund. The QR is checked on upload and becomes the customer's refund account once the booking is paid. Test first with your own booking at ajgamerental.com/?refundqr=1 (works while this is off), then turn it on.":"ลูกค้าอัปโหลดรูป QR PromptPay แทนการกรอกเลขบัญชีคืนค่าประกันได้ ระบบตรวจรูปตอนอัปโหลด และใช้เป็นบัญชีคืนเงินของลูกค้าหลังชำระเงิน ลองจองเองก่อนที่ ajgamerental.com/?refundqr=1 (ใช้ได้แม้ยังปิดอยู่) แล้วค่อยเปิด"}</p>
+      ${f ? `<label class="option-row"><input type="checkbox" id="refundQrEnabled" ${f.refundQrAtBooking?"checked":""}><b>${en?"Offer PromptPay QR upload to customers":"เปิดให้ลูกค้าอัปโหลด QR PromptPay ตอนจอง"}</b></label>
+      <button class="btn primary" id="saveBookingFeatures" type="button">${en?"Save":"บันทึก"}</button>` : `<p>${en?"Could not load. Reopen the tab to try again.":"โหลดไม่ได้ ปิดแล้วเปิดแท็บนี้ใหม่"}</p>`}</div>`;
+    return `${qrCard}<div class="card"><h3>🚚 ${en?"Delivery priced by zone":"ค่าส่งตามโซน"}</h3>
       <p class="hint">${en?"One round-trip price per distance from the shop, instead of the live Lalamove quote. A zone left at 0 keeps the live quote. Suggestions come from what trips really cost in the last 90 days.":"ราคาไป-กลับต่อระยะทางจากร้าน ใช้แทนราคา Lalamove สด โซนที่ใส่ 0 ใช้ราคาสดเหมือนเดิม ราคาแนะนำมาจากค่ารถจริง 90 วันล่าสุด"}</p>
       <label class="option-row"><input type="checkbox" id="zoneEnabled" ${z.policy.enabled?"checked":""}><b>${en?"Use zone prices on the website":"ใช้ราคาตามโซนบนเว็บ"}</b></label>
       <table class="admin-table"><tr><th>${en?"Distance":"ระยะทาง"}</th><th>${en?"Round trip ฿":"ไป-กลับ (บาท)"}</th><th></th></tr>${zoneRows}</table>
@@ -17082,6 +17263,10 @@ We apologize for the inconvenience and hope everyone stays safe.`
           giftCards:{enabled:byId("giftEnabled").checked, amounts, validityDays:Number(byId("giftDays").value)}};
         adminGrowth.growth = (await adminGrowthFetch("/api/admin/growth-programs", {method:"PUT", body:JSON.stringify(body)})).settings;
         adminGrowth.status = en ? "Settings saved" : "บันทึกแล้ว";
+      }else if(kind === "features"){
+        adminGrowth.features = (await adminGrowthFetch("/api/admin/booking-features", {method:"PUT", body:JSON.stringify({refundQrAtBooking:byId("refundQrEnabled").checked})})).settings;
+        bookingFeatures = {refundQrAtBooking: adminGrowth.features.refundQrAtBooking === true};
+        adminGrowth.status = en ? "Saved" : "บันทึกแล้ว";
       }else if(kind === "issue"){
         const result = await adminGrowthFetch("/api/admin/gift-cards", {method:"POST", body:JSON.stringify({amount:Number(byId("giftIssueAmount").value), buyer:byId("giftIssueBuyer").value})});
         adminGrowth.lastCard = result.card; adminGrowth.cards.unshift(result.card);
@@ -17098,6 +17283,7 @@ We apologize for the inconvenience and hope everyone stays safe.`
     const id = event.target?.id;
     if(id === "saveZones") void adminGrowthAction("zones");
     else if(id === "saveGrowth") void adminGrowthAction("growth");
+    else if(id === "saveBookingFeatures") void adminGrowthAction("features");
     else if(id === "issueGift") void adminGrowthAction("issue");
     else if(event.target?.dataset?.giftVoid) void adminGrowthAction("void", event.target.dataset.giftVoid);
   });
@@ -19359,6 +19545,12 @@ We apologize for the inconvenience and hope everyone stays safe.`
         setDemoNoContract(event.target.checked);
       }
       if(event.target.id === "demoRefundDeferred"){ demoProfile.refundDeferred = event.target.checked; saveDemoProfile({now:true}); renderDemoRefundSection(); renderStepActions(); }
+      if(event.target.name === "demoRefundMethod"){ demoProfile.refundMethod = event.target.value === "qr" ? "qr" : "bank"; saveDemoProfile(); renderDemoRefundSection(); renderStepActions(); }
+      if(event.target.id === "demoRefundQrFile"){
+        const file = event.target.files?.[0];
+        event.target.value = "";
+        if(file) void uploadDemoRefundQr(file);
+      }
       if(event.target.id === "demoRefundBank"){ demoProfile.refundBankId = event.target.value; clearDemoFieldError("demoRefundBank"); saveDemoProfile(); renderStepActions(); }
       if(event.target.id === "demoNoThaiBank"){ demoProfile.noThaiBankAccount = event.target.checked; saveDemoProfile(); renderDemoRefundSection(); renderStepActions(); }
       if(event.target.name === "demoWisePayout"){ demoAgreement.wise.payout = event.target.value; renderDemoRefundSection(); renderStepActions(); }
@@ -19562,6 +19754,22 @@ We apologize for the inconvenience and hope everyone stays safe.`
       if(contactEdit){ demoContactEditing = true; render(); byId(contactEdit.dataset.demoContactEdit)?.focus(); return; }
       if(targetId === "demoContactEdit"){ demoContactEditing = true; render(); byId("demoCustomerName")?.focus(); return; }
       if(targetId === "demoRefundEdit"){ demoRefundEditing = true; renderDemoRefundSection(); byId("demoRefundBank")?.focus(); return; }
+      // The PromptPay QR (19/12/2026): pick, remove, look at it large.
+      if(targetId === "demoRefundQrPick"){ byId("demoRefundQrFile")?.click(); return; }
+      if(targetId === "demoRefundQrRemove"){
+        Object.assign(demoAgreement.qr, {ref:"", promptpayId:"", promptpayLabel:"", preview:"", busy:false, error:""});
+        renderDemoRefundSection(); renderStepActions();
+        return;
+      }
+      if(targetId === "demoRefundQrThumb" && demoAgreement.qr.preview){
+        const zoom = document.createElement("div");
+        zoom.className = "demo-refund-qr-zoom";
+        zoom.setAttribute("role", "dialog");
+        zoom.innerHTML = `<img src="${esc(demoAgreement.qr.preview)}" alt="">`;
+        zoom.addEventListener("click", () => zoom.remove());
+        document.body.appendChild(zoom);
+        return;
+      }
       if(targetId === "demoConfirmFromDetails"){
         await confirmDemoOrder();
         return;
@@ -20203,6 +20411,7 @@ We apologize for the inconvenience and hope everyone stays safe.`
     loadReservationAmounts().catch(() => {});
     captureReferral();
     loadGrowthPrograms().catch(() => {});
+    loadBookingFeatures().catch(() => {});
     loadPricingPolicy().catch(error => console.warn("Pricing policy unavailable",error));
     loadDeviceRegistry().catch(error => console.warn("Device registry unavailable",error));
     loadRentalPromotions().catch(error => console.warn("Rental promotions unavailable",error));

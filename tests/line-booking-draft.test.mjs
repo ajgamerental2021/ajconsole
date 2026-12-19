@@ -25,7 +25,8 @@ for (const language of ['th', 'en']) {
     let serverDraft;
     const context = {
       state:{lang:language,calc:{...originalCalc}}, demoProfile:{...originalProfile},
-      demoAgreement:{account:'1234567890',wise:{payout:'bank',wiseEmail:'wise@example.com',wiseAccountNumber:'987654321'}},
+      demoAgreement:{account:'1234567890',wise:{payout:'bank',wiseEmail:'wise@example.com',wiseAccountNumber:'987654321'},
+        qr:{ref:`q42.${'A'.repeat(32)}`,promptpayId:'0812345678',promptpayLabel:'081-234-5678',preview:'data:image/jpeg;base64,AAAA'}},
       demoReturningBankName:'Bank A',demoReturningBaseline:'verified-customer',demoContactFromLine:true,
       DEMO_PROFILE_FIELDS:profileFields, URL, CONFIG:{contractWebUrl:'https://bot.example.com'},
       sessionStorage:{setItem:(key,value)=>saved.set(key,value),getItem:key=>saved.get(key)||null,removeItem:key=>saved.delete(key)},
@@ -50,11 +51,14 @@ for (const language of ['th', 'en']) {
     assert.equal(serverDraft.calc.reviewFacebook,true);
     assert.equal(serverDraft.profile.deliveryInstructions,'Gate 2');
     assert.equal(serverDraft.refund.account,'1234567890');
+    // The PromptPay QR goes as its reference and number, never the picture (19/12/2026).
+    assert.deepEqual(serverDraft.refund.qr,{ref:`q42.${'A'.repeat(32)}`,promptpayId:'0812345678',promptpayLabel:'081-234-5678'});
+    assert.equal(JSON.stringify(serverDraft).includes('data:image'),false);
     assert.equal(JSON.stringify(serverDraft).includes('identityNumber'),false);
     // The special rate goes with the draft to the new tab (21/11/2026).
     assert.equal(serverDraft.specialToken,'SPECIALtoken123456');
     context.specialRate.token='';
-    context.state.calc={step:1};context.demoProfile={};context.demoAgreement.account='';context.demoAgreement.wise={payout:'bank',wiseEmail:'',wiseAccountNumber:''};
+    context.state.calc={step:1};context.demoProfile={};context.demoAgreement.account='';context.demoAgreement.wise={payout:'bank',wiseEmail:'',wiseAccountNumber:''};context.demoAgreement.qr={ref:'',promptpayId:'',promptpayLabel:'',preview:''};
     context.api.setReturn({id:'i'.repeat(43),key:'r'.repeat(43)});
     assert.equal(await context.api.restoreLineBookingDraft(),true);
     assert.equal(context.specialRate.token,'SPECIALtoken123456');
@@ -65,6 +69,8 @@ for (const language of ['th', 'en']) {
       assert.deepEqual(JSON.parse(JSON.stringify(context.demoProfile[key])),originalProfile[key],key);
     assert.equal(context.demoAgreement.account,'1234567890');
     assert.equal(context.demoAgreement.wise.wiseEmail,'wise@example.com');
+    assert.equal(context.demoAgreement.qr.ref,`q42.${'A'.repeat(32)}`);
+    assert.equal(context.demoAgreement.qr.promptpayLabel,'081-234-5678');
     assert.equal(saved.size,0);
   });
 }
