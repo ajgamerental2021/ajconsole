@@ -1,3 +1,7 @@
+## Card language ticks on bookings; staff-added returning customers; past customer added
+
+Live on backend; web app rebuilding on Render. Card-language tick not yet used on a real booking.
+
 ## Dispatch: out of the motorcycle area always goes by car
 
 Live on backend (works even with the old web bundle). Not yet tried on a real out-of-area job.
