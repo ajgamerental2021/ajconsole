@@ -1,3 +1,7 @@
+## Customer link without booking; identity box; PromptPay QR at booking (switch off)
+
+All live. QR at booking switch OFF until the owner tests a real booking at ajgamerental.com/?refundqr=1 and turns it on in Admin → Growth. index-depth-demo.html not updated (noindex demo).
+
 ## Card language ticks on bookings; staff-added returning customers; past customer added
 
 Live on backend; web app rebuilding on Render. Card-language tick not yet used on a real booking.
