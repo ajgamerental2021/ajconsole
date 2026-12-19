@@ -175,7 +175,7 @@
       perDay: 'วัน', perWeek: 'สัปดาห์', perMonth: '30 วัน', dayUnit: 'วัน', weekTier: 'เรทรายสัปดาห์', monthTier: 'เรทรายเดือน',
       minDays: 'เช่าขั้นต่ำ 3 วัน', needDevice: 'เลือกเครื่องก่อน', needMaps: 'ใส่ลิงก์ Google Maps หรือพิมพ์ชื่อสถานที่ก่อน',
       needPin: 'หาสถานที่นี้ไม่เจอ ลองพิมพ์ให้ละเอียดขึ้น เช่น ชื่อคอนโด + เขต หรือกด 📍 ใช้ตำแหน่งปัจจุบัน',
-      quoteFail: 'คำนวณค่าส่งไม่สำเร็จ ลองใหม่อีกครั้ง', tooMany: 'คำนวณค่าส่งถี่เกินไป กรุณารอสักครู่แล้วลองใหม่', catalogueFail: 'โหลดรายการเครื่องไม่สำเร็จ รีเฟรชหน้าอีกครั้ง',
+      quoteFail: 'คำนวณค่าส่งไม่สำเร็จ ลองใหม่อีกครั้ง', outOfArea: 'จุดนี้อยู่นอกพื้นที่ที่ Lalamove ส่งได้ (ทั้งรถยนต์และมอเตอร์ไซค์) กรุณาทักร้านทาง LINE เพื่อสอบถามการจัดส่ง', tooMany: 'คำนวณค่าส่งถี่เกินไป กรุณารอสักครู่แล้วลองใหม่', catalogueFail: 'โหลดรายการเครื่องไม่สำเร็จ รีเฟรชหน้าอีกครั้ง',
       note: 'ราคาโดยประมาณ รวมโปรโมชั่นที่เลือกแล้ว แต่ยังไม่รวมส่วนลดลูกค้าเก่าและส่วนลดรีวิว และยังไม่ได้เช็คคิวว่าง ค่าส่งเป็นราคาตอนนี้ อาจเปลี่ยนตามเวลาที่จองจริง',
       // The discounts are claimed where they can be checked, on the booking
       // page; here they are only named, so the price shown is never lower
@@ -205,7 +205,7 @@
       perDay: 'day', perWeek: 'week', perMonth: '30 days', dayUnit: 'days', weekTier: 'weekly rate', monthTier: 'monthly rate',
       minDays: 'The minimum rental is 3 days.', needDevice: 'Choose the equipment first.', needMaps: 'Paste a Google Maps link or type a place first.',
       needPin: 'We could not find that place. Type it in more detail, such as the building name and district, or use 📍 your current location.',
-      quoteFail: 'The delivery fee could not be calculated. Please try again.', tooMany: 'Too many delivery checks. Please wait a moment and try again.', catalogueFail: 'The equipment list could not be loaded. Please refresh.',
+      quoteFail: 'The delivery fee could not be calculated. Please try again.', outOfArea: 'This place is outside the area Lalamove delivers to (by car or motorcycle). Please message AJ on LINE about delivery.', tooMany: 'Too many delivery checks. Please wait a moment and try again.', catalogueFail: 'The equipment list could not be loaded. Please refresh.',
       note: 'An estimate including the selected promotion. Returning-customer and review discounts are not included, and the queue is not checked. The delivery fee is today\'s price and may change by the time of booking.',
       perks: '🎁 Returning customers save 10% · reviews save more — claim them when you book',
       readyOn: 'Available from', notReady: 'Currently unavailable', queueClosed: 'Queue closed during this period',
@@ -606,8 +606,8 @@
       if (res.ok && data.ok && data.quote) { quote = data.quote; render(); track('quick_quote_calculated', { auto: options.auto ? '1' : '' }); }
       else {
         lastQuoteKey = '';
-        var reason = data.error === 'delivery_location_unresolved' ? 'needs_pin' : (res.status === 429 ? 'too_many' : 'failed');
-        showQuoteError(reason === 'needs_pin' ? t('needPin') : reason === 'too_many' ? t('tooMany') : t('quoteFail'));
+        var reason = data.error === 'delivery_location_unresolved' ? 'needs_pin' : data.error === 'delivery_out_of_area' ? 'out_of_area' : (res.status === 429 ? 'too_many' : 'failed');
+        showQuoteError(reason === 'needs_pin' ? t('needPin') : reason === 'out_of_area' ? t('outOfArea') : reason === 'too_many' ? t('tooMany') : t('quoteFail'));
         track('quick_quote_delivery_failed', { reason: reason });
       }
     } catch (e) {
