@@ -1,3 +1,7 @@
+## Weekly audit 20/12; evidence popup + save all photos
+
+Live. Next audit 27/12 from the SHAs in the 20/12 report. Save-all not yet tried on a real iPhone.
+
 ## Customer link without booking; identity box; PromptPay QR at booking (switch off)
 
 All live. QR at booking switch OFF until the owner tests a real booking at ajgamerental.com/?refundqr=1 and turns it on in Admin → Growth. index-depth-demo.html not updated (noindex demo).
