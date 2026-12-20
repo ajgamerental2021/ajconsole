@@ -1,3 +1,7 @@
+## Trip page: AJ padlock how-to video buttons
+
+Done and live. trip-pay-first pass, lalamove-dispatch 520 pass. Open question to owner: delivery page has both buttons; switch to lock-only if preferred.
+
 ## Padlocks: AJ how-to video button and clearer return steps
 
 Done and live. Tests: my-rental-link 374, delivery-card 103, return-day-card 81, line-flex-fit pass. WhatsApp Meta templates unchanged (fixed text); WhatsApp renters see it in My rental.
