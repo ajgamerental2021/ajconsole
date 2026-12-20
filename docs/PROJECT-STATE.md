@@ -1,3 +1,7 @@
+## Customers: 'ลูกค้าเสี่ยง' tick and red badge on names
+
+Live. Not checked visually in the browser (staff app needs login). Badge also shows job flags (late return etc.).
+
 ## Identity check lasts a year (old agreements too) + shop renewal for open rentals
 
 Live. Verified live: customer from 20/12 lookup now 'expired' (form 30/12/2024, valid until 30/12/2025). Renewal only before delivery. Residual: server trusts page masterAgreementStatus at booking submit (pre-existing).
