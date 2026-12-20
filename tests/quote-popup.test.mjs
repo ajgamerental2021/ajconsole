@@ -1,9 +1,10 @@
+import { lightSource } from './helpers/light-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-const quote = readFileSync(new URL('../quote/index.html', import.meta.url), 'utf8');
+const html = lightSource(readFileSync(new URL('../index.html', import.meta.url), 'utf8'));
+const quote = lightSource(readFileSync(new URL('../quote/index.html', import.meta.url), 'utf8'));
 
 test('two ways in: the menu, and step 1 beside the rental steps (TH/EN)', () => {
   assert.match(html, /\["quote", "calculator", tr\("quoteBtn"\)\], \["prices"/);

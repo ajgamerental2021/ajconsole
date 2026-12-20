@@ -1,3 +1,4 @@
+import { lightSource } from './helpers/light-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
@@ -8,7 +9,7 @@ import vm from 'node:vm';
 // amount"; "ตรวจสอบข้อมูล" takes the renter to the field; dividers between
 // the devices and the two review sections; the rental steps rewritten.
 
-const source = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const source = lightSource(readFileSync(new URL('../index.html', import.meta.url), 'utf8'));
 function fn(name) {
   const start = source.search(new RegExp(`\\n  (?:async )?function ${name}\\(`));
   assert.ok(start >= 0, `${name} exists`);

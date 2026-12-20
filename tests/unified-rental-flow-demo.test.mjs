@@ -1,8 +1,9 @@
+import { lightSource } from './helpers/light-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = lightSource(fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'));
 const entry = fs.readFileSync(new URL('../rental-flow-demo.html', import.meta.url), 'utf8');
 
 test('all public bookings use the staged-agreement flow, including legacy links', () => {

@@ -1,8 +1,9 @@
+import { lightSource } from './helpers/light-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = lightSource(readFileSync(new URL('../index.html', import.meta.url), 'utf8'));
 
 test('no verification chosen: a green button offers verification for the normal deposit', () => {
   assert.match(html, /id="demoVerifyForDeposit" type="button">\$\{en \? `Verify your identity to lower the deposit to \$\{money\(deposits\.normal\)\}` : `ยืนยันตัวตนเพื่อลดค่าประกันเป็น \$\{money\(deposits\.normal\)\}`\}/);
