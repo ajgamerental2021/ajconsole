@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
@@ -100,4 +101,18 @@ test('dark semantic pairs meet AA and print stays light', () => {
     assert.ok((lighter+.05)/(darker+.05)>=4.5, text + ' on ' + bg);
   }
   assert.match(css, /@media print\s*\{\s*:root\s*\{\s*color-scheme: light !important/);
+});
+
+// Retain the original literals as fallbacks, with new colors coming from the token sheet.
+test('migrated website pages introduce no hardcoded colors', t => {
+  const root = new URL('../', import.meta.url);
+  const revision = '1b1665a';
+  try { execFileSync('git', ['cat-file', '-e', `${revision}^{commit}`], { cwd: root, stdio: 'ignore' }); }
+  catch { return t.skip('The screenshot baseline is outside this checkout.'); }
+  for (const path of ['index.html', 'quote/index.html', 'my-rental/index.html', 'admin/index.html']) {
+    const baseline = execFileSync('git', ['show', `${revision}:${path}`], { cwd: root, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 });
+    const current = readFileSync(new URL(path, root), 'utf8');
+    const colors = source => (source.match(/#[\da-f]{3,8}\b|rgba?\(\s*\d[^)]+\)/gi) ?? []).sort();
+    assert.deepEqual(colors(current), colors(baseline), path);
+  }
 });

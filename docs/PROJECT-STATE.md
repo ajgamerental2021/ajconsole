@@ -1,3 +1,9 @@
+## Dark appearance preview — 21/12/2026
+
+- The website starts in light and the Thai/English top menu offers Light, Dark and System after the booking API enables `darkTheme` and verifies an admin session. The device preference is local. `BOOKING_DARK_THEME_ENABLED` defaults to false. The pages fall back to light on an unavailable flag and apply an off response at once. Open pages check the flag every ten seconds and recheck on return to the page.
+- Shared tokens cover the booking site, Quick Quote, rental catalogue, and the My Rental and admin entry pages. Print uses light styles. The bot and Delivery App still generate customer cards, emails, PDFs and signed customer pages with their established styles.
+- Playwright used fixtures for both languages at 390 and 1280 pixels. Booking steps 1 through 3, customer verification and payment found no dark color-contrast violations. The legacy light findings matched their baseline. Strict pixel equality still has intermittent exceptions at antialiased edges in Chrome. The same Chrome run comparing the baseline to itself also showed edge differences with identical computed styles. Source, 574 passing tests and captures are ready for review. The theme commits are local and the flags remain off.
+
 ## Finance 'รับคืนแล้ว รอโอนคืน' tile + code-wide review
 
 Tile live. Review findings reported to owner; nothing removed yet (awaiting decision). Live switch check: refundQrAtBooking ON, referral/giftCards OFF.
