@@ -1,3 +1,7 @@
+## Trip page: unlock video on delivery, lock video on pickup
+
+Done and live; trip-pay-first pass.
+
 ## Trip page: AJ padlock how-to video buttons
 
 Done and live. trip-pay-first pass, lalamove-dispatch 520 pass. Open question to owner: delivery page has both buttons; switch to lock-only if preferred.
