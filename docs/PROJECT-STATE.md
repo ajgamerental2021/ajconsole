@@ -1,3 +1,7 @@
+## Padlocks: AJ how-to video button and clearer return steps
+
+Done and live. Tests: my-rental-link 374, delivery-card 103, return-day-card 81, line-flex-fit pass. WhatsApp Meta templates unchanged (fixed text); WhatsApp renters see it in My rental.
+
 ## Weekly audit 20/12; evidence popup + save all photos
 
 Live. Next audit 27/12 from the SHAs in the 20/12 report. Save-all not yet tried on a real iPhone.
