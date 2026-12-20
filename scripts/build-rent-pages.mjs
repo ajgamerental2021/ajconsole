@@ -69,6 +69,9 @@ export function page(model, lang) {
   return `<!doctype html>
 <html lang="${lang}">
 <head>
+<meta name="color-scheme" content="light">
+<script>document.documentElement.dataset.theme="light";document.documentElement.dataset.ajPage="subpage";</script>
+<script src="/assets/appearance.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
@@ -82,7 +85,7 @@ export function page(model, lang) {
 <meta property="og:url" content="${SITE}${path}">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 <style>
-:root{--ink:#14213d;--muted:#5b6472;--accent:#e63946;--card:#fff;--bg:#f6f7fb}
+:root{--ink:var(--aj-text, #14213d);--muted:var(--aj-text2, #5b6472);--accent:var(--aj-accent-solid, #e63946);--card:var(--aj-surface, #fff);--bg:var(--aj-bg, #f6f7fb)}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Sarabun",sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
 main{max-width:720px;margin:0 auto;padding:24px 16px 48px}h1{font-size:28px;line-height:1.25;margin:8px 0 12px}
 .lead{font-size:17px;color:var(--muted)}.price{font-size:18px;font-weight:700;margin:16px 0}
@@ -90,6 +93,7 @@ main{max-width:720px;margin:0 auto;padding:24px 16px 48px}h1{font-size:28px;line
 section{background:var(--card);border-radius:14px;padding:16px 18px;margin:14px 0}h2{font-size:19px;margin:0 0 8px}
 dt{font-weight:700;margin-top:10px}dd{margin:2px 0 0;color:var(--muted)}nav a{color:var(--muted);font-size:14px}
 </style>
+<link rel="stylesheet" href="/assets/appearance.css">
 </head>
 <body>
 <main>
@@ -146,6 +150,9 @@ export function hub(lang) {
   return `<!doctype html>
 <html lang="${lang}">
 <head>
+<meta name="color-scheme" content="light">
+<script>document.documentElement.dataset.theme="light";document.documentElement.dataset.ajPage="subpage";</script>
+<script src="/assets/appearance.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
@@ -154,7 +161,8 @@ export function hub(lang) {
 <link rel="alternate" hreflang="${lang}" href="${SITE}${path}">
 <link rel="alternate" hreflang="${en ? 'th' : 'en'}" href="${SITE}${en ? '/rent/' : '/en/rent/'}">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
-<style>body{margin:0;font-family:system-ui,-apple-system,"Sarabun",sans-serif;color:#14213d;background:#f6f7fb;line-height:1.6}main{max-width:720px;margin:0 auto;padding:24px 16px 48px}h1{font-size:28px}ul{padding-left:20px}li{margin:6px 0}a{color:#14213d}nav a{color:#5b6472;font-size:14px}</style>
+<style>body{margin:0;font-family:system-ui,-apple-system,"Sarabun",sans-serif;color:var(--aj-text, #14213d);background:var(--aj-bg, #f6f7fb);line-height:1.6}main{max-width:720px;margin:0 auto;padding:24px 16px 48px}h1{font-size:28px}ul{padding-left:20px}li{margin:6px 0}a{color:var(--aj-text, #14213d)}nav a{color:var(--aj-text2, #5b6472);font-size:14px}</style>
+<link rel="stylesheet" href="/assets/appearance.css">
 </head>
 <body>
 <main>
