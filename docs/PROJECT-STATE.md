@@ -1,3 +1,7 @@
+## Finance 'รับคืนแล้ว รอโอนคืน' tile + code-wide review
+
+Tile live. Review findings reported to owner; nothing removed yet (awaiting decision). Live switch check: refundQrAtBooking ON, referral/giftCards OFF.
+
 ## Customers: 'ลูกค้าเสี่ยง' tick and red badge on names
 
 Live. Not checked visually in the browser (staff app needs login). Badge also shows job flags (late return etc.).
