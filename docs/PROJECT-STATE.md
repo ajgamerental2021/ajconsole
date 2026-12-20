@@ -1,3 +1,7 @@
+## Finance: deposit not yet returned = rentals out now
+
+Done and live. Not verified against production numbers (admin-only endpoint). Returned-but-not-yet-refunded rentals are excluded per owner rule.
+
 ## Trip page: unlock video on delivery, lock video on pickup
 
 Done and live; trip-pay-first pass.
