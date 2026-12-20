@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const page = fs.readFileSync(new URL('../my-rental/index.html', import.meta.url), 'utf8');
-const script = page.match(/<script>([\s\S]*?)<\/script>/)?.[1];
+const script = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1]).find(code => code.includes('location.replace'));
 assert.ok(script, 'the website bridge has a script');
 
 function open(search) {
