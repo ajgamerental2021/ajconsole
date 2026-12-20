@@ -1,9 +1,10 @@
+import { lightSource } from './helpers/light-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const page = readFileSync(new URL('../quote/index.html', import.meta.url), 'utf8');
+const page = lightSource(readFileSync(new URL('../quote/index.html', import.meta.url), 'utf8'));
 
 test('the quick quote lives on the booking site at /quote/, calling the Bot for the live parts', () => {
   assert.match(page, /var API = 'https:\/\/aj-line-oa-bot\.onrender\.com';/);
