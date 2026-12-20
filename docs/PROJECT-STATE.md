@@ -1,3 +1,7 @@
+## Returning-customer discount: recorded reason and evidence in the staff app
+
+Live. Reason only for bookings made from now on; older ones show 'ไม่มีบันทึก'. Frontend box needs app update. Customer lookup 20/12 (name+phone given by owner): web check matched via Delivery App Customers tab, no confirmed web booking, no Contracts-tab agreement; legacy_verified agreement.
+
 ## Finance: deposit not yet returned = rentals out now
 
 Done and live. Not verified against production numbers (admin-only endpoint). Returned-but-not-yet-refunded rentals are excluded per owner rule.
