@@ -1,3 +1,7 @@
+## Beam mark in the admin dark preview
+
+- The footer uses a white backing behind the original Beam mark in the dark preview. Light mode uses the same artwork and dimensions as before. Checked both appearances on Thai mobile and English desktop with fixtures.
+
 ## Dark preview contrast in the booking site
 
 - The admin preview now uses readable colors for the menu panel titles, device names, included-games badges, no-ID deposit lists, locked booking steps and device selects. The contrast rules apply only in the dark theme.
