@@ -112,6 +112,7 @@ test('dark semantic pairs meet AA and print stays light', () => {
     ['on-solid','primary-solid'],
     ['on-solid','accent-solid'], ['on-solid','ok-solid'], ['on-solid','warn-solid'], ['on-solid','danger-solid'],
     ['warn','warn-soft'],['danger','danger-soft'],['ok','ok-soft'],['info','info-soft'],
+    ['purple','purple-soft'],['text','ok-soft'],['text','info-soft'],['text','purple-soft'],['text3','surface'],
   ]) {
     const toRGB = token => palette(token).replace(/^#([\da-f]{3})$/,(_, digits)=>'#'+[...digits].map(x=>x+x).join(''));
     const [lighter,darker] = [luminance(toRGB(text)),luminance(toRGB(bg))].sort((a,b)=>b-a);

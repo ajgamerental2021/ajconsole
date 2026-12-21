@@ -1,3 +1,8 @@
+## Dark preview contrast in the booking site
+
+- The admin preview now uses readable colors for the menu panel titles, device names, included-games badges, no-ID deposit lists, locked booking steps and device selects. The contrast rules apply only in the dark theme.
+- Tested the populated preview in Thai and English at 390 and 1280 pixels. The affected text measured at least 7:1 and axe-core found no contrast issues in those elements. The public booking site still loads light.
+
 ## Website theme is an admin-only preview
 
 - Only the home page at `/?admin=1` with a verified admin session can apply dark mode. The menu provides one light/dark switch and remembers the choice per device. The public site and Delivery App remain light during this preview.
