@@ -1,3 +1,9 @@
+## Website theme is an admin-only preview
+
+- Only the home page at `/?admin=1` with a verified admin session can apply dark mode. The menu provides one light/dark switch and remembers the choice per device. The public site and Delivery App remain light during this preview.
+- At `/?admin=1`, open Admin and choose Settings to allow the preview. The menu links to the setting while it is off. The authenticated Bot API saves the setting under `website-admin-theme`. The shop can disable it there and `BOOKING_DARK_THEME_ENABLED=false` also overrides it if set in Render. Public booking features always report `darkTheme:false` to protect older public tabs.
+- Verified the permission switch, per-device preference, sign-in and exact URL restriction, server-off fallback, Thai mobile and English desktop using fixtures. Publishing the changes leaves the server setting off for the owner to turn on.
+
 ## Dark appearance preview — 21/12/2026
 
 - The website starts in light and the Thai/English top menu shows Light, Dark and System for a verified admin session. While the server flag is off, the controls remain visible as disabled with a Thai or English status. The device preference is local. `BOOKING_DARK_THEME_ENABLED` defaults to false. The pages fall back to light on an unavailable flag and apply an off response at once. Open pages check the flag every ten seconds and recheck on return to the page.

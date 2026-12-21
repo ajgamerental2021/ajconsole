@@ -89,10 +89,24 @@
     accent-color: var(--aj-primary);
   }
 
-  :root[data-theme="dark"] [data-appearance-mode][aria-checked="true"] {
-    color: var(--aj-primary);
-    background: var(--aj-info-soft);
+  .site-menu .site-theme-toggle { justify-content: space-between; }
+  .site-theme-track {
+    position: relative;
+    flex: 0 0 36px;
+    height: 21px;
+    border-radius: 12px;
+    background: var(--aj-border2, #667085);
   }
+  .site-theme-track::after {
+    content: '';
+    position: absolute;
+    inset: 3px auto 3px 3px;
+    width: 15px;
+    border-radius: 50%;
+    background: var(--aj-on-solid, #fff);
+  }
+  .site-theme-toggle[aria-checked="true"] .site-theme-track { background: var(--aj-primary-solid, #215c9f); }
+  .site-theme-toggle[aria-checked="true"] .site-theme-track::after { left: 18px; }
 
   :root[data-theme="dark"] :where(input, textarea)::placeholder {
     color: var(--aj-placeholder);

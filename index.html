@@ -3,7 +3,7 @@
 <head>
 <meta name="color-scheme" content="light">
 <script>document.documentElement.dataset.theme="light";document.documentElement.dataset.ajPage="home";</script>
-<script src="/assets/appearance.js"></script>
+<script src="/assets/appearance.js?v=admin-toggle-1"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <script>
@@ -1668,7 +1668,7 @@ body{background:var(--aj-surface, #f7f8fa)}
 <style>html.boot-hub #homeSections,html.boot-hub #consoles,html.boot-hub #calculator,html.boot-hub #bookingExtrasToggle,html.boot-hub #faqSection{display:none!important}</style>
 <script>(function(){try{var q=new URLSearchParams(location.search),k=["consoleId","console","device","deviceId","s","e","rentalStart","rentalEnd","days","viewMsg","bookingCode","rentalCode","go","booking","pay","special"];
 if(k.some(function(x){return q.has(x);}))return;if(location.hash&&location.hash!=="#admin")return;document.documentElement.classList.add("boot-hub");setTimeout(function(){document.documentElement.classList.remove("boot-hub");},15000);}catch(e){}})();</script>
-<link rel="stylesheet" href="/assets/appearance.css">
+<link rel="stylesheet" href="/assets/appearance.css?v=admin-toggle-1">
 </head>
 <body>
 <nav>
@@ -2741,7 +2741,7 @@ You may ask to access, correct, object to, restrict or delete your data, or with
 
   const I18N = {
     th:{
-      themeLabel:"ธีม", themeLight:"สว่าง", themeDark:"มืด", themeSystem:"ตามระบบ", themeUnavailable:"การเลือกธีมยังปิดอยู่ ระบบใช้ธีมสว่าง",
+      themeLabel:"ธีมมืด", themeSettings:"ตั้งค่าธีม", themePreview:"อนุญาตธีมมืดในหน้าแอดมิน", themePreviewOn:"เปิดใช้ธีมมืดในหน้าแอดมิน", themePreviewOff:"ปิดใช้ธีมมืดในหน้าแอดมิน", themePreviewHelp:"เมื่ออนุญาตแล้ว แอดมินสลับธีมได้จากเมนูในหน้านี้", themeLocked:"สวิตช์ฝั่งเซิร์ฟเวอร์ปิดอยู่", themeSaveFailed:"บันทึกการตั้งค่าธีมไม่สำเร็จ",
       heroSlideLabel:"แสดงแบนเนอร์ {number} จาก {total}", heroSameImage:"ใช้รูปเดียวกันทั้งสองภาษา", heroImageTh:"รูปภาษาไทย", heroImageEn:"รูปภาษาอังกฤษ", heroImageShared:"รูปสำหรับทั้งสองภาษา", heroAddEnglish:"อัปโหลดรูปภาษาอังกฤษ", heroReplaceImage:"เปลี่ยนรูป", heroNeedsEnglish:"อัปโหลดรูปภาษาอังกฤษสำหรับแบนเนอร์หมายเลข {number}",
       heroLink:"URL ปลายทางเมื่อกดรูป (ไม่บังคับ)", heroLinkHelp:"ใส่ URL แบบ https:// หรือเส้นทางในเว็บ เช่น /?booking=1", heroLinkInvalid:"ตรวจ URL ปลายทางของแบนเนอร์หมายเลข {number}", heroImageLoading:"กำลังโหลดรูป…", heroImageError:"โหลดรูปไม่ได้", heroSaving:"กำลังเผยแพร่แบนเนอร์…", heroEnabledSaved:"เผยแพร่แล้ว · Carousel เปิดอยู่", heroDisabledSaved:"บันทึกแล้ว · Carousel ปิดอยู่", heroNeedsImage:"อัปโหลดอย่างน้อย 1 รูปก่อนเปิด Carousel",
       heroCarousel:"ภาพแบนเนอร์หน้าแรก", heroEnable:"เปิด Carousel หน้าแรก", heroSeconds:"เวลาต่อรูป (วินาที)", heroUpload:"อัปโหลดรูปเพื่อเพิ่มแบนเนอร์", heroSpecs:"แนะนำ 1600 × 800 พิกเซล (2:1) เพื่อให้เต็มกรอบ ภาพสัดส่วนอื่นจะแสดงครบทั้งรูป รองรับ JPG, PNG และ WebP ค่าเริ่มต้น 5 วินาทีต่อรูป ปรับได้ 3–60 วินาที", heroEmpty:"ยังไม่มีรูปแบนเนอร์", heroNeedsSync:"ตั้งค่า GitHub Gist Token ในแท็บ Sync ก่อนอัปโหลด", heroInvalid:"ใช้ไฟล์ JPG, PNG หรือ WebP ขนาดไม่เกิน 20 MB", heroFailed:"อัปโหลดหรือบันทึกแบนเนอร์ไม่สำเร็จ กรุณาลองใหม่", heroSaved:"เผยแพร่แบนเนอร์แล้ว", heroUploaded:"อัปโหลดรูปแล้ว กดบันทึกแบนเนอร์เพื่อเผยแพร่", heroSave:"บันทึกแบนเนอร์", heroUploadBusy:"กำลังอัปโหลด…", heroAltTh:"คำอธิบายรูป ไทย", heroAltEn:"คำอธิบายรูป อังกฤษ", heroUp:"เลื่อนขึ้น", heroDown:"เลื่อนลง", heroDefaultAlt:"แบนเนอร์ AJ เช่าเครื่องเกม",
@@ -2939,7 +2939,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       faqTitle:"คำถามที่พบบ่อย", faqExpand:"ดูคำถามทั้งหมด", faqCollapse:"ย่อคำถาม", adminLogin:"เข้าสู่ระบบ Admin", adminUser:"ผู้ใช้", adminPassword:"รหัสผ่าน", adminSubmit:"เข้าสู่ระบบ", adminPasskeyLogin:"เข้าสู่ระบบด้วย Passkey", adminRemember:"จดจำการเข้าสู่ระบบบนเครื่องนี้ 30 วัน", adminSignOut:"ออกจากระบบ", adminSignedOut:"ออกจากระบบเครื่องนี้แล้ว", adminPasskeyRegister:"เพิ่ม Passkey", adminBroadcast:"AJ LINE Broadcast", adminPasskeyLabel:"ชื่อ Passkey เช่น MacBook หรือ iPhone", adminPasskeySaved:"เพิ่ม Passkey เรียบร้อยแล้ว", adminPasskeyFailed:"ไม่สามารถใช้ Passkey ได้ กรุณาลองใหม่หรือใช้รหัสผ่าน", wrongPassword:"ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง", rentalCode:"รหัสการเช่า", temporaryRentalCode:"รหัสรายการชั่วคราว", save:"บันทึก", add:"เพิ่ม", edit:"แก้ไข", delete:"ลบ", sync:"Sync", pull:"Pull", push:"Push"
     },
     en:{
-      themeLabel:"Appearance", themeLight:"Light", themeDark:"Dark", themeSystem:"System", themeUnavailable:"Theme selection is off. Light mode is active.",
+      themeLabel:"Dark theme", themeSettings:"Theme settings", themePreview:"Allow dark theme on the admin page", themePreviewOn:"Enable dark theme on the admin page", themePreviewOff:"Disable dark theme on the admin page", themePreviewHelp:"Once enabled, admins can switch themes from the menu on this page.", themeLocked:"The server switch is off.", themeSaveFailed:"Could not save the theme setting.",
       heroSlideLabel:"Show banner {number} of {total}", heroSameImage:"Use the same image for both languages", heroImageTh:"Thai image", heroImageEn:"English image", heroImageShared:"Image for both languages", heroAddEnglish:"Upload English image", heroReplaceImage:"Replace image", heroNeedsEnglish:"Upload an English image for banner {number}",
       heroLink:"Destination URL when clicked (optional)", heroLinkHelp:"Enter an https:// URL or a site path such as /?booking=1", heroLinkInvalid:"Check the destination URL for banner {number}", heroImageLoading:"Loading image…", heroImageError:"Image could not be loaded", heroSaving:"Publishing banners…", heroEnabledSaved:"Published · Carousel is on", heroDisabledSaved:"Saved · Carousel is off", heroNeedsImage:"Upload at least one image before enabling the carousel",
       heroCarousel:"Homepage banners", heroEnable:"Enable homepage carousel", heroSeconds:"Seconds per slide", heroUpload:"Upload images to add banners", heroSpecs:"Use 1600 × 800 px (2:1) to fill the frame. Other proportions fit without cropping. JPG, PNG and WebP supported. Default 5 seconds per slide, adjustable from 3–60 seconds.", heroEmpty:"No banner images yet", heroNeedsSync:"Set the GitHub Gist token in Sync before uploading", heroInvalid:"Use a JPG, PNG or WebP image up to 20 MB", heroFailed:"Could not upload or save the banners. Please try again.", heroSaved:"Banners published", heroUploaded:"Images uploaded. Save banners to publish.", heroSave:"Save banners", heroUploadBusy:"Uploading…", heroAltTh:"Thai image description", heroAltEn:"English image description", heroUp:"Move up", heroDown:"Move down", heroDefaultAlt:"AJ Game Rental banner",
@@ -14849,7 +14849,10 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     const menuActions = [["book", "gamepad", tr("menuBookRental")], ["quote", "calculator", tr("quoteBtn")], ["prices", "tag", en ? "Rental prices" : "ราคาเช่า"], ["games", "gamepad", en ? "Game list" : "รายการเกม"], ["steps", "steps", en ? "How to rent" : "วิธีเช่า"], ["myRental", "receipt", en ? "My rental" : "คิวเช่าของฉัน"], ["faq", "help", tr("beforeRentFaq")]]
       .map(([action, iconName, label]) => `<button class="site-info-link${action === "book" ? " site-menu-book" : action === "quote" ? " site-menu-quote" : ""}" type="button" role="menuitem" data-menu-action="${action}">${icon(iconName, "site-menu-ico")}<span>${esc(label)}</span></button>`).join("");
     const appearance = window.AJAppearance?.state;
-    const themeItems = appearance?.showControls ? `<span class="site-menu-divider" role="separator"></span><div role="group" aria-label="${tr("themeLabel")}">${[["light","themeLight"],["dark","themeDark"],["system","themeSystem"]].map(([mode,key]) => `<button type="button" class="site-info-link" role="menuitemradio" aria-checked="${appearance.mode === mode}" data-appearance-mode="${mode}"${appearance.canChoose ? "" : " disabled"}>${tr(key)}</button>`).join("")}${appearance.canChoose ? "" : `<span class="site-info-link" role="status">${tr("themeUnavailable")}</span>`}</div>` : "";
+    const themeItems = appearance?.showControls ? `<span class="site-menu-divider" role="separator"></span>
+      <button type="button" class="site-info-link site-theme-toggle" role="switch" aria-checked="${appearance.dark}" data-appearance-toggle${appearance.canChoose ? "" : " disabled"}>
+        <span>${tr("themeLabel")}</span><span class="site-theme-track" aria-hidden="true"></span>
+      </button>${appearance.canChoose ? "" : `<button type="button" class="site-info-link" data-appearance-settings>${tr("themeSettings")}</button>`}` : "";
     $$('[data-info-links]').forEach(host => {
       host.innerHTML = host.id === "siteMenuList" ? `${menuActions}<span class="site-menu-divider" role="separator"></span>${menuInfo}${themeItems}` : html;
       host.setAttribute("aria-label", state.lang === "en" ? "About AJ and website policies" : "ข้อมูลเกี่ยวกับ AJ และนโยบายเว็บไซต์");
@@ -18794,8 +18797,14 @@ We apologize for the inconvenience and hope everyone stays safe.`
     try{ await publishRentalPromotions({version:1,campaigns:rentalPromotions.campaigns.filter(c => c.id !== id)}); toast(en ? "Promotion deleted" : "ลบโปรโมชั่นแล้ว"); }
     catch(error){ toast((en ? "Could not delete: " : "ลบไม่สำเร็จ: ")+error.message); }
   }
+  function adminThemePreviewHtml(){
+    const appearance = globalThis.AJAppearance?.state;
+    if(!appearance?.showControls) return "";
+    return `<div class="card"><h3>${tr("themePreview")}</h3><p class="hint">${tr(appearance.locked ? "themeLocked" : "themePreviewHelp")}</p>
+      <button id="adminThemePreviewSwitch" type="button" class="btn" role="switch" aria-label="${tr("themePreview")}" aria-checked="${appearance.canChoose}"${appearance.locked || appearance.saving ? " disabled" : ""}>${tr(appearance.canChoose ? "themePreviewOff" : "themePreviewOn")}</button></div>`;
+  }
   function adminSettingsHtml(){
-    return `${rentalPromotionAdminHtml()}${adminWisePaymentHtml()}<div class="card"><h3>Feature Settings</h3>
+    return `<div id="adminThemePreview">${adminThemePreviewHtml()}</div>${rentalPromotionAdminHtml()}${adminWisePaymentHtml()}<div class="card"><h3>Feature Settings</h3>
       <label class="option-row"><input type="checkbox" id="setRet" ${state.retEnabled?"checked":""}><div><b>Returning customer discount 10%</b></div></label>
       <label class="option-row"><input type="checkbox" id="setBoardGame" ${state.boardGameEnabled?"checked":""}><div><b>Show board-game bundle</b><div class="hint">Hidden from customers when disabled</div></div></label>
       <h3 style="margin-top:18px">Promotions</h3>
@@ -18976,8 +18985,20 @@ We apologize for the inconvenience and hope everyone stays safe.`
     });
     document.addEventListener("click", event => {
       if(event.target.closest("#siteMenuBtn")){ toggleSiteMenu(); return; }
-      const appearanceItem = event.target.closest("[data-appearance-mode]");
-      if(appearanceItem){ window.AJAppearance?.select(appearanceItem.dataset.appearanceMode); return; }
+      if(event.target.closest("[data-appearance-toggle]")){ window.AJAppearance?.toggle(); return; }
+      if(event.target.closest("[data-appearance-settings]")){
+        toggleSiteMenu(false);
+        state.adminTab = "settings";
+        openAdmin();
+        return;
+      }
+      if(event.target.closest("#adminThemePreviewSwitch")){
+        const appearance = window.AJAppearance;
+        if(appearance?.state.showControls) void appearance.setPreviewEnabled(!appearance.state.canChoose).then(ok => {
+          if(!ok) toast(tr("themeSaveFailed"));
+        });
+        return;
+      }
       if(!event.target.closest("#siteMenu")) toggleSiteMenu(false);
       if(event.target.closest("[data-demo-locate]")){ useDemoCurrentLocation(); return; }
       if(event.target.closest("[data-demo-pin-map]")){ pinDemoOnMap(); return; }
@@ -20311,9 +20332,13 @@ We apologize for the inconvenience and hope everyone stays safe.`
     state.adminToken = state.adminToken || rememberedAdminToken();
     globalThis.AJAppearance?.configure(CONFIG.apiBase, state.adminToken);
     document.documentElement.addEventListener("aj-appearance", () => {
-      const current = document.activeElement?.dataset.appearanceMode;
+      const restoreMenuFocus = document.activeElement?.matches('[data-appearance-toggle]');
+      const restoreSettingsFocus = document.activeElement?.id === 'adminThemePreviewSwitch';
       renderInfoLinks();
-      if(current) byId("siteMenuList").querySelector(`[data-appearance-mode="${current}"]`)?.focus();
+      if(restoreMenuFocus) byId("siteMenuList").querySelector('[data-appearance-toggle]')?.focus();
+      const settings = byId("adminThemePreview");
+      if(settings) settings.innerHTML = adminThemePreviewHtml();
+      if(restoreSettingsFocus) byId("adminThemePreviewSwitch")?.focus();
     });
     const adminParam = new URLSearchParams(location.search).get("admin");
     const adminRequested = adminParam === "open" || location.hash === "#admin";

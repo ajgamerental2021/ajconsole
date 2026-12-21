@@ -8,92 +8,96 @@ const script = readFileSync(new URL('../assets/appearance.js', import.meta.url),
 const css = readFileSync(new URL('../assets/appearance.css', import.meta.url), 'utf8');
 const base = 'https://aj-line-oa-bot.onrender.com';
 
-function fixture({ stored, broken = false, flag = false, administrator = false } = {}) {
-  let darkSystem = true;
+function fixture({ stored, broken = false, flag = false, administrator = true, path = '/', search = '?admin=1', page = 'home', locked = false } = {}) {
   let storage = stored;
-  let onSystem;
   let tick;
-  const root = { dataset: {}, dispatchEvent() {} };
-  const window = {
-    addEventListener() {},
-    matchMedia: () => ({ get matches() { return darkSystem; }, addEventListener: (_, handler) => { onSystem = handler; } }),
-  };
+  let calls = 0;
+  const root = { dataset: { ajPage: page, theme: 'light' }, dispatchEvent() {} };
+  const window = { addEventListener() {} };
   const localStorage = {
     getItem() { if (broken) throw new Error('unreadable'); return storage; },
     setItem(key, value) { if (broken) throw new Error('unwritable'); assert.equal(key, 'aj-appearance-v1'); storage = value; },
   };
   vm.runInNewContext(script, {
-    window, localStorage, setInterval(callback) { tick = callback; }, clearInterval() {}, Event, AbortSignal,
+    window, localStorage, setInterval(callback) { tick = callback; }, clearInterval() {}, Event, AbortSignal, URLSearchParams,
+    location: { pathname: path, search },
     document: { documentElement: root, hidden: false, addEventListener() {} },
     async fetch(url, options) {
+      assert.equal(url, base + '/api/admin/web-theme');
       assert.equal(options.cache, 'no-store');
-      if (url.endsWith('/api/admin/booking-features')) {
-        assert.equal(options.headers.Authorization, 'Bearer fixture');
-        return { ok: administrator };
-      }
-      return { ok: true, async json() { return { darkTheme: flag }; } };
+      assert.equal(options.headers.Authorization, 'Bearer fixture');
+      calls++;
+      if (!administrator || (locked && options.method === 'PUT')) return { ok: false };
+      if (options.method === 'PUT') flag = JSON.parse(options.body).enabled === true;
+      return { ok: true, async json() { return { enabled: !locked && flag, locked }; } };
     },
   });
   return {
-    root, appearance: window.AJAppearance,
-    stored: () => storage,
-    refresh: () => tick?.(),
-    flag: next => { flag = next; },
-    system: next => { darkSystem = next; onSystem(); },
+    root, appearance: window.AJAppearance, stored: () => storage, calls: () => calls,
+    flag: next => { flag = next; }, refresh: () => tick?.(),
   };
 }
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
-test('light is the default even on a dark OS and when storage is unavailable', async () => {
-  for (const opts of [{ flag: true }, { stored: 'invalid', flag: true }, { broken: true, stored: 'dark', flag: true }]) {
-    const f = fixture(opts);
+test('light is the default even with a legacy system preference or broken storage', async () => {
+  for (const opts of [{}, { stored: 'system' }, { broken: true, stored: 'dark' }]) {
+    const f = fixture({ ...opts, flag: true });
+    f.appearance.configure(base, 'fixture');
     await flush();
     assert.equal(f.root.dataset.theme, 'light');
-    assert.equal(f.appearance.state.showControls, false);
+    assert.equal(f.appearance.state.canChoose, true);
+    if (opts.broken) { f.appearance.toggle(); assert.equal(f.root.dataset.theme, 'light'); }
   }
 });
-test('owner can select all modes, and emergency off wins over a saved dark preference', async () => {
-  const f = fixture({ flag: true, administrator: true });
-  f.appearance.configure(base, 'fixture');
-  await flush();
-  assert.equal(f.appearance.state.showControls, true);
-  f.appearance.select('dark');
-  assert.equal(f.root.dataset.theme, 'dark');
-  f.appearance.select('light');
-  assert.equal(f.root.dataset.theme, 'light');
-  f.appearance.select('system');
-  assert.equal(f.stored(), 'system');
-  f.system(false);
-  assert.equal(f.root.dataset.theme, 'light');
-  f.system(true);
-  assert.equal(f.root.dataset.theme, 'dark');
-  f.flag(false);
-  f.refresh();
-  await flush();
-  assert.equal(f.root.dataset.theme, 'light');
-  assert.equal(f.appearance.state.showControls, true);
-  assert.equal(f.appearance.state.canChoose, false);
-  assert.equal(f.appearance.state.mode, 'light');
-});
-test('verified admins can find the unavailable controls when the flag starts off', async () => {
-  const f = fixture({ administrator: true, stored: 'system' });
+test('admin can allow the preview, then switch this device on and off', async () => {
+  const f = fixture();
   f.appearance.configure(base, 'fixture');
   await flush();
   assert.equal(f.appearance.state.showControls, true);
   assert.equal(f.appearance.state.canChoose, false);
-  assert.equal(f.appearance.state.mode, 'light');
-  f.appearance.select('dark');
-  assert.equal(f.stored(), 'system');
-  assert.equal(f.root.dataset.theme, 'light');
-});
-test('rejected admin sessions cannot change the stored preference', async () => {
-  const f = fixture({ flag: true });
-  f.appearance.configure(base, 'fixture');
-  await flush();
-  assert.equal(f.appearance.state.showControls, false);
-  f.appearance.select('dark');
+  f.appearance.toggle();
   assert.equal(f.stored(), undefined);
+  assert.equal(await f.appearance.setPreviewEnabled(true), true);
   assert.equal(f.root.dataset.theme, 'light');
+  f.appearance.toggle();
+  assert.equal(f.stored(), 'dark');
+  assert.equal(f.root.dataset.theme, 'dark');
+  f.appearance.toggle();
+  assert.equal(f.root.dataset.theme, 'light');
+  f.appearance.toggle();
+  f.flag(false);
+  await f.refresh();
+  assert.equal(f.root.dataset.theme, 'light');
+  assert.equal(f.appearance.state.canChoose, false);
+});
+test('only the home page with admin=1 can read or apply the preview', async () => {
+  for (const location of [{search:''},{search:'?admin=open'},{search:'?admin=0'},{path:'/quote/',page:'quote'},{path:'/admin/',page:'admin'}]) {
+    const f = fixture({ ...location, stored: 'dark', flag: true });
+    assert.equal(f.appearance, undefined);
+    assert.equal(f.root.dataset.theme, 'light');
+    assert.equal(f.calls(), 0);
+  }
+  const f = fixture({ search: '?admin=1&lang=en', stored: 'dark', flag: true });
+  f.appearance.configure(base, 'fixture');
+  await flush();
+  assert.equal(f.root.dataset.theme, 'dark');
+  f.appearance.configure(base);
+  assert.equal(f.root.dataset.theme, 'light');
+  assert.equal(f.appearance.state.showControls, false);
+});
+test('rejected sessions and emergency lock cannot turn on the theme', async () => {
+  const guest = fixture({ administrator: false, flag: true, stored: 'dark' });
+  guest.appearance.configure(base, 'fixture');
+  await flush();
+  assert.equal(guest.appearance.state.showControls, false);
+  assert.equal(await guest.appearance.setPreviewEnabled(true), false);
+  assert.equal(guest.root.dataset.theme, 'light');
+  const locked = fixture({ locked: true, flag: true, stored: 'dark' });
+  locked.appearance.configure(base, 'fixture');
+  await flush();
+  assert.equal(locked.appearance.state.locked, true);
+  assert.equal(await locked.appearance.setPreviewEnabled(true), false);
+  assert.equal(locked.root.dataset.theme, 'light');
 });
 
 function luminance(hex) {

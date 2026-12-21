@@ -1,91 +1,107 @@
-/* The preference stays on this device. A fresh server response owns permission to apply it. */
+/* Both the saved appearance and its control are scoped to the admin preview URL. */
 (() => {
-  const key = 'aj-appearance-v1';
   const root = document.documentElement;
-  const device = window.matchMedia('(prefers-color-scheme: dark)');
-  const parse = value => value === 'dark' || value === 'system' ? value : 'light';
-  const read = () => { try { return parse(localStorage.getItem(key)); } catch { return 'light'; } };
-  let mode = read();
-  let enabled = false;
-  let isAdmin = false;
-  let apiBase = 'https://aj-line-oa-bot.onrender.com';
-  let adminToken = '';
+  const onPreviewPage = () => root.dataset.ajPage === 'home' && location.pathname === '/' && new URLSearchParams(location.search).get('admin') === '1';
+  if (!onPreviewPage()) return;
+
+  const key = 'aj-appearance-v1';
+  const read = () => { try { return localStorage.getItem(key) === 'dark'; } catch { return false; } };
+  let dark = read();
+  let settings = null;
+  let saving = false;
+  let base = '';
+  let token = '';
   let request = 0;
   let timer;
   let published;
 
+  function previewState() {
+    const showControls = onPreviewPage() && settings !== null;
+    const canChoose = showControls && settings.enabled === true;
+    return { dark: canChoose && dark, showControls, canChoose, locked: showControls && settings.locked === true, saving };
+  }
+
   function apply() {
-    const appearance = enabled && (mode === 'dark' || (mode === 'system' && device.matches)) ? 'dark' : 'light';
-    root.dataset.theme = appearance;
-    const state = [appearance, mode, enabled, isAdmin].join(':');
-    if (state !== published) {
-      published = state;
+    const state = previewState();
+    root.dataset.theme = state.dark ? 'dark' : 'light';
+    const next = JSON.stringify(state);
+    if (next !== published) {
+      published = next;
       root.dispatchEvent(new Event('aj-appearance'));
     }
   }
 
-  async function refresh() {
-    const current = ++request;
-    const token = adminToken;
-    try {
-      const response = await fetch(apiBase + '/api/booking-features', { cache: 'no-store', signal: AbortSignal.timeout(4000) });
-      const flags = response.ok ? await response.json() : null;
-      if (current !== request) return;
-      enabled = flags?.darkTheme === true;
-    } catch {
-      if (current !== request) return;
-      enabled = false;
-    }
-    if (!token) isAdmin = false;
-    apply();
-    if (!token) return;
-    try {
-      const auth = await fetch(apiBase + '/api/admin/booking-features', {
-        cache: 'no-store', headers: { Authorization: 'Bearer ' + token }, signal: AbortSignal.timeout(4000),
-      });
-      if (current !== request) return;
-      isAdmin = auth.ok;
-    } catch {
-      if (current !== request) return;
-      isAdmin = false;
-    }
-    apply();
+  async function fetchSettings(options = {}) {
+    const response = await fetch(base + '/api/admin/web-theme', {
+      ...options,
+      headers: { Authorization: 'Bearer ' + token, ...(options.body ? { 'Content-Type': 'application/json' } : {}) },
+      cache: 'no-store', signal: AbortSignal.timeout(4000),
+    });
+    const data = response.ok ? await response.json() : null;
+    if (typeof data?.enabled !== 'boolean' || typeof data?.locked !== 'boolean') throw new Error('theme_settings_unavailable');
+    return data;
   }
 
-  function watch() {
-    clearInterval(timer);
-    ++request;
-    enabled = false;
-    isAdmin = false;
+  async function refresh() {
+    if (!onPreviewPage() || !token || saving || document.hidden) return;
+    const current = ++request;
+    let result = null;
+    try { result = await fetchSettings(); } catch {}
+    if (current !== request) return;
+    settings = result;
     apply();
-    if (mode === 'light' && !adminToken) return;
-    void refresh();
-    timer = setInterval(() => { if (!document.hidden) void refresh(); }, 10000);
   }
 
   window.AJAppearance = {
-    get state() { return { mode: enabled ? mode : 'light', showControls: isAdmin, canChoose: enabled && isAdmin }; },
-    configure(base, token = '') {
-      if (apiBase === base && adminToken === token) return;
-      apiBase = base;
-      adminToken = token;
-      watch();
+    get state() { return previewState(); },
+    configure(apiBase, adminToken = '') {
+      if (base === apiBase && token === adminToken) return;
+      base = apiBase;
+      token = adminToken;
+      ++request;
+      clearInterval(timer);
+      settings = null;
+      saving = false;
+      apply();
+      if (!token) return;
+      void refresh();
+      timer = setInterval(refresh, 10000);
     },
-    select(value) {
-      if (!enabled || !isAdmin) return;
-      mode = parse(value);
-      try { localStorage.setItem(key, mode); } catch { mode = 'light'; }
+    toggle() {
+      if (!previewState().canChoose) return;
+      const wanted = !dark;
+      try { localStorage.setItem(key, wanted ? 'dark' : 'light'); dark = wanted; }
+      catch { dark = false; }
       apply();
     },
+    async setPreviewEnabled(enabled) {
+      const state = previewState();
+      if (!state.showControls || state.locked || saving || typeof enabled !== 'boolean') return false;
+      const current = ++request;
+      saving = true;
+      apply();
+      let succeeded = false;
+      try {
+        const result = await fetchSettings({ method: 'PUT', body: JSON.stringify({ enabled }) });
+        if (current !== request) return false;
+        settings = result;
+        succeeded = true;
+      } catch {}
+      finally {
+        if (current === request) { saving = false; apply(); }
+      }
+      if (!succeeded) void refresh();
+      return succeeded;
+    },
   };
-  device.addEventListener?.('change', apply);
   window.addEventListener('storage', event => {
-    if (event.key === key || event.key === null) { mode = read(); watch(); }
+    if (event.key === key || event.key === null) { dark = read(); apply(); }
   });
-  window.addEventListener('pageshow', event => { if (event.persisted) watch(); });
+  window.addEventListener('popstate', () => { apply(); void refresh(); });
+  window.addEventListener('pageshow', event => { if (event.persisted) void refresh(); });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { ++request; enabled = false; isAdmin = false; apply(); }
-    else if (mode !== 'light' || adminToken) void refresh();
+    if (document.hidden) { ++request; saving = false; settings = null; apply(); }
+    else void refresh();
   });
-  watch();
+  apply();
 })();
