@@ -1407,6 +1407,7 @@ body.unified-flow-demo .demo-notify-actions{display:flex;flex-wrap:wrap;gap:10px
   .before-rent-review-stars{color:var(--aj-warn, #f5a300);font-size:13px;letter-spacing:1px}
   .before-rent-review-text{color:var(--aj-primary, #475467);font-size:12.5px;font-weight:600;line-height:1.6}
   .before-rent-review-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .before-rent-review-link[hidden]{display:none}
   .before-rent-review-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--aj-border, #d0d5dd);border-radius:999px;background:var(--aj-surface, #fff);color:var(--aj-primary, #344054);font-size:12.5px;font-weight:800;text-decoration:none}
   .before-rent-review-link:hover{border-color:var(--aj-border, #c90012);color:var(--aj-danger, #c90012)}
   .before-rent-review-link .ico{width:16px;height:16px}
@@ -1755,6 +1756,7 @@ if(k.some(function(x){return q.has(x);}))return;if(location.hash&&location.hash!
               <h3 data-i18n="beforeRentReviews">รีวิวจากลูกค้าจริง</h3>
               <span class="before-rent-count" id="beforeRentReviewsCount"></span>
               <span class="before-rent-hint" id="beforeRentReviewsHint"></span>
+              <button class="before-rent-review-link" type="button" id="beforeRentReviewsAutoplay" hidden></button>
             </div>
             <div class="before-rent-rail" id="beforeRentReviewsRail">
               <div id="beforeRentReviews" class="before-rent-reviews" tabindex="0" role="region" aria-label="รีวิวจากลูกค้าจริง"></div>
@@ -1766,6 +1768,7 @@ if(k.some(function(x){return q.has(x);}))return;if(location.hash&&location.hash!
               <h3 data-i18n="beforeRentHighlights">รีวิวจากลูกค้าและกิจกรรมที่ผ่านมา</h3>
               <span class="before-rent-count" id="beforeRentHighlightsCount"></span>
               <span class="before-rent-hint" id="beforeRentHighlightsHint"></span>
+              <button class="before-rent-review-link" type="button" id="beforeRentHighlightsAutoplay" hidden></button>
             </div>
             <p class="before-rent-note" data-i18n="beforeRentHighlightsSub">รีวิวจากผู้ที่เคยเช่า และภาพกิจกรรมที่ AJ เคยให้บริการ</p>
             <div class="before-rent-rail" id="beforeRentHighlightsRail">
@@ -2561,6 +2564,7 @@ You may ask to access, correct, object to, restrict or delete your data, or with
   // beside the other admin-managed content and travel with the Gist.
   const DEFAULT_SOCIAL = {
     enabled: true,
+    autoplay: true,
     googleRating: "5.0",
     googleCount: "192",
     facebookRecommend: "98",
@@ -2816,6 +2820,12 @@ You may ask to access, correct, object to, restrict or delete your data, or with
       beforeRentTrustReviews:"({n} รีวิว)",
       beforeRentReviews:"รีวิวจากลูกค้าจริง",
       beforeRentReviewsHint:"กดลูกศรหรือเลื่อนเพื่ออ่านต่อ",
+      reviewAutoplay:"เลื่อนรีวิวและกิจกรรมอัตโนมัติ",
+      reviewPause:"หยุดเลื่อนอัตโนมัติ",
+      reviewResume:"เล่นต่อ",
+      reviewsSynced:"บันทึกและซิงก์รีวิวแล้ว",
+      reviewsLocalOnly:"บันทึกในเครื่องแล้ว หากต้องการใช้บนเว็บ ให้ตั้งค่า GitHub Gist ในแท็บซิงก์",
+      reviewsSyncFailed:"บันทึกในเครื่องแล้ว แต่ซิงก์ GitHub Gist ไม่สำเร็จ",
       beforeRentReviewsCount:"{n} รีวิว",
       beforeRentReviewGoogle:"ดูรีวิวทั้งหมดบน Google Maps",
       beforeRentReviewFacebook:"ดูรีวิวทั้งหมดบน Facebook",
@@ -3014,6 +3024,12 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       beforeRentTrustReviews:"({n} reviews)",
       beforeRentReviews:"Reviews from real customers",
       beforeRentReviewsHint:"Use the arrows or swipe to read more",
+      reviewAutoplay:"Autoplay reviews and events",
+      reviewPause:"Pause autoplay",
+      reviewResume:"Resume autoplay",
+      reviewsSynced:"Reviews saved and synced",
+      reviewsLocalOnly:"Saved on this device. Configure GitHub Gist in Sync to publish.",
+      reviewsSyncFailed:"Saved on this device. GitHub Gist sync failed.",
       beforeRentReviewsCount:"{n} reviews",
       beforeRentReviewGoogle:"Read all reviews on Google Maps",
       beforeRentReviewFacebook:"Read all reviews on Facebook",
@@ -4783,6 +4799,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     });
     return {
       enabled: src.enabled !== false,
+      autoplay: typeof src.autoplay === "boolean" ? src.autoplay : DEFAULT_SOCIAL.autoplay,
       googleRating: text(src.googleRating, DEFAULT_SOCIAL.googleRating),
       googleCount: text(src.googleCount, DEFAULT_SOCIAL.googleCount),
       facebookRecommend: text(src.facebookRecommend, DEFAULT_SOCIAL.facebookRecommend),
@@ -5228,6 +5245,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       ].map(([iconName, href, key, trackingKey]) => `<a class="before-rent-review-link" data-before-rent-track="${trackingKey}" href="${esc(safeHref(href))}" target="_blank" rel="noopener noreferrer">${icon(iconName)}<span>${esc(tr(key))}</span></a>`).join("");
       if(reviewsFirst) reviewHost.scrollLeft = 0;
       bindScrollRail(byId("beforeRentReviewsRail"), reviewHost);
+      bindReviewAutoplay(reviewHost, byId("beforeRentReviewsAutoplay"));
     }
 
     const highlights = (social.highlights || []).filter(item => item.active !== false && item.image);
@@ -5251,6 +5269,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       allLink.innerHTML = `${icon("thumb")}<span>${esc(tr("beforeRentHighlightsAll"))}</span>`;
       if(highlightsFirst) highlightsHost.scrollLeft = 0;
       bindScrollRail(byId("beforeRentHighlightsRail"), highlightsHost);
+      bindReviewAutoplay(highlightsHost, byId("beforeRentHighlightsAutoplay"));
     }
   }
   // One listener per rail for the life of the page: the rails are patched in
@@ -5415,6 +5434,47 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     state.lang = state.lang === "en" ? "th" : "en";
     trackAnalytics("language_changed", {value:state.lang});
     render();
+  }
+  function bindReviewAutoplay(scroller, button){
+    if(scroller.refreshAutoplay){ scroller.refreshAutoplay(); return; }
+    const rail = scroller.parentElement;
+    const section = rail.closest("section");
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    let visible = !window.IntersectionObserver;
+    let paused = false;
+    let direction = 1;
+    let resumeAfter = 0;
+    const pauseAfterInteraction = () => { resumeAfter = Date.now() + 10000; };
+    const enabled = () => state.social.autoplay && !reducedMotion.matches;
+    const refresh = () => {
+      button.hidden = !enabled() || scroller.scrollWidth - scroller.clientWidth <= 8;
+      button.textContent = tr(paused ? "reviewResume" : "reviewPause");
+    };
+    scroller.refreshAutoplay = refresh;
+    button.addEventListener("click", () => { paused = !paused; refresh(); });
+    ["pointerdown","wheel","keydown","click"].forEach(event => {
+      rail.addEventListener(event, pauseAfterInteraction, {passive:true});
+    });
+    if(window.IntersectionObserver){
+      new IntersectionObserver(([entry]) => { visible = entry.intersectionRatio >= 0.25; refresh(); },
+        {threshold:0.25}).observe(scroller);
+    }
+    if(window.ResizeObserver) new ResizeObserver(refresh).observe(scroller);
+    reducedMotion.addEventListener("change", refresh);
+    refresh();
+    setInterval(() => {
+      if(!enabled() || paused || !visible || document.hidden || section.hidden
+        || Date.now() < resumeAfter || (matchMedia("(hover: hover)").matches && rail.matches(":hover"))
+        || rail.contains(document.activeElement)) return;
+      const end = scroller.scrollWidth - scroller.clientWidth;
+      if(end <= 8 || !scroller.firstElementChild) return;
+      if(scroller.scrollLeft >= end - 2) direction = -1;
+      else if(scroller.scrollLeft <= 2) direction = 1;
+      const gap = parseFloat(getComputedStyle(scroller).columnGap) || 0;
+      const step = scroller.firstElementChild.getBoundingClientRect().width + gap;
+      const left = Math.max(0, Math.min(end, scroller.scrollLeft + direction * step));
+      scroller.scrollTo({left, behavior:"smooth"});
+    }, 5000);
   }
   // Adds carousel-style prev/next buttons to a horizontal scroller. A fade or a
   // single edge chevron was not read as "this scrolls", so the control is a pair
@@ -18660,6 +18720,7 @@ We apologize for the inconvenience and hope everyone stays safe.`
     faqDraftDirty = false;
     saveAndRenderAdmin("FAQ saved");
   }
+  let reviewsSaving = false;
   function adminReviewsHtml(){
     const social = state.social;
     const field = (key, label, type = "text") => `<div class="field"><label class="label">${label}</label><input class="input" type="${type}" data-social="${key}" value="${esc(social[key])}"></div>`;
@@ -18679,6 +18740,8 @@ We apologize for the inconvenience and hope everyone stays safe.`
       </div><button class="btn danger" data-delete-highlight="${index}" type="button">${tr("delete")}</button></div></div>`).join("");
     return `<div class="card"><h3>Trust strip</h3>
       <label class="option-row"><input type="checkbox" id="socialEnabled" ${social.enabled?"checked":""}><div><b>Show trust strip and reviews</b></div></label>
+      <label class="option-row"><input type="checkbox" id="socialAutoplay" ${social.autoplay?"checked":""}><b>${esc(tr("reviewAutoplay"))}</b></label>
+      <button class="btn" id="saveReviewsTop" type="button"${reviewsSaving ? " disabled" : ""}>${tr("save")}</button>
       <div class="grid2">
         ${field("googleRating","Google rating")}
         ${field("googleCount","Google review count")}
@@ -18703,11 +18766,13 @@ We apologize for the inconvenience and hope everyone stays safe.`
     </div>
     <div class="admin-list">${highlightRows}</div>
     <button class="btn" id="addHighlight" type="button">${tr("add")}</button>
-    <button class="btn primary" id="saveReviews" type="button">${tr("save")}</button>`;
+    <button class="btn primary" id="saveReviews" type="button"${reviewsSaving ? " disabled" : ""}>${tr("save")}</button>`;
   }
-  function saveReviewsFromAdmin(){
+  async function saveReviewsFromAdmin(){
+    if(reviewsSaving) return;
     $$("[data-social]", byId("adminReviews")).forEach(el => { state.social[el.dataset.social] = el.value.trim(); });
     state.social.enabled = byId("socialEnabled").checked;
+    state.social.autoplay = byId("socialAutoplay").checked;
     state.social.verified = byId("socialVerified").checked;
     $$("[data-review]").forEach(el => {
       const [index, key] = el.dataset.review.split(":");
@@ -18725,7 +18790,26 @@ We apologize for the inconvenience and hope everyone stays safe.`
       else item[key] = el.value.trim();
     });
     state.social = normalizeSocial(state.social);
-    saveAndRenderAdmin("Reviews saved");
+    const canSync = Boolean(localStorage.getItem(LS.gistToken));
+    reviewsSaving = canSync;
+    saveLocal();
+    render();
+    renderAdmin();
+    if(!canSync){ toast(tr("reviewsLocalOnly")); return; }
+    clearTimeout(state.autoPushTimer);
+    try{
+      await gistPush(false, state.home, AbortSignal.timeout(15000));
+      toast(tr("reviewsSynced"));
+    }catch(error){
+      console.warn("Review sync failed", error);
+      toast(tr("reviewsSyncFailed"));
+    }finally{
+      reviewsSaving = false;
+      for(const id of ["saveReviews", "saveReviewsTop"]){
+        const button = byId(id);
+        if(button) button.disabled = false;
+      }
+    }
   }
   let promotionEditingId = "";
   function rentalPromotionAdminHtml(){
@@ -19906,7 +19990,7 @@ We apologize for the inconvenience and hope everyone stays safe.`
       if(deleteRentalPromo){ void deleteRentalPromotion(deleteRentalPromo.dataset.deleteRentalPromo); return; }
       if(targetId === "addReview"){ state.social.reviews.push({id:`rv_${Date.now()}`, name:"", source:"google", stars:5, text:"", active:true}); saveAndRenderAdmin("Review added"); }
       if(targetId === "addHighlight"){ state.social.highlights.unshift({id:`hl_${Date.now()}`, titleTh:"", titleEn:"", image:"", url:"", active:true}); saveAndRenderAdmin("Highlight added"); }
-      if(targetId === "saveReviews") saveReviewsFromAdmin();
+      if(targetId === "saveReviews" || targetId === "saveReviewsTop") await saveReviewsFromAdmin();
       if(targetId === "saveSettings") saveSettings();
       if(targetId === "saveWisePayment"){ void saveWisePaymentFromAdmin(); return; }
       if(targetId === "addBundle"){ state.bundles.push({id:`bundle_${Date.now()}`,th:"Bundle ใหม่",en:"New Bundle",rate:600,weekly:4000,deposit:4000,readyDate:""}); saveAndRenderAdmin("Bundle added"); }

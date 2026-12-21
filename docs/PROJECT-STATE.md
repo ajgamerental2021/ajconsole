@@ -1,3 +1,9 @@
+## Review and event carousels
+
+- The home page advances both review rows one card every five seconds, reverses at each end, and pauses while visitors interact or opt out. Reduced motion keeps the rows manual.
+- Admin → Reviews has one switch for both rows. It defaults to on for older catalogues and is stored as `socialProof.autoplay` in the existing local and Gist flows. A save reports whether Gist synced. The daily review sync preserves the field.
+- Chrome fixture checks covered both directions and pausing for the Thai mobile and English desktop layouts, both admin switch states, a fresh visit, manual arrows, and reduced motion. No live Gist data was written during testing.
+
 ## Bookings: why a booking's LINE account cannot receive cards (718)
 
 Live. Production reason for 718 unknown until owner refreshes. Fix path: 'ผูก LINE' link sent in the LINE chat. Note: dark theme commits by another agent landed in DA (theme/controls).
