@@ -1,3 +1,7 @@
+## Bookings: why a booking's LINE account cannot receive cards (718)
+
+Live. Production reason for 718 unknown until owner refreshes. Fix path: 'ผูก LINE' link sent in the LINE chat. Note: dark theme commits by another agent landed in DA (theme/controls).
+
 ## Bookings: LINE link status in words (booking 718)
 
 Pushed (frontend-only). Production data for 718 not inspected (no admin access); unlink button presence implies linked.
