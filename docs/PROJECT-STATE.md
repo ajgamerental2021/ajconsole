@@ -1,3 +1,7 @@
+## Bookings: LINE link status in words (booking 718)
+
+Pushed (frontend-only). Production data for 718 not inspected (no admin access); unlink button presence implies linked.
+
 ## Beam mark in the admin dark preview
 
 - The footer uses a white backing behind the original Beam mark in the dark preview. Light mode uses the same artwork and dimensions as before. Checked both appearances on Thai mobile and English desktop with fixtures.
