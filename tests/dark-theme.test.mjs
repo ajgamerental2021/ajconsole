@@ -71,7 +71,20 @@ test('owner can select all modes, and emergency off wins over a saved dark prefe
   f.refresh();
   await flush();
   assert.equal(f.root.dataset.theme, 'light');
-  assert.equal(f.appearance.state.showControls, false);
+  assert.equal(f.appearance.state.showControls, true);
+  assert.equal(f.appearance.state.canChoose, false);
+  assert.equal(f.appearance.state.mode, 'light');
+});
+test('verified admins can find the unavailable controls when the flag starts off', async () => {
+  const f = fixture({ administrator: true, stored: 'system' });
+  f.appearance.configure(base, 'fixture');
+  await flush();
+  assert.equal(f.appearance.state.showControls, true);
+  assert.equal(f.appearance.state.canChoose, false);
+  assert.equal(f.appearance.state.mode, 'light');
+  f.appearance.select('dark');
+  assert.equal(f.stored(), 'system');
+  assert.equal(f.root.dataset.theme, 'light');
 });
 test('rejected admin sessions cannot change the stored preference', async () => {
   const f = fixture({ flag: true });

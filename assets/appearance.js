@@ -17,7 +17,7 @@
   function apply() {
     const appearance = enabled && (mode === 'dark' || (mode === 'system' && device.matches)) ? 'dark' : 'light';
     root.dataset.theme = appearance;
-    const state = appearance + ':' + mode + ':' + (enabled && isAdmin);
+    const state = [appearance, mode, enabled, isAdmin].join(':');
     if (state !== published) {
       published = state;
       root.dispatchEvent(new Event('aj-appearance'));
@@ -36,9 +36,9 @@
       if (current !== request) return;
       enabled = false;
     }
-    if (!enabled || !token) isAdmin = false;
+    if (!token) isAdmin = false;
     apply();
-    if (!enabled || !token) return;
+    if (!token) return;
     try {
       const auth = await fetch(apiBase + '/api/admin/booking-features', {
         cache: 'no-store', headers: { Authorization: 'Bearer ' + token }, signal: AbortSignal.timeout(4000),
@@ -64,7 +64,7 @@
   }
 
   window.AJAppearance = {
-    get state() { return { mode, showControls: enabled && isAdmin }; },
+    get state() { return { mode: enabled ? mode : 'light', showControls: isAdmin, canChoose: enabled && isAdmin }; },
     configure(base, token = '') {
       if (apiBase === base && adminToken === token) return;
       apiBase = base;
