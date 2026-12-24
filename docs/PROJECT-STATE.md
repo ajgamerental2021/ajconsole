@@ -1,3 +1,7 @@
+## Trip ETA: no swing on long runs (Bangkok→Pattaya)
+
+Live. Existing open trips pick it up on next refresh.
+
 ## Full add-on: date it is free again (TH/EN)
 
 Live; endpoint verified live (24–27/12: joy full, free from 28/12).
