@@ -1,3 +1,7 @@
+## Website: full add-on greyed with red 'คิวเต็ม' tag
+
+Pushed. Stock calendar PS5-5 question (Inventory formula holds until 24/12) set aside per owner.
+
 ## Review and event carousels
 
 - The home page advances both review rows one card every five seconds, reverses at each end, and pauses while visitors interact or opt out. Reduced motion keeps the rows manual.
