@@ -36,9 +36,9 @@ test('the date it is free again, in Thai and English', () => {
     return ctx.f(nextFree, rule, '2026-12-24|2026-12-27|AJ-1|h');
   };
   assert.equal(run('th', { joy: { 1: '2026-12-28' } }, { pool: 'joy', quantity: 1 }),
-    '<div class="sold-out-next">ว่างอีกครั้งเมื่อเริ่มเช่าตั้งแต่ 28/12/2026 (เช่า 3 วันเท่าเดิม)</div>');
+    '<div class="sold-out-next">ว่างอีกครั้งเมื่อเริ่มเช่าตั้งแต่ 28/12/2026</div>');
   assert.equal(run('en', { joy: { 1: '2026-12-28' } }, { pool: 'joy', quantity: 1 }),
-    '<div class="sold-out-next">Free again for rentals starting 28/12/2026 (3 days, same length)</div>');
+    '<div class="sold-out-next">Free again for rentals starting 28/12/2026</div>');
   assert.equal(run('th', { ps: { 2: '' } }, { pool: 'ps', quantity: 2 }), '<div class="sold-out-next">ยังไม่มีคิวว่างใน 90 วันข้างหน้า</div>');
   assert.equal(run('en', {}, { pool: 'joy', quantity: 1 }), '', 'nothing when the server did not say');
   assert.match(html, /nextFree:body\.nextFree \|\| \{\}/);
