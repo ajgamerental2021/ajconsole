@@ -1,3 +1,7 @@
+## Verify again button (identity check over a year old)
+
+Verify-again wording and button live (24/12/2026). Checked in a local browser against a stub bot, TH and EN; not yet used by a real renter.
+
 ## Trip ETA: no swing on long runs (Bangkok→Pattaya)
 
 Live. Existing open trips pick it up on next refresh.
