@@ -186,6 +186,7 @@ h2{font-size:clamp(28px,4vw,42px);line-height:1.15;font-weight:900}
 .option-row.sold-out{background:var(--surface2);border-color:var(--border);cursor:not-allowed}
 .option-row.sold-out > div:not(.sold-out-tag){color:var(--text3)}
 .option-row.sold-out b{color:var(--text3)}
+.option-row .sold-out-next{margin-top:4px;font-size:13px;font-weight:800;color:var(--text2)}
 .option-row .sold-out-tag{margin-left:auto;flex:0 0 auto;align-self:center;color:var(--danger);font-weight:800;font-size:13px;white-space:nowrap}
 .promo-device-row .option-row span{display:flex;flex-direction:column;gap:2px}
 .promo-device-row .promo-device-state{color:var(--aj-ok, #15803d);font-size:12px}
@@ -2948,6 +2949,8 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       accessoryCannotAdd:"ไม่สามารถเพิ่มอุปกรณ์นี้ได้สำหรับช่วงวันที่เลือก",
       controllerCannotAdd:"ไม่สามารถเพิ่มจอยจำนวนนี้ได้ในช่วงวันที่เลือก",
       addOnFull:"คิวเต็ม",
+      addOnFreeFrom:"ว่างอีกครั้งเมื่อเริ่มเช่าตั้งแต่ {date} (เช่า {days} วันเท่าเดิม)",
+      addOnNoFreeDate:"ยังไม่มีคิวว่างใน 90 วันข้างหน้า",
       accessoryConflict:"อุปกรณ์เสริมที่เลือกไม่ว่างในช่วงนี้ กรุณาตรวจตัวเลือกอุปกรณ์เสริมอีกครั้ง",
       copy:"📋 Copy ข้อความจองเช่า", line:"จองผ่าน Line", whatsapp:"จองผ่าน WhatsApp", messenger:"จองผ่าน Messenger", copied:"คัดลอกแล้ว", minDays:"ขั้นต่ำ 3 วัน", busy:"เครื่องอาจไม่ว่างในช่วงนี้", queueFull:"เครื่องรุ่นนี้ไม่ว่างในช่วงวันที่เลือก (นับวันคืนเครื่องด้วย) กรุณาเลือกวันอื่น", available:"ช่วงนี้ผ่านการเช็คคิวแล้ว", checking:"กำลังเช็คคิว...", checkingAgain:"กำลังเช็คคิวอีกครั้ง...", queueCheckingCell:"เช็กคิว", queueError:"ตรวจสอบคิวไม่สำเร็จ กรุณาลองใหม่", retryQueue:"ลองเช็คคิวอีกครั้ง", queueRetryCell:"ลองเช็คใหม่", queueClosed:"ปิดคิวในช่วงเวลานี้", bookingHold:"มี 1 คิวกำลังทำรายการ กรุณาเช็คคิวใหม่ใน {minutes} นาที", bookingHoldCell:"กำลังจอง · เช็คใหม่ใน {minutes} นาที", bookingHoldLost:"มีลูกค้ารายอื่นกำลังจองเครื่องนี้ กรุณาเช็คคิวใหม่ใน {minutes} นาที", stepNeedConsole:"เลือกเครื่องเกมก่อนเพื่อเริ่มเช็คคิว", stepNeedStart:"เลือกวันที่เริ่มเช่า", stepNeedEnd:"เลือกวันคืนเครื่อง", stepNeedMinDays:"เลือกช่วงเช่าอย่างน้อย 3 วัน", stepQueueChecking:"กำลังตรวจสอบคิว กรุณารอสักครู่", stepQueueUnavailable:"ช่วงวันที่เลือกยังไม่พร้อมให้จอง", stepReadyDates:"เครื่องและช่วงวันที่พร้อม ไปขั้นตอนถัดไปได้", stepNeedGames:"เลือกรายชื่อเกม หรือเลือกแจ้งรายชื่อเกมภายหลัง", stepReadyGames:"ข้อมูลเกมพร้อมแล้ว ไปขั้นตอนถัดไปได้", stepReadyReview:"ตรวจสอบช่องทางชำระเงิน สัญญา และแผนที่ แล้วดูสรุปได้",
       shareConfirmTitle:"ยืนยันส่งข้อความจอง", shareConfirmMessage:"คุณกำลังจะส่งข้อความจองเช่าผ่าน {channel}", shareConfirmNote:"เพื่อป้องกันการส่งซ้ำ ระบบจะกันการกดซ้ำชั่วคราวหลังยืนยันส่ง", shareConfirmContractNote:"ลูกค้าใหม่ควรยืนยันตัวตนก่อนส่งข้อความจอง เพื่อให้ข้อมูลไม่หลุดและลดการส่งซ้ำ", shareConfirmMessengerNote:"Messenger ไม่สามารถใส่ข้อความให้อัตโนมัติ กรุณาคัดลอกข้อความ แล้วเปิดแชท AJ เพื่อวางและกดส่ง", shareConfirmSend:"ยืนยันส่งข้อความจอง", shareContractFirst:"ยืนยันตัวตนก่อน", shareCancel:"ยกเลิก", shareCooldown:"กำลังเตรียมหรือเพิ่งเปิดข้อความจอง กรุณารอสักครู่ก่อนกดซ้ำ", sharePreparing:"กำลังเตรียมข้อความจองสำหรับ {channel} กรุณาอย่ากดซ้ำ", shareReady:"ข้อความพร้อมแล้ว กรุณาคัดลอกและเปิด Messenger", shareOpened:"เปิด {channel} แล้ว กรุณากดส่งข้อความในแชท และรอสักครู่ก่อนกดซ้ำ", messengerHandoffTitle:"ส่งข้อความผ่าน Messenger", messengerHandoffHelp:"1. กดคัดลอกข้อความ  2. เปิด Messenger  3. วางข้อความในแชทและกดส่ง", messengerCopy:"คัดลอกข้อความ", messengerOpen:"เปิด Messenger", messengerCopied:"คัดลอกข้อความแล้ว กรุณาเปิด Messenger และวางในแชท",
@@ -3153,6 +3156,8 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       accessoryCannotAdd:"This accessory cannot be added for the selected dates",
       controllerCannotAdd:"This many extra controllers are unavailable for the selected dates",
       addOnFull:"Fully booked",
+      addOnFreeFrom:"Free again for rentals starting {date} ({days} days, same length)",
+      addOnNoFreeDate:"No free dates in the next 90 days",
       accessoryConflict:"The selected accessories are unavailable for these dates. Please review your accessory choices.",
       copy:"📋 Copy booking message", line:"Book via LINE", whatsapp:"Book via WhatsApp", messenger:"Book via Messenger", copied:"Copied", minDays:"Minimum 3 days", busy:"The console may be unavailable in this range.", queueFull:"No unit of this console is free for these dates (the return day included). Please choose other dates.", available:"This range passed queue check.", checking:"Checking queue...", checkingAgain:"Checking the queue again...", queueCheckingCell:"Checking", queueError:"Unable to check the queue. Please try again.", retryQueue:"Retry queue check", queueRetryCell:"Retry check", queueClosed:"Queue closed during this period", bookingHold:"1 customer is completing this booking. Check again in {minutes} minutes.", bookingHoldCell:"In progress · retry in {minutes} min", bookingHoldLost:"Another customer is booking this console. Check again in {minutes} minutes.", stepNeedConsole:"Choose a console to start the queue check.", stepNeedStart:"Choose the rental start date.", stepNeedEnd:"Choose the return date.", stepNeedMinDays:"Choose a rental period of at least 3 days.", stepQueueChecking:"Checking the queue. Please wait a moment.", stepQueueUnavailable:"The selected dates are not ready to book.", stepReadyDates:"Console and dates are ready. You can continue.", stepNeedGames:"Choose games or select Send game list later.", stepReadyGames:"Game selection is ready. You can continue.", stepReadyReview:"Review payment, contract and map options, then continue to the summary.",
       shareConfirmTitle:"Confirm booking message", shareConfirmMessage:"You are about to send this booking message via {channel}.", shareConfirmNote:"To prevent duplicate messages, the buttons will be briefly locked after confirmation.", shareConfirmContractNote:"First-time customers should verify their identity before sending the booking message, so the details do not get missed or duplicated.", shareConfirmMessengerNote:"Messenger cannot prefill this message. Please copy it, open AJ's chat, paste it, and tap Send.", shareConfirmSend:"Confirm and send", shareContractFirst:"Verify identity first", shareCancel:"Cancel", shareCooldown:"Your booking message is being prepared or was just opened. Please wait before trying again.", sharePreparing:"Preparing your booking message for {channel}. Please do not tap again.", shareReady:"Your message is ready. Copy it and open Messenger.", shareOpened:"{channel} opened. Please send the message in the chat and wait before trying again.", messengerHandoffTitle:"Send via Messenger", messengerHandoffHelp:"1. Copy the message  2. Open Messenger  3. Paste it into the chat and tap Send", messengerCopy:"Copy message", messengerOpen:"Open Messenger", messengerCopied:"Message copied. Open Messenger and paste it into the chat.",
@@ -8799,7 +8804,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
         const body = await response.json();
         if(!response.ok || !body?.stock) throw new Error("accessory_stock");
         if(accessoryStockState !== request || accessoryCheckKey() !== key) return;
-        accessoryStockState = {key, status:"ready", stock:body.stock, at:Date.now()};
+        accessoryStockState = {key, status:"ready", stock:body.stock, nextFree:body.nextFree || {}, at:Date.now()};
         renderBundleCard();
       }).catch(() => {
         if(accessoryStockState !== request || accessoryCheckKey() !== key) return;
@@ -8813,6 +8818,19 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     }
   }, 15000);
 
+  // When a full add-on is free again (24/12/2026): the server's earliest later
+  // start for a rental of the same length; nothing when it did not say.
+  function soldOutNextHtml(nextFree, rule, key){
+    const at = nextFree?.[rule.pool];
+    if(!at || !Object.prototype.hasOwnProperty.call(at, String(rule.quantity))) return "";
+    const date = String(at[String(rule.quantity)] || "");
+    const [start, end] = String(key || "").split("|");
+    const days = Math.max(1, Math.round((Date.parse(end) - Date.parse(start)) / 86400000));
+    const text = /^\d{4}-\d{2}-\d{2}$/.test(date)
+      ? tr("addOnFreeFrom").replace("{date}", displayDate(date)).replace("{days}", String(days))
+      : tr("addOnNoFreeDate");
+    return `<div class="sold-out-next">${esc(text)}</div>`;
+  }
   function renderBundleCard(){
     const c = consoleById(state.calc.consoleId);
     const host = byId("bundleCard");
@@ -8844,6 +8862,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       if(extras.some(item => trackedAccessoryId(item, c.id))) fetchAccessoryStock(key);
       const stock = accessoryStockState.key === key ? accessoryStockState.stock : null;
       const stockStatus = accessoryStockState.key === key ? accessoryStockState.status : "";
+      const nextFree = accessoryStockState.key === key ? (accessoryStockState.nextFree || {}) : {};
       const rows = extras.map(item => {
         const id = trackedAccessoryId(item, c.id);
         const rule = ACCESSORY_STOCK[id];
@@ -8854,7 +8873,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
           : tr(!key ? "accessoryChooseDates" : stockStatus === "error" ? "accessoryCheckFailed" : "accessoryChecking");
         // Checked and none left (not "checking" or "choose dates"): greyed with a red tag (24/12/2026).
         const full = unavailable && !!stock && !selected;
-        return `<label class="option-row ${unavailable ? "unavailable" : ""}${full ? " sold-out" : ""}"${full ? ` aria-disabled="true"` : ""}><input type="${single ? "radio" : "checkbox"}" ${single ? 'name="singleExtra"' : ""} data-extra="${esc(item.id)}" ${selected ? "checked" : ""} ${disabled ? "disabled" : ""}><div><b>${esc(state.lang==="en" ? item.en : item.th)}</b><div class="hint">${esc(accessoryPriceHint(item))}</div>${notice ? `<div class="hint">${esc(notice)}</div>` : ""}</div>${full ? `<span class="sold-out-tag">${esc(tr("addOnFull"))}</span>` : ""}</label>`;
+        return `<label class="option-row ${unavailable ? "unavailable" : ""}${full ? " sold-out" : ""}"${full ? ` aria-disabled="true"` : ""}><input type="${single ? "radio" : "checkbox"}" ${single ? 'name="singleExtra"' : ""} data-extra="${esc(item.id)}" ${selected ? "checked" : ""} ${disabled ? "disabled" : ""}><div><b>${esc(state.lang==="en" ? item.en : item.th)}</b><div class="hint">${esc(accessoryPriceHint(item))}</div>${notice ? `<div class="hint">${esc(notice)}</div>` : ""}${full ? soldOutNextHtml(nextFree, rule, key) : ""}</div>${full ? `<span class="sold-out-tag">${esc(tr("addOnFull"))}</span>` : ""}</label>`;
       }).join("");
       parts.push(`<div class="option-block" id="accessoryBlock" style="margin-top:12px"><h3>${tr("accessories")}</h3><div class="bundle-list">${noExtra}${rows}</div></div>`);
     }
