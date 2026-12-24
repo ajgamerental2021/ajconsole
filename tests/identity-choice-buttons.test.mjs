@@ -6,7 +6,8 @@ import { readFileSync } from 'node:fs';
 const html = lightSource(readFileSync(new URL('../index.html', import.meta.url), 'utf8'));
 
 test('no verification chosen: a green button offers verification for the normal deposit', () => {
-  assert.match(html, /id="demoVerifyForDeposit" type="button">\$\{en \? `Verify your identity to lower the deposit to \$\{money\(deposits\.normal\)\}` : `ยืนยันตัวตนเพื่อลดค่าประกันเป็น \$\{money\(deposits\.normal\)\}`\}/);
+  assert.match(html, /id="demoVerifyForDeposit" type="button">\$\{esc\(verifyForDepositLabel\(deposits\.normal, renewal\)\)\}/);
+  assert.match(html, /`Verify your identity to lower the deposit to \$\{money\(normal\)\}` : `ยืนยันตัวตนเพื่อลดค่าประกันเป็น \$\{money\(normal\)\}`/);
   // The same popup holds step 2 customer details and step 3 refund/signature,
   // with identity photos; cancelling restores the earlier choice.
   assert.match(html, /function openDemoVerifyForDeposit\(\)\{\n    verifyForDepositSnapshot =/);

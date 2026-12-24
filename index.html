@@ -1319,6 +1319,7 @@ body.unified-flow-demo .demo-order-action{display:flex;justify-content:flex-end;
    deposit), a red outline skips verification (the higher deposit). */
 body.unified-flow-demo .demo-verify-btn{background:var(--aj-ok-solid, #15803d);border-color:var(--aj-border, #15803d);color:var(--aj-on-solid, #fff)}
 body.unified-flow-demo .demo-verify-btn:hover{background:var(--aj-ok-solid, #166534);border-color:var(--aj-border, #166534)}
+.deposit-verify-btn,.demo-renew-btn{display:block;width:100%;margin-top:10px;text-align:center;white-space:normal}
 .pay-resume-verify{display:block;width:100%;margin-top:12px;text-align:center;text-decoration:none}
 #identityUpgradeModal .modal-card{width:min(760px,100%);height:min(94dvh,980px);display:flex;flex-direction:column;overflow:hidden}
 #identityUpgradeFrame{display:block;width:100%;flex:1;min-height:0;border:0;background:var(--aj-surface, #fff)}
@@ -5850,7 +5851,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       ${activeVip() ? `<div class="demo-contract-status"><b>VIP: ${esc(activeVip().name)}</b><br>${esc(en ? "Your personal VIP rental and security-deposit rates are applied automatically." : "ระบบใช้ราคาค่าเช่าและค่าประกัน VIP ของคุณให้อัตโนมัติแล้ว")}</div>` : ""}
       ${payResume.active || activeSpecial() ? "" : `<label class="option-row demo-reward-row"><input type="checkbox" id="demoReturningOpt" ${state.calc.ret?"checked":""}><div><b><span class="demo-reward-badge">🏅</span>${activeVip() ? (en ? "VIP returning-customer benefit applied" : "ใช้สิทธิ์ลูกค้าเก่า VIP แล้ว") : (en ? "Apply returning-customer discount — 10% off the rental" : "ใช้สิทธิ์ส่วนลดลูกค้าเก่า — ลด 10% ค่าเช่า")}</b><div class="hint">${state.calc.retVerified ? (en ? "Discount eligibility confirmed" : "ตรวจสิทธิ์ส่วนลดแล้ว") : (en ? "Enter the previous phone / Rental ID in the verification window." : "ยืนยันด้วยเบอร์เดิมหรือ Rental ID ในหน้าต่างตรวจสอบสิทธิ์")}</div></div></label>`}
       ${state.calc.ret ? demoReviewDiscountsHtml() : ""}
-      ${state.calc.retVerified && !demoIdentityCoveredByAgreement() ? `<div class="demo-choice-warning">${en ? "Your returning-customer discount does not confirm a previous identity agreement. The higher deposit applies until you verify your identity and sign the agreement; you can do this now or later." : "ส่วนลดลูกค้าเก่าไม่ใช่หลักฐานว่ายืนยันตัวตนแล้ว ค่าประกันเรทไม่ยืนยันตัวตนจะใช้จนกว่าจะยืนยันตัวตนและทำสัญญา จะทำตอนนี้หรือภายหลังก็ได้"}</div>` : ""}
+      ${demoIdentityRenewal() && !(hasVerifiedAgreementRecord() && demoIdentityExpired()) ? `<div class="demo-choice-warning" id="demoRenewalNote">${esc(identityRenewalText(demoIdentityRenewal()))}<br>${esc(en ? "Your returning-customer discount still applies. Verify again to pay the lower deposit: now in step 3, or on the payment page." : "ยังได้ส่วนลดลูกค้าเก่าตามปกติ ถ้าต้องการค่าประกันเรทต่ำ กรุณายืนยันตัวตนใหม่ ทำได้ในขั้นตอนที่ 3 หรือที่หน้าก่อนชำระเงิน")}${state.calc.noContract && !payResume.active ? `<button class="btn demo-verify-btn demo-renew-btn" id="demoRenewInStep3" type="button">${esc(verifyForDepositLabel(demoDepositChoices().normal, demoIdentityRenewal()))}</button>` : ""}</div>` : state.calc.retVerified && !demoIdentityCoveredByAgreement() ? `<div class="demo-choice-warning">${en ? "Your returning-customer discount does not confirm a previous identity agreement. The higher deposit applies until you verify your identity and sign the agreement; you can do this now or later." : "ส่วนลดลูกค้าเก่าไม่ใช่หลักฐานว่ายืนยันตัวตนแล้ว ค่าประกันเรทไม่ยืนยันตัวตนจะใช้จนกว่าจะยืนยันตัวตนและทำสัญญา จะทำตอนนี้หรือภายหลังก็ได้"}</div>` : ""}
       ${demoContactCollapsed() ? demoContactSummaryHtml() : ""}
       <div class="demo-profile-grid ${demoContactCollapsed() ? "contact-collapsed" : ""}">
         <div class="field"><label class="label" for="demoCustomerName">${en ? "Legal name" : "ชื่อ-นามสกุลจริง"}<span class="req">*</span></label><input class="input" id="demoCustomerName" autocomplete="name" lang="${en ? "en" : "th"}" pattern="${en ? "[A-Za-z ]+" : "[ก-ฺเ-๎ ]+"}" value="${esc(demoProfile.fullName)}"><p class="hint">${esc(tr("legalNameScriptHint"))}</p></div>
@@ -7150,6 +7151,39 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   // An agreement only stands while the document behind it is still valid.
   function demoIdentityCoveredByAgreement(){
     return state.calc.retVerified && hasVerifiedAgreementRecord() && !demoIdentityExpired();
+  }
+  // A returning renter whose last identity check no longer counts (24/12/2026):
+  // over a year old, or its document has expired. They were on the higher
+  // deposit with only "not verified" to read, and no hint that a new check
+  // brings it down. null for everyone else.
+  function demoIdentityRenewal(){
+    const agreement = state.calc.masterAgreement;
+    if(!state.calc.retVerified || demoIdentityCoveredByAgreement()) return null;
+    const status = agreement?.status;
+    if(status === "document_expired" || (["valid","legacy_verified"].includes(status) && demoIdentityExpired())) return {reason:"document", last:""};
+    if(status !== "expired") return null;
+    return {reason:"year", last:agreement.signedAt || ""};
+  }
+  function identityRenewalText(renewal){
+    const en = state.lang === "en";
+    if(renewal?.reason === "document") return en
+      ? "The ID card or passport you verified with has expired, so a new check is needed"
+      : "บัตรประชาชนหรือ Passport ที่เคยใช้ยืนยันตัวตนหมดอายุแล้ว ต้องยืนยันใหม่";
+    const last = renewal?.last && parseDate(renewal.last) ? displayDate(renewal.last) : "";
+    return en
+      ? `You verified before, but it was over a year ago, so a new check is needed${last ? ` (last on ${last})` : ""}`
+      : `เคยยืนยันตัวตนแล้ว แต่เกิน 1 ปี ต้องยืนยันใหม่${last ? ` (ครั้งล่าสุด ${last})` : ""}`;
+  }
+  function verifyForDepositLabel(normal, renewal){
+    const en = state.lang === "en";
+    if(renewal) return en ? `Verify again to lower the deposit to ${money(normal)}` : `ยืนยันตัวตนใหม่ เพื่อลดค่าประกันเป็น ${money(normal)}`;
+    return en ? `Verify your identity to lower the deposit to ${money(normal)}` : `ยืนยันตัวตนเพื่อลดค่าประกันเป็น ${money(normal)}`;
+  }
+  // The new check for this very rental has been sent: a later returning-customer
+  // check (it runs on every load) must not put the higher deposit back.
+  function demoIdentityDoneForOrder(){
+    const code = String(state.calc.rentalCode || "").trim().toUpperCase();
+    return !!code && String(state.calc.demoIdentityFor || "").trim().toUpperCase() === code;
   }
   // Nothing is left to do on the identity step when a still-valid agreement
   // already covers the renter (verified by LINE or as a returning customer,
@@ -8501,7 +8535,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     return `<div class="demo-order-box demo-total-box">
       <div class="demo-total-group">${charges.join("")}</div>
       ${discounts.length ? `<div class="demo-total-group">${discounts.join("")}</div>` : ""}
-      <div class="demo-total-group">${row(en ? "Security deposit (refunded)" : "ค่าประกัน (คืนเมื่อคืนเครื่อง)", money(summary.deposit), "is-deposit")}${state.calc.noContract ? `<p class="demo-deposit-note">${en ? "*No identity verification — higher deposit" : "*ไม่ยืนยันตัวตน ค่าประกันสูงขึ้น"}</p>` : ""}</div>
+      <div class="demo-total-group">${row(en ? "Security deposit (refunded)" : "ค่าประกัน (คืนเมื่อคืนเครื่อง)", money(summary.deposit), "is-deposit")}${state.calc.noContract ? depositVerifyHtml({normal:demoDepositChoices().normal, renewal:demoIdentityRenewal(), offer:!demoIdentityCoveredByAgreement(), now:summary.deposit}) : ""}</div>
       <div class="demo-total-group">${deliveryRows.join("")}</div>
       <div class="demo-total-group demo-total-final">
         ${summary.paymentFee ? row(paymentFeeLabel(), money(summary.paymentFee)) : ""}
@@ -8509,6 +8543,17 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       </div>
       ${quote ? paymentScheduleHtml(summary) : ""}
     </div>${individualRateNoticeHtml()}`;
+  }
+  // Under the deposit line, where the renter sees the higher amount: why, and
+  // the button that lowers it (24/12/2026). On a phone the identity box above
+  // the prices was already off the screen.
+  function depositVerifyHtml({normal, renewal, offer, now, attr = "data-verify-for-deposit"}){
+    const en = state.lang === "en";
+    const note = renewal
+      ? `*${identityRenewalText(renewal)}${en ? ". The higher deposit applies until then." : " — ค่าประกันสูงขึ้นจนกว่าจะยืนยัน"}`
+      : (en ? "*No identity verification — higher deposit" : "*ไม่ยืนยันตัวตน ค่าประกันสูงขึ้น");
+    return `<p class="demo-deposit-note">${esc(note)}</p>${offer && normal > 0 && normal < now
+      ? `<button class="btn demo-verify-btn deposit-verify-btn" type="button" ${attr}>${esc(verifyForDepositLabel(normal, renewal))}</button>` : ""}`;
   }
   function outsideMetroDeliveryNote(quote, en){
     return quote?.outsideBangkokMetro === true
@@ -8555,7 +8600,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     const identityState = demoIdentityCoveredByAgreement()
       ? (en ? "Verified — existing agreement on file" : "ยืนยันแล้ว — ใช้สัญญาเดิมที่มีอยู่")
       : state.calc.noContract
-      ? (en ? "Not provided — higher deposit applies" : "ไม่ยืนยันตัวตน — ใช้ค่าประกันสูงขึ้น")
+      ? (demoIdentityRenewal() ? identityRenewalText(demoIdentityRenewal()) : en ? "Not provided — higher deposit applies" : "ไม่ยืนยันตัวตน — ใช้ค่าประกันสูงขึ้น")
       : demoProfile.identityUploaded
       ? (en ? "Identity verification complete" : "ยืนยันตัวตนเรียบร้อยแล้ว")
       : (en ? "Incomplete — verify later" : "ยังไม่สำเร็จ — ยืนยันภายหลัง");
@@ -8564,8 +8609,9 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     // Either way round, the other choice is one tap away, priced: verify for
     // the device's normal deposit, or skip verification for the higher one.
     const deposits = demoDepositChoices();
+    const renewal = demoIdentityRenewal();
     const identityActionsHtml = state.calc.noContract && !demoIdentityCoveredByAgreement()
-      ? `<div class="demo-order-action"><button class="btn demo-verify-btn" id="demoVerifyForDeposit" type="button">${en ? `Verify your identity to lower the deposit to ${money(deposits.normal)}` : `ยืนยันตัวตนเพื่อลดค่าประกันเป็น ${money(deposits.normal)}`}</button></div>`
+      ? `<div class="demo-order-action"><button class="btn demo-verify-btn" id="demoVerifyForDeposit" type="button">${esc(verifyForDepositLabel(deposits.normal, renewal))}</button></div>`
       : verifyNow
       ? `<div class="demo-order-action"><button class="btn demo-skip-id-btn" id="demoSkipIdentity" type="button">${en ? `No verification · deposit becomes ${money(deposits.noId)}` : `ไม่ต้องการยืนยันตัวตน · ค่าประกันปรับเป็น ${money(deposits.noId)}`}</button><button class="btn demo-verify-btn" id="demoVerifyLater" type="button">${en?"Verify now":"ยืนยันตอนนี้"}</button></div>`
       : "";
@@ -13936,8 +13982,12 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
          ...(quote.discount ? [row(en ? "AJ delivery promotion" : "ส่วนลดค่าจัดส่งจากร้าน", `-${money(quote.discount)}`, "is-discount")] : []),
          row(en ? "Delivery you pay" : "ค่าจัดส่งที่ต้องชำระ", money(quote.total))]
       : deliveryRow ? [row(en ? "Round-trip delivery" : "ค่าจัดส่งไป-กลับ", esc(deliveryRow.value))] : [];
+    const resumeRenewal = r.noContract && r.identityUpgrade?.renewal ? r.identityUpgrade.renewal : null;
+    const resumeCanVerify = !!(r.noContract && !r.paid && r.identityUpgrade?.url && Number(r.identityUpgrade.standardDeposit) > 0);
+    if(r.noContract && !r.paid && deposits.length) deposits.push(depositVerifyHtml({normal:Number(r.identityUpgrade?.standardDeposit) || 0, renewal:resumeRenewal,
+      offer:resumeCanVerify, now:Number(String(r.costs.find(isDeposit)?.value || "").replace(/[^\d.]/g, "")) || 0, attr:"data-pay-resume-verify"}));
     const identity = r.noContract
-      ? (en ? "Not provided — higher deposit applies" : "ไม่ยืนยันตัวตน — ใช้ค่าประกันสูงขึ้น")
+      ? (resumeRenewal ? identityRenewalText(resumeRenewal) : en ? "Not provided — higher deposit applies" : "ไม่ยืนยันตัวตน — ใช้ค่าประกันสูงขึ้น")
       : r.identity === "complete"
       ? (en ? "Identity verification complete" : "ยืนยันตัวตนเรียบร้อยแล้ว")
       : (en ? "Incomplete — verify later" : "ยังไม่สำเร็จ — ยืนยันภายหลัง");
@@ -13973,7 +14023,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
         <section class="demo-order-section" id="payResume-dates">${payResumeSectionHeadHtml(en ? "Rental period" : "ช่วงเวลา", "dates")}<div class="demo-order-box">${row(en ? "Duration" : "ระยะเวลา", `${r.days} ${en ? "days" : "วัน"}`)}${row(en ? "Dates" : "วันที่เช่า", `${esc(r.startDate)} – ${esc(r.endDate)}`)}</div></section>
       </div>
       <div>
-        <section class="demo-order-section"><h3>${en ? "Identity verification" : "การยืนยันตัวตน"}</h3><div class="demo-order-box">${statusRow(en ? "Status" : "สถานะ", identity, r.identity === "complete" ? "ok" : "is-missing")}${r.noContract && !r.paid && r.identityUpgrade?.url && Number(r.identityUpgrade.standardDeposit) > 0 ? `<button class="btn demo-verify-btn pay-resume-verify" id="payResumeVerifyIdentity" type="button">${esc(en ? `Verify your identity to lower the deposit to ${money(r.identityUpgrade.standardDeposit)}` : `ยืนยันตัวตนเพื่อลดค่าประกันเป็น ${money(r.identityUpgrade.standardDeposit)}`)}</button>` : ""}</div></section>
+        <section class="demo-order-section"><h3>${en ? "Identity verification" : "การยืนยันตัวตน"}</h3><div class="demo-order-box">${statusRow(en ? "Status" : "สถานะ", identity, r.identity === "complete" ? "ok" : "is-missing")}${resumeCanVerify ? `<button class="btn demo-verify-btn pay-resume-verify" id="payResumeVerifyIdentity" type="button">${esc(verifyForDepositLabel(r.identityUpgrade.standardDeposit, resumeRenewal))}</button>` : ""}</div></section>
         <section class="demo-order-section"><h3>${en ? "Payment" : "การชำระเงิน"}</h3><div class="demo-order-box demo-total-box">
           <div class="demo-total-group">${charges.join("")}</div>
           ${discounts.length ? `<div class="demo-total-group">${discounts.join("")}</div>` : ""}
@@ -16555,7 +16605,10 @@ We apologize for the inconvenience and hope everyone stays safe.`
           state.calc.masterAgreementAccepted = false;
           state.calc.masterAgreementAcceptedAt = "";
           state.calc.ret = true;
-          state.calc.noContract = !demoIdentityCoveredByAgreement();
+          if(demoIdentityDoneForOrder()){
+            demoProfile.identityUploaded = true;
+            state.calc.noContract = false;
+          }else state.calc.noContract = !demoIdentityCoveredByAgreement();
           syncDemoNoContractAcceptance();
           markGuideDone("ret");
           if(demoIdentityCoveredByAgreement()){
@@ -19959,8 +20012,13 @@ We apologize for the inconvenience and hope everyone stays safe.`
       if(targetId === "demoNotifyLine"){ await notifyDemoLine(); return; }
       if(targetId === "demoNotifyWhatsApp"){ notifyDemoWhatsApp(); return; }
       if(targetId === "demoVerifyLater"){ openVerifyNowModal(); return; }
-      if(targetId === "demoVerifyForDeposit"){ openDemoVerifyForDeposit(); return; }
-      if(targetId === "payResumeVerifyIdentity"){ openIdentityUpgradeModal(); return; }
+      if(targetId === "demoVerifyForDeposit" || event.target.closest("[data-verify-for-deposit]")){ openDemoVerifyForDeposit(); return; }
+      if(targetId === "payResumeVerifyIdentity" || event.target.closest("[data-pay-resume-verify]")){ openIdentityUpgradeModal(); return; }
+      if(targetId === "demoRenewInStep3"){
+        setDemoNoContract(false);
+        toast(state.lang === "en" ? "Deposit lowered. Send your ID and selfie in step 3." : "ปรับเป็นค่าประกันเรทยืนยันตัวตนแล้ว กรุณาส่งรูปบัตรและเซลฟี่ในขั้นตอนที่ 3", 5000);
+        return;
+      }
       if(targetId === "demoSkipIdentity"){ skipDemoIdentity(); return; }
       if(targetId === "verifyNowSubmit"){ await submitVerifyNow(); return; }
       if(targetId === "clearGames"){ state.calc.games = []; state.calc.later = true; saveLocal(); render(); }
