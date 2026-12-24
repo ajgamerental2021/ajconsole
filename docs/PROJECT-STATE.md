@@ -1,3 +1,7 @@
+## Full add-on: date it is free again (TH/EN)
+
+Live; endpoint verified live (24–27/12: joy full, free from 28/12).
+
 ## Website: full add-on greyed with red 'คิวเต็ม' tag
 
 Pushed. Stock calendar PS5-5 question (Inventory formula holds until 24/12) set aside per owner.
