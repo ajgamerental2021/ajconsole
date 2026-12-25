@@ -1,3 +1,7 @@
+## Bot: its own cards go to WhatsApp as the LINE card
+
+Both sides of the WhatsApp cards are on main, still switched OFF (25/12/2026). Waiting for aj_rental_status to be Approved as Utility, then Render values, credits and one test message.
+
 ## WhatsApp: queued game account card, and which template to use
 
 WhatsApp still switched OFF (25/12/2026), waiting for aj_rental_status to be Approved as Utility; then the Render values, credits and one test message. Bot branch fc7a704 not on main.
