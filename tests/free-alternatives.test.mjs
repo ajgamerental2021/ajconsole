@@ -59,7 +59,7 @@ test('the calendar opens on a full first day: the free ones are there without a 
 
 test('shown under the dates, on a tapped full day, and when Pay finds the queue full (TH/EN)', () => {
   assert.match(cut('function renderAvailabilityHint(){', '\n  }'), /freeAlternativesHtml\(calcRentalContext\(\)\)/);
-  assert.match(cut('function showQueueFullPopup(', '\n  }'), /gate\.pass \? "" : freeAlternativesHtml\(ctx\)/);
+  assert.match(cut('function showQueueFullPopup(', '\n  }'), /gate\.pass \? "" : waitlistButtonHtml\(ctx\) \+ freeAlternativesHtml\(ctx\)/);
   assert.match(html, /data-cal-full="\$\{iso\}"/);
   assert.match(cut('function chooseFreeAlternative(id){', '\n  }'), /selectCalcConsole\(item\.id\);/);
   for (const key of ['altTitle', 'altPrice', 'altFullDay', 'altTapHint', 'altNone', 'altChosen', 'rebookReady', 'rebookPartial']) {

@@ -32,6 +32,14 @@ test('in all three places a full queue is told, and the form posts to the Bot', 
   assert.match(cut('async function submitWaitlist(){', '\n  }'), /\/api\/booking\/waitlist/);
 });
 
+test('the "tell me" button comes before the other devices, wherever both are shown (owner, 25/12/2026)', () => {
+  const strip = cut('function freeAlternativesHtml(ctx, today=""){', '\n  }');
+  assert.ok(strip.indexOf('waitlistButtonHtml(ctx)') < strip.indexOf('items.map(item =>') && strip.includes('waitlistButtonHtml(ctx)'));
+  assert.match(html, /waitlistButtonHtml\(ctx\) \+ freeAlternativesHtml\(ctx\)/);
+  assert.match(html, /waitlistButtonHtml\(calcRentalContext\(\)\) \+ freeAlternativesHtml/);
+  assert.match(html, /\$\{waitlistButtonHtml\(fullCtx\)\}\$\{alternatives\}/);
+});
+
 test('every word in TH and EN', () => {
   for (const key of ['waitButton', 'waitTitle', 'waitLead', 'waitDevice', 'waitStart', 'waitDays', 'waitDaysOf', 'waitEmail', 'waitNote', 'waitSend', 'waitSending', 'waitDone', 'waitDoneText', 'waitDoneTip', 'waitAlready', 'waitFree', 'waitTooMany', 'waitBadDates', 'waitFail', 'waitOk', 'waitLinkReady']) {
     assert.equal(html.match(new RegExp(`[,{]${key}:"`, 'g'))?.length, 2, key);

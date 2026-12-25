@@ -700,10 +700,12 @@ body.unified-flow-demo .demo-deposit-note{margin:2px 0 0;color:var(--aj-danger, 
 .free-alt strong{font-size:14px}.free-alt span{font-size:12.5px;color:var(--ok)}
 .free-alt:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 .wait-open{margin-top:10px;width:100%}
-.offered .free-alts{margin-top:0;padding:10px 12px}
-.offered .free-alts-list{display:flex;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.offered .free-alts{display:flex;flex-wrap:wrap;gap:8px;margin-top:0;padding:10px 12px}
+.offered .free-alts>b{flex:1 0 100%}
+.offered .free-alts-list{display:flex;flex:1 1 0;min-width:0;margin:0;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
 .offered .free-alt{flex:0 0 auto;min-width:128px}
-.offered .free-alts .wait-open{flex:0 0 auto;width:auto;margin:0}
+.offered .free-alts .wait-open{flex:0 0 auto;width:auto;margin:0;box-shadow:none}
+@media(max-width:700px){.offered .free-alts .wait-open{flex:1 0 100%}}
 .wait-form{display:grid;gap:12px}.wait-form p{margin:0}
 .wait-facts{display:grid;gap:6px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface2);color:var(--text)}
 .wait-facts div{display:flex;justify-content:space-between;gap:12px}.wait-facts b{text-align:right}
@@ -1042,6 +1044,10 @@ body.unified-flow-demo .demo-deposit-note{margin:2px 0 0;color:var(--aj-danger, 
   .day{min-height:54px;border-radius:11px}
   .day small{font-size:9px;line-height:1.05;max-width:100%;overflow-wrap:anywhere}
   .cal-footer{bottom:-12px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+  /* Phones: the days come before the colour key, so they are in view with the buttons above them. */
+  .calendar-body{display:flex;flex-direction:column}.calendar-body>*{flex-shrink:0}
+  .cal-legend{order:1;margin:12px 0 0}.cal-footer{order:2}
+  .cal-pick span{display:none}
 }
   .before-rent-section{width:100%;max-width:100vw;padding:34px 0 54px;overflow:hidden}
   .before-rent-section>.container{width:100%;max-width:1200px;min-width:0}
@@ -2882,7 +2888,7 @@ You may ask to access, correct, object to, restrict or delete your data, or with
       availableTodayEmpty:"ยังไม่พบเครื่องที่ยืนยันได้ว่าว่างวันนี้",
       availableDateFilter:"เช็คคิวว่างวันที่",
       availableDatePick:"เช็คคิวว่างวันที่ — เลือกวันเริ่มเช่า",
-      altTitle:"รุ่นอื่นที่ว่างในวันเดียวกัน",altPrice:"เช่า {days} วัน {total}",altFullDay:"{device} ไม่ว่างสำหรับเริ่มเช่า {date}",altFullToday:"วันนี้ {device} ไม่ว่าง",altFreeThen:"รุ่นใกล้เคียงที่ว่าง",altTapHint:"💡 แตะวันที่ไม่ว่าง เพื่อดูรุ่นอื่นที่ว่าง หรือให้ร้านแจ้งเมื่อว่าง",waitButton:"🔔 แจ้งเมื่อมีคิวว่าง",waitTitle:"แจ้งเมื่อมีคิวว่าง",waitLead:"ใส่อีเมลไว้ เมื่อเครื่องว่างในวันที่เลือก ร้านจะส่งอีเมลแจ้ง (ช่วง 10:00-20:00 น.)",waitDevice:"เครื่อง",waitStart:"เริ่มเช่า",waitDays:"จำนวนวัน",waitDaysOf:"{days} วัน (คืน {date})",waitEmail:"อีเมล",waitNote:"แจ้ง 1 ครั้ง ทางอีเมล และทาง LINE ด้วยหากเคยผูกบัญชี LINE กับร้านไว้ ร้านไม่ได้ล็อกคิวไว้ให้ ลูกค้าที่จองและชำระเงินก่อนจะได้คิว ใช้อีเมลนี้เพื่อแจ้งคิวเท่านั้น และลบภายใน 30 วันหลังวันเริ่มเช่า",waitSend:"แจ้งฉันเมื่อว่าง",waitSending:"กำลังบันทึก...",waitDone:"บันทึกแล้ว",waitDoneText:"เมื่อ {device} ว่างช่วง {dates} ร้านจะส่งอีเมลไปที่ {email}",waitDoneTip:"หากไม่พบอีเมล ลองดูในโฟลเดอร์สแปม",waitAlready:"คุณฝากแจ้งคิวนี้ไว้แล้ว",waitFree:"ช่วงนี้ว่างอยู่ เลือกวันนี้แล้วจองได้เลย",waitTooMany:"อีเมลนี้รอแจ้งครบ 5 รายการแล้ว หากต้องการเปลี่ยน ทักร้านทาง LINE @ajgame",waitBadDates:"วันที่เลือกใช้ไม่ได้ กรุณาเลือกวันใหม่",waitFail:"บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง หรือทักร้านทาง LINE",waitOk:"ตกลง",waitLinkReady:"เติมเครื่องและวันที่ให้แล้ว จองต่อได้เลย",altNone:"ลองเลือกวันอื่นได้เลย",altChosen:"เปลี่ยนเป็น {device} แล้ว วันเช่าเดิม",rebookReady:"เติมรุ่นและอุปกรณ์เดิมให้แล้ว เลือกวันเช่าได้เลย",rebookPartial:"เติมรุ่นเดิมให้แล้ว อุปกรณ์บางอย่างเลือกไม่ได้ตอนนี้ เลือกวันเช่าได้เลย",availableDateChip:"ว่าง {date}",
+      altTitle:"รุ่นอื่นที่ว่างในวันเดียวกัน",altPrice:"เช่า {days} วัน {total}",altFullDay:"{device} ไม่ว่างสำหรับเริ่มเช่า {date}",altFullToday:"วันนี้ {device} ไม่ว่าง",altFreeThen:"รุ่นใกล้เคียงที่ว่าง",altTapHint:"💡 แตะวันที่ไม่ว่างเพื่อดูตัวเลือกอื่น",waitButton:"🔔 แจ้งเมื่อมีคิวว่าง",waitTitle:"แจ้งเมื่อมีคิวว่าง",waitLead:"ใส่อีเมลไว้ เมื่อเครื่องว่างในวันที่เลือก ร้านจะส่งอีเมลแจ้ง (ช่วง 10:00-20:00 น.)",waitDevice:"เครื่อง",waitStart:"เริ่มเช่า",waitDays:"จำนวนวัน",waitDaysOf:"{days} วัน (คืน {date})",waitEmail:"อีเมล",waitNote:"แจ้ง 1 ครั้ง ทางอีเมล และทาง LINE ด้วยหากเคยผูกบัญชี LINE กับร้านไว้ ร้านไม่ได้ล็อกคิวไว้ให้ ลูกค้าที่จองและชำระเงินก่อนจะได้คิว ใช้อีเมลนี้เพื่อแจ้งคิวเท่านั้น และลบภายใน 30 วันหลังวันเริ่มเช่า",waitSend:"แจ้งฉันเมื่อว่าง",waitSending:"กำลังบันทึก...",waitDone:"บันทึกแล้ว",waitDoneText:"เมื่อ {device} ว่างช่วง {dates} ร้านจะส่งอีเมลไปที่ {email}",waitDoneTip:"หากไม่พบอีเมล ลองดูในโฟลเดอร์สแปม",waitAlready:"คุณฝากแจ้งคิวนี้ไว้แล้ว",waitFree:"ช่วงนี้ว่างอยู่ เลือกวันนี้แล้วจองได้เลย",waitTooMany:"อีเมลนี้รอแจ้งครบ 5 รายการแล้ว หากต้องการเปลี่ยน ทักร้านทาง LINE @ajgame",waitBadDates:"วันที่เลือกใช้ไม่ได้ กรุณาเลือกวันใหม่",waitFail:"บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง หรือทักร้านทาง LINE",waitOk:"ตกลง",waitLinkReady:"เติมเครื่องและวันที่ให้แล้ว จองต่อได้เลย",altNone:"ลองเลือกวันอื่นได้เลย",altChosen:"เปลี่ยนเป็น {device} แล้ว วันเช่าเดิม",rebookReady:"เติมรุ่นและอุปกรณ์เดิมให้แล้ว เลือกวันเช่าได้เลย",rebookPartial:"เติมรุ่นเดิมให้แล้ว อุปกรณ์บางอย่างเลือกไม่ได้ตอนนี้ เลือกวันเช่าได้เลย",availableDateChip:"ว่าง {date}",
       availableDateEmpty:"ไม่พบเครื่องที่ว่างให้เช่าได้ตั้งแต่ {date} (เช่าได้ 3 วันขึ้นไป)",
       availableDateClear:"ล้างวันที่",
       availableDateCalHint:"แตะวันเริ่มเช่า · แสดงเฉพาะเครื่องที่ว่างเช่าได้ 3 วันขึ้นไป",
@@ -3089,7 +3095,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       availableTodayEmpty:"No consoles confirmed available today",
       availableDateFilter:"Check a date",
       availableDatePick:"Check availability — pick a start date",
-      altTitle:"Other devices free for the same dates",altPrice:"{days} days {total}",altFullDay:"{device} is full for rentals starting {date}.",altFullToday:"{device} is full today",altFreeThen:"similar devices free",altTapHint:"💡 Tap a full day to see other devices that are free, or to be told when it is free",waitButton:"🔔 Tell me when it is free",waitTitle:"Tell me when it is free",waitLead:"Leave your email. We will write to you when the device is free for these dates (10:00-20:00).",waitDevice:"Device",waitStart:"Start date",waitDays:"Rental length",waitDaysOf:"{days} days (return {date})",waitEmail:"Email",waitNote:"We tell you once by email, and on LINE too if your LINE account is linked with us. Nothing is reserved: the first customer to complete the booking and payment gets it. We use this email only for this message and delete it within 30 days after the start date.",waitSend:"Tell me when it is free",waitSending:"Saving...",waitDone:"Saved",waitDoneText:"When {device} is free for {dates}, we will email {email}.",waitDoneTip:"If you cannot find our email, please check your spam folder.",waitAlready:"You already asked us about these dates.",waitFree:"These dates are free now. Choose them and book.",waitTooMany:"This email already has 5 requests waiting. To change one, message us on LINE @ajgame.",waitBadDates:"These dates cannot be used. Please choose other dates.",waitFail:"We could not save your request. Please try again, or message us on LINE.",waitOk:"OK",waitLinkReady:"Your device and dates are filled in. Continue to book.",altNone:"Please try another date.",altChosen:"Switched to {device}. Your dates are kept.",rebookReady:"Your last device and add-ons are filled in. Just choose your dates.",rebookPartial:"Your last device is filled in. Some add-ons are not available now. Just choose your dates.",availableDateChip:"Free {date}",
+      altTitle:"Other devices free for the same dates",altPrice:"{days} days {total}",altFullDay:"{device} is full for rentals starting {date}.",altFullToday:"{device} is full today",altFreeThen:"similar devices free",altTapHint:"💡 Tap a full day to see your other options",waitButton:"🔔 Tell me when it is free",waitTitle:"Tell me when it is free",waitLead:"Leave your email. We will write to you when the device is free for these dates (10:00-20:00).",waitDevice:"Device",waitStart:"Start date",waitDays:"Rental length",waitDaysOf:"{days} days (return {date})",waitEmail:"Email",waitNote:"We tell you once by email, and on LINE too if your LINE account is linked with us. Nothing is reserved: the first customer to complete the booking and payment gets it. We use this email only for this message and delete it within 30 days after the start date.",waitSend:"Tell me when it is free",waitSending:"Saving...",waitDone:"Saved",waitDoneText:"When {device} is free for {dates}, we will email {email}.",waitDoneTip:"If you cannot find our email, please check your spam folder.",waitAlready:"You already asked us about these dates.",waitFree:"These dates are free now. Choose them and book.",waitTooMany:"This email already has 5 requests waiting. To change one, message us on LINE @ajgame.",waitBadDates:"These dates cannot be used. Please choose other dates.",waitFail:"We could not save your request. Please try again, or message us on LINE.",waitOk:"OK",waitLinkReady:"Your device and dates are filled in. Continue to book.",altNone:"Please try another date.",altChosen:"Switched to {device}. Your dates are kept.",rebookReady:"Your last device and add-ons are filled in. Just choose your dates.",rebookPartial:"Your last device is filled in. Some add-ons are not available now. Just choose your dates.",availableDateChip:"Free {date}",
       availableDateEmpty:"No consoles free to rent from {date} (3 days or more)",
       availableDateClear:"Clear date",
       availableDateCalHint:"Tap a start date. Only consoles free for 3 days or more from that day are shown.",
@@ -10588,9 +10594,9 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     if(!items.length) return "";
     const title = today || tr("altTitle");
     const days = diffDays(parseDate(ctx.start), parseDate(ctx.end));
-    return `<div class="free-alts" role="group" aria-label="${esc(title)}"><b>${esc(title)}</b><div class="free-alts-list">${items.map(item =>
+    return `<div class="free-alts" role="group" aria-label="${esc(title)}"><b>${esc(title)}</b>${today ? waitlistButtonHtml(ctx) : ""}<div class="free-alts-list">${items.map(item =>
       `<button type="button" class="free-alt" data-free-alt="${esc(String(item.id))}"><strong>${esc(cName(item))}</strong><span>${esc(tr("altPrice")
-        .replace("{days}", days).replace("{total}", money(rentalCost(days, item.rate, item.weekly))))}</span></button>`).join("")}${today ? waitlistButtonHtml(ctx) : ""}</div></div>`;
+        .replace("{days}", days).replace("{total}", money(rentalCost(days, item.rate, item.weekly))))}</span></button>`).join("")}</div></div>`;
   }
   /**
    * "Tell me when it is free" (25/12/2026): offered where the device itself is
@@ -10606,7 +10612,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   }
   function waitlistButtonHtml(ctx){
     return waitlistDevice(ctx)
-      ? `<button class="btn wait-open" type="button" data-wait-open data-wait-start="${esc(fmtIso(parseDate(ctx.start)))}" data-wait-end="${esc(fmtIso(parseDate(ctx.end)))}">${esc(tr("waitButton"))}</button>` : "";
+      ? `<button class="btn primary wait-open" type="button" data-wait-open data-wait-start="${esc(fmtIso(parseDate(ctx.start)))}" data-wait-end="${esc(fmtIso(parseDate(ctx.end)))}">${esc(tr("waitButton"))}</button>` : "";
   }
   const waitlist = {consoleId:"", start:"", days:0, email:"", sending:false, error:"", done:null};
   function openWaitlist(start, end){
@@ -10694,7 +10700,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     showModal(en ? "These dates are no longer available" : "คิวช่วงนี้ไม่ว่างแล้ว",
       `<p>${esc(text)}</p><p class="hint">${esc(waiting
         ? (en ? "No money has been taken. Check again in a few minutes, or choose other dates." : "ยังไม่มีการตัดเงิน เช็คคิวใหม่ในอีกสักครู่ หรือเลือกวันอื่นได้เลย")
-        : (en ? "No money has been taken. Choose new dates and pay again." : "ยังไม่มีการตัดเงิน เลือกวันเช่าใหม่แล้วกดชำระเงินอีกครั้งได้เลย"))}</p>${gate.pass ? "" : freeAlternativesHtml(ctx) + waitlistButtonHtml(ctx)}`
+        : (en ? "No money has been taken. Choose new dates and pay again." : "ยังไม่มีการตัดเงิน เลือกวันเช่าใหม่แล้วกดชำระเงินอีกครั้งได้เลย"))}</p>${gate.pass ? "" : waitlistButtonHtml(ctx) + freeAlternativesHtml(ctx)}`
       + `<div class="queue-retry-actions"><button class="btn primary" type="button" data-queue-back-to-dates>${esc(en ? "Choose new dates" : "เลือกวันเช่าใหม่")}</button>`
       + `<a class="btn" href="${esc(CONFIG.lineOaMessageUrl || "https://line.me/R/ti/p/@ajgame")}" target="_blank" rel="noopener">${esc(en ? "Ask AJ on LINE" : "ทักร้านทาง LINE")}</a></div>`);
   }
@@ -11147,7 +11153,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     if(state.availability.loading && !hasRecentAvailabilitySnapshot()) host.textContent = tr(state.availability.retrying ? "checkingAgain" : "checking");
     else if(state.availability.error || (state.calc.consoleId && !hasRecentAvailabilitySnapshot())) host.innerHTML = `<div class="availability-feedback"><span>${esc(tr("queueError"))}</span><button class="btn availability-retry" type="button" data-availability-retry>${tr("retryQueue")}</button></div>`;
     else if(state.availability.gate.message && !["ok","fallback","idle"].includes(state.availability.gate.mode)){
-      host.innerHTML = `<span>${esc(state.availability.gate.message)}</span>${["busy","closed","hold"].includes(state.availability.gate.mode) ? freeAlternativesHtml(calcRentalContext()) + waitlistButtonHtml(calcRentalContext()) : ""}`;
+      host.innerHTML = `<span>${esc(state.availability.gate.message)}</span>${["busy","closed","hold"].includes(state.availability.gate.mode) ? waitlistButtonHtml(calcRentalContext()) + freeAlternativesHtml(calcRentalContext()) : ""}`;
     }
     else host.textContent = "";
   }
@@ -11254,7 +11260,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       const strip = offered ? freeAlternativesHtml(fullCtx, `${head} · ${tr("altFreeThen")}`) : "";
       const alternatives = offered ? "" : freeAlternativesHtml(fullCtx);
       byId("calendarAlternatives").classList.toggle("offered", offered);
-      const block = (strip || `<p class="hint cal-alt-day">${esc(head)}${alternatives ? "" : ` · ${esc(tr("altNone"))}`}</p>${alternatives}${waitlistButtonHtml(fullCtx)}`)
+      const block = (strip || `<p class="hint cal-alt-day">${esc(head)}${alternatives ? "" : ` · ${esc(tr("altNone"))}`}</p>${waitlistButtonHtml(fullCtx)}${alternatives}`)
         + (offered ? `<p class="hint cal-alt-day">${esc(tr("altTapHint"))}</p>` : "");
       // The queue is read again while the calendar is open: a strip being scrolled stays where it is.
       if(byId("calendarAlternatives").dataset.block !== block){ byId("calendarAlternatives").innerHTML = block; byId("calendarAlternatives").dataset.block = block; }
