@@ -699,13 +699,24 @@ body.unified-flow-demo .demo-deposit-note{margin:2px 0 0;color:var(--aj-danger, 
 .free-alt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:48px;padding:9px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit;font:inherit;text-align:left;cursor:pointer}
 .free-alt strong{font-size:14px}.free-alt span{font-size:12.5px;color:var(--ok)}
 .free-alt:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.wait-open{margin-top:10px;width:100%}
+.offered .free-alts{margin-top:0;padding:10px 12px}
+.offered .free-alts-list{display:flex;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.offered .free-alt{flex:0 0 auto;min-width:128px}
+.offered .free-alts .wait-open{flex:0 0 auto;width:auto;margin:0}
+.wait-form{display:grid;gap:12px}.wait-form p{margin:0}
+.wait-facts{display:grid;gap:6px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface2);color:var(--text)}
+.wait-facts div{display:flex;justify-content:space-between;gap:12px}.wait-facts b{text-align:right}
+.wait-form label{display:grid;gap:6px;font-weight:700}
+.wait-form input,.wait-form select{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-size:16px}
+.wait-form [role=alert]:empty{display:none}
 .day.busy{background:var(--aj-surface, #fff1f1);border-color:var(--aj-border, #ffc2c2);color:var(--aj-danger, #b42318)}
 .cal-legend{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--text2);font-weight:800;margin-bottom:14px}
 .cal-legend span{display:inline-flex;align-items:center;gap:6px}
 .cal-legend i{width:14px;height:14px;border-radius:999px;border:1px solid var(--border);display:inline-block}
 .cal-legend i.ring-red{background:var(--aj-surface, #fff);border:3px solid var(--aj-border, #d9342b)}
 .cal-legend i.ring-blue{background:var(--aj-surface, #fff);border:3px solid var(--aj-border, #3456d9)}
-.cal-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--border);margin-top:16px;padding:14px 0 0;flex-wrap:wrap;position:sticky;bottom:0;background:var(--aj-surface, #fff);z-index:3;box-shadow:var(--aj-shadow, 0 -12px 18px rgba(255,255,255,.96))}
+.cal-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--border);margin-top:16px;padding:14px 0 16px;flex-wrap:wrap;position:sticky;bottom:-18px;background:var(--aj-surface, #fff);z-index:3;box-shadow:var(--aj-shadow, 0 -12px 18px rgba(255,255,255,.96))}
 .cal-footer .btn{flex:1;min-height:56px;border-radius:28px;font-size:20px}
 .date-summary{font-weight:900}
 .date-summary small{display:block;color:var(--text3);font-size:12px;font-weight:800}
@@ -1030,7 +1041,7 @@ body.unified-flow-demo .demo-deposit-note{margin:2px 0 0;color:var(--aj-danger, 
   .week,.days{gap:5px}
   .day{min-height:54px;border-radius:11px}
   .day small{font-size:9px;line-height:1.05;max-width:100%;overflow-wrap:anywhere}
-  .cal-footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+  .cal-footer{bottom:-12px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
 }
   .before-rent-section{width:100%;max-width:100vw;padding:34px 0 54px;overflow:hidden}
   .before-rent-section>.container{width:100%;max-width:1200px;min-width:0}
@@ -2871,7 +2882,7 @@ You may ask to access, correct, object to, restrict or delete your data, or with
       availableTodayEmpty:"ยังไม่พบเครื่องที่ยืนยันได้ว่าว่างวันนี้",
       availableDateFilter:"เช็คคิวว่างวันที่",
       availableDatePick:"เช็คคิวว่างวันที่ — เลือกวันเริ่มเช่า",
-      altTitle:"รุ่นอื่นที่ว่างในวันเดียวกัน",altPrice:"เช่า {days} วัน {total}",altFullDay:"{device} ไม่ว่างสำหรับเริ่มเช่า {date}",altTapHint:"💡 แตะวันที่ไม่ว่าง เพื่อดูรุ่นอื่นที่ว่าง",altNone:"ลองเลือกวันอื่นได้เลย",altChosen:"เปลี่ยนเป็น {device} แล้ว วันเช่าเดิม",rebookReady:"เติมรุ่นและอุปกรณ์เดิมให้แล้ว เลือกวันเช่าได้เลย",rebookPartial:"เติมรุ่นเดิมให้แล้ว อุปกรณ์บางอย่างเลือกไม่ได้ตอนนี้ เลือกวันเช่าได้เลย",availableDateChip:"ว่าง {date}",
+      altTitle:"รุ่นอื่นที่ว่างในวันเดียวกัน",altPrice:"เช่า {days} วัน {total}",altFullDay:"{device} ไม่ว่างสำหรับเริ่มเช่า {date}",altFullToday:"วันนี้ {device} ไม่ว่าง",altFreeThen:"รุ่นใกล้เคียงที่ว่าง",altTapHint:"💡 แตะวันที่ไม่ว่าง เพื่อดูรุ่นอื่นที่ว่าง หรือให้ร้านแจ้งเมื่อว่าง",waitButton:"🔔 แจ้งเมื่อมีคิวว่าง",waitTitle:"แจ้งเมื่อมีคิวว่าง",waitLead:"ใส่อีเมลไว้ เมื่อเครื่องว่างในวันที่เลือก ร้านจะส่งอีเมลแจ้ง (ช่วง 10:00-20:00 น.)",waitDevice:"เครื่อง",waitStart:"เริ่มเช่า",waitDays:"จำนวนวัน",waitDaysOf:"{days} วัน (คืน {date})",waitEmail:"อีเมล",waitNote:"แจ้ง 1 ครั้ง ทางอีเมล และทาง LINE ด้วยหากเคยผูกบัญชี LINE กับร้านไว้ ร้านไม่ได้ล็อกคิวไว้ให้ ลูกค้าที่จองและชำระเงินก่อนจะได้คิว ใช้อีเมลนี้เพื่อแจ้งคิวเท่านั้น และลบภายใน 30 วันหลังวันเริ่มเช่า",waitSend:"แจ้งฉันเมื่อว่าง",waitSending:"กำลังบันทึก...",waitDone:"บันทึกแล้ว",waitDoneText:"เมื่อ {device} ว่างช่วง {dates} ร้านจะส่งอีเมลไปที่ {email}",waitDoneTip:"หากไม่พบอีเมล ลองดูในโฟลเดอร์สแปม",waitAlready:"คุณฝากแจ้งคิวนี้ไว้แล้ว",waitFree:"ช่วงนี้ว่างอยู่ เลือกวันนี้แล้วจองได้เลย",waitTooMany:"อีเมลนี้รอแจ้งครบ 5 รายการแล้ว หากต้องการเปลี่ยน ทักร้านทาง LINE @ajgame",waitBadDates:"วันที่เลือกใช้ไม่ได้ กรุณาเลือกวันใหม่",waitFail:"บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง หรือทักร้านทาง LINE",waitOk:"ตกลง",waitLinkReady:"เติมเครื่องและวันที่ให้แล้ว จองต่อได้เลย",altNone:"ลองเลือกวันอื่นได้เลย",altChosen:"เปลี่ยนเป็น {device} แล้ว วันเช่าเดิม",rebookReady:"เติมรุ่นและอุปกรณ์เดิมให้แล้ว เลือกวันเช่าได้เลย",rebookPartial:"เติมรุ่นเดิมให้แล้ว อุปกรณ์บางอย่างเลือกไม่ได้ตอนนี้ เลือกวันเช่าได้เลย",availableDateChip:"ว่าง {date}",
       availableDateEmpty:"ไม่พบเครื่องที่ว่างให้เช่าได้ตั้งแต่ {date} (เช่าได้ 3 วันขึ้นไป)",
       availableDateClear:"ล้างวันที่",
       availableDateCalHint:"แตะวันเริ่มเช่า · แสดงเฉพาะเครื่องที่ว่างเช่าได้ 3 วันขึ้นไป",
@@ -3078,7 +3089,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       availableTodayEmpty:"No consoles confirmed available today",
       availableDateFilter:"Check a date",
       availableDatePick:"Check availability — pick a start date",
-      altTitle:"Other devices free for the same dates",altPrice:"{days} days {total}",altFullDay:"{device} is full for rentals starting {date}.",altTapHint:"💡 Tap a full day to see other devices that are free",altNone:"Please try another date.",altChosen:"Switched to {device}. Your dates are kept.",rebookReady:"Your last device and add-ons are filled in. Just choose your dates.",rebookPartial:"Your last device is filled in. Some add-ons are not available now. Just choose your dates.",availableDateChip:"Free {date}",
+      altTitle:"Other devices free for the same dates",altPrice:"{days} days {total}",altFullDay:"{device} is full for rentals starting {date}.",altFullToday:"{device} is full today",altFreeThen:"similar devices free",altTapHint:"💡 Tap a full day to see other devices that are free, or to be told when it is free",waitButton:"🔔 Tell me when it is free",waitTitle:"Tell me when it is free",waitLead:"Leave your email. We will write to you when the device is free for these dates (10:00-20:00).",waitDevice:"Device",waitStart:"Start date",waitDays:"Rental length",waitDaysOf:"{days} days (return {date})",waitEmail:"Email",waitNote:"We tell you once by email, and on LINE too if your LINE account is linked with us. Nothing is reserved: the first customer to complete the booking and payment gets it. We use this email only for this message and delete it within 30 days after the start date.",waitSend:"Tell me when it is free",waitSending:"Saving...",waitDone:"Saved",waitDoneText:"When {device} is free for {dates}, we will email {email}.",waitDoneTip:"If you cannot find our email, please check your spam folder.",waitAlready:"You already asked us about these dates.",waitFree:"These dates are free now. Choose them and book.",waitTooMany:"This email already has 5 requests waiting. To change one, message us on LINE @ajgame.",waitBadDates:"These dates cannot be used. Please choose other dates.",waitFail:"We could not save your request. Please try again, or message us on LINE.",waitOk:"OK",waitLinkReady:"Your device and dates are filled in. Continue to book.",altNone:"Please try another date.",altChosen:"Switched to {device}. Your dates are kept.",rebookReady:"Your last device and add-ons are filled in. Just choose your dates.",rebookPartial:"Your last device is filled in. Some add-ons are not available now. Just choose your dates.",availableDateChip:"Free {date}",
       availableDateEmpty:"No consoles free to rent from {date} (3 days or more)",
       availableDateClear:"Clear date",
       availableDateCalHint:"Tap a start date. Only consoles free for 3 days or more from that day are shown.",
@@ -3204,7 +3215,8 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     }
   };
   const clone = value => JSON.parse(JSON.stringify(value));
-  const money = value => "฿" + Number(value || 0).toLocaleString("en-US");
+  // The formatters are made once: a first load formats hundreds of prices and dates (25/12/2026).
+  const money = value => "฿" + (money.format ||= new Intl.NumberFormat("en-US")).format(Number(value || 0));
   // Minimum rental length in days; drives the "starts at" price shown up front so
   // the per-day figure is never read as a one-day total.
   const MIN_RENTAL_DAYS = 3;
@@ -3247,7 +3259,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   const deviceIconName = item => ({vr:"vr", handheld:"handheld", racing:"wheel"})[String(item?.type || "").toLowerCase()] || "gamepad";
   const num = value => Number(String(value ?? "").replace(/,/g,"").trim()) || 0;
   function bangkokNow(now = new Date()){
-    const parts = new Intl.DateTimeFormat("en-CA", {
+    const parts = (bangkokNow.format ||= new Intl.DateTimeFormat("en-CA", {
       timeZone:"Asia/Bangkok",
       year:"numeric",
       month:"2-digit",
@@ -3255,7 +3267,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       hour:"2-digit",
       minute:"2-digit",
       hourCycle:"h23"
-    }).formatToParts(now);
+    })).formatToParts(now);
     const value = type => parts.find(part => part.type === type)?.value || "0";
     return {
       iso:`${value("year")}-${value("month")}-${value("day")}`,
@@ -4099,7 +4111,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     const result = await response.json();
     deviceRegistry = Array.isArray(result?.devices) ? result.devices : [];
     applyDeviceRegistry();
-    render();
+    renderSoon();
     if(state.adminToken) renderAdmin();
   }
   // What the owner has typed on the price tab and not saved yet. The panel is
@@ -4607,13 +4619,13 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       if(list.length){
         state.bgCatalog = list;
         writeJson(LS.bgCatalog, {at:Date.now(), list});
-        render();
+        renderSoon();
       }
     }catch(error){
       console.warn("Board game sync skipped", error);
       if(!state.bgCatalog.length){
         state.bgCatalog = clone(DEFAULT_BG_CATALOG).map(normalizeBgGame);
-        render();
+        renderSoon();
       }
     }
   }
@@ -4970,7 +4982,31 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     return normalized;
   }
 
+  // The catalogue, the board games and the queue answer within moments of each
+  // other on a first visit: one drawing for them, not one each.
+  let renderTimer = 0;
+  function renderSoon(){
+    if(!renderTimer) renderTimer = window.setTimeout(render, 60);
+  }
+  // The booking form, the console list and the FAQ are behind "Before you rent"
+  // on a normal visit: drawn a moment later, one at a time between frames.
+  // Leaving that page renders, and then they are drawn at once.
+  let hiddenParts = [];
+  const whenIdle = run => window.requestIdleCallback ? requestIdleCallback(run, {timeout:1500}) : setTimeout(run, 50);
+  function drawHiddenPart(){
+    const draw = hiddenParts.shift();
+    if(!draw) return;
+    draw();
+    if(hiddenParts.length) whenIdle(drawHiddenPart);
+  }
+  function renderBehindBeforeRent(){
+    const parts = [renderFilters, renderConsoles, renderCalc, renderSpecialRateBanner, renderFAQ];
+    if(!state.beforeRentActive){ hiddenParts = []; parts.forEach(draw => draw()); return; }
+    if(!hiddenParts.length) whenIdle(drawHiddenPart);
+    hiddenParts = parts;
+  }
   function render(){
+    if(renderTimer){ clearTimeout(renderTimer); renderTimer = 0; }
     if(state.lang === "th" && state.calc.payment === "wise"){
       state.calc.payment = "cash";
       state.calc.beamPaymentLink = "";
@@ -4982,11 +5018,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     applyI18n();
     renderHome();
     renderHeroCarousel();
-    renderFilters();
-    renderConsoles();
-    renderCalc();
-    renderSpecialRateBanner();
-    renderFAQ();
+    renderBehindBeforeRent();
     renderBeforeRent();
     renderInfoLinks();
     renderInfoModal();
@@ -5548,7 +5580,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     scroller.querySelectorAll("img").forEach(image => {
       if(!image.complete) image.addEventListener("load", sync, {once:true});
     });
-    sync();
+    // Measured once, with the frame's own layout, not in the middle of drawing.
     requestAnimationFrame(sync);
   }
   function bindBeforeRentSectionAnalytics(){
@@ -10537,8 +10569,8 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     if(!c?.gamePlatform || !["console","handheld","vr"].includes(type)) return "";
     return type;
   }
-  /** Up to three other devices free for exactly these dates, the closest first; none when the queue is not known. */
-  function freeAlternatives(ctx, limit=3){
+  /** Up to six other devices free for exactly these dates, the closest first; none when the queue is not known. */
+  function freeAlternatives(ctx, limit=6){
     const c = consoleById(ctx.consoleId), start = parseDate(ctx.start), end = parseDate(ctx.end);
     const group = standInGroup(c);
     if(!group || !start || !end || activeSpecial() || specialModeOn() || payResume.active || !hasRecentAvailabilitySnapshot()) return [];
@@ -10550,24 +10582,101 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       .sort((a,b) => far(a) - far(b) || consoleRank(a) - consoleRank(b))
       .slice(0, limit);
   }
-  function freeAlternativesHtml(ctx){
+  /** `today`: the short strip on top of a calendar that opened on a full day, with the "tell me" button in it. */
+  function freeAlternativesHtml(ctx, today=""){
     const items = freeAlternatives(ctx);
     if(!items.length) return "";
+    const title = today || tr("altTitle");
     const days = diffDays(parseDate(ctx.start), parseDate(ctx.end));
-    return `<div class="free-alts" role="group" aria-label="${esc(tr("altTitle"))}"><b>${esc(tr("altTitle"))}</b><div class="free-alts-list">${items.map(item =>
+    return `<div class="free-alts" role="group" aria-label="${esc(title)}"><b>${esc(title)}</b><div class="free-alts-list">${items.map(item =>
       `<button type="button" class="free-alt" data-free-alt="${esc(String(item.id))}"><strong>${esc(cName(item))}</strong><span>${esc(tr("altPrice")
-        .replace("{days}", days).replace("{total}", money(rentalCost(days, item.rate, item.weekly))))}</span></button>`).join("")}</div></div>`;
+        .replace("{days}", days).replace("{total}", money(rentalCost(days, item.rate, item.weekly))))}</span></button>`).join("")}${today ? waitlistButtonHtml(ctx) : ""}</div></div>`;
+  }
+  /**
+   * "Tell me when it is free" (25/12/2026): offered where the device itself is
+   * full for a known queue. Not for a closed shop, a bundle's second device or
+   * a special rate: the Delivery App watches the stock queue only.
+   */
+  function waitlistDevice(ctx){
+    const c = consoleById(ctx.consoleId);
+    if(!c || !parseDate(ctx.start) || !parseDate(ctx.end) || activeSpecial() || specialModeOn() || payResume.active || !hasRecentAvailabilitySnapshot()) return "";
+    if(!["busy","hold"].includes(evaluateAvailability({...ctx, bundleId:"", accessoryIds:[]}).mode)) return "";
+    const aliases = availabilityAliases(c);
+    return state.availability.rows.find(row => aliases.has(norm(row.deviceName)))?.deviceName || "";
+  }
+  function waitlistButtonHtml(ctx){
+    return waitlistDevice(ctx)
+      ? `<button class="btn wait-open" type="button" data-wait-open data-wait-start="${esc(fmtIso(parseDate(ctx.start)))}" data-wait-end="${esc(fmtIso(parseDate(ctx.end)))}">${esc(tr("waitButton"))}</button>` : "";
+  }
+  const waitlist = {consoleId:"", start:"", days:0, email:"", sending:false, error:"", done:null};
+  function openWaitlist(start, end){
+    const days = diffDays(parseDate(start), parseDate(end));
+    if(!consoleById(state.calc.consoleId) || !(days > 0)) return;
+    Object.assign(waitlist, {consoleId:String(state.calc.consoleId), start, days, email:waitlist.email || String(demoProfile.email || "").trim(), sending:false, error:"", done:null});
+    renderWaitlist();
+  }
+  function waitlistContext(){
+    const start = parseDate(waitlist.start);
+    return {consoleId:waitlist.consoleId, start:waitlist.start, end:fmtIso(addDays(start, waitlist.days)), bundleId:"", accessoryIds:[]};
+  }
+  function renderWaitlist(){
+    const device = consoleById(waitlist.consoleId), start = parseDate(waitlist.start);
+    if(!device || !start) return;
+    const name = cName(device);
+    if(waitlist.done){
+      const text = tr("waitDoneText").replace("{device}", name).replace("{dates}", `${displayDate(start)} - ${displayDate(addDays(start, waitlist.days))}`).replace("{email}", waitlist.email);
+      showModal(tr("waitTitle"), `<div class="wait-form" role="status"><p><b>✅ ${esc(tr(waitlist.done.already ? "waitAlready" : "waitDone"))}</b></p><p>${esc(text)}</p><p class="hint">${esc(tr("waitDoneTip"))}</p><button class="btn primary" type="button" data-wait-close>${esc(tr("waitOk"))}</button></div>`, {relocalize:renderWaitlist});
+      return;
+    }
+    const lengths = [...new Set([...Array.from({length:28}, (_, i) => i + MIN_RENTAL_DAYS), 45, 60, 90, waitlist.days])].filter(n => n >= MIN_RENTAL_DAYS).sort((a,b) => a - b);
+    showModal(tr("waitTitle"), `<form class="wait-form" id="waitForm" novalidate><p>${esc(tr("waitLead"))}</p>
+      <div class="wait-facts"><div><span>${esc(tr("waitDevice"))}</span><b>${esc(name)}</b></div><div><span>${esc(tr("waitStart"))}</span><b>${esc(displayDate(start))}</b></div></div>
+      <label>${esc(tr("waitDays"))}<select id="waitDays">${lengths.map(n => `<option value="${n}"${n === waitlist.days ? " selected" : ""}>${esc(tr("waitDaysOf").replace("{days}", n).replace("{date}", displayDate(addDays(start, n))))}</option>`).join("")}</select></label>
+      <label>${esc(tr("waitEmail"))}<input id="waitEmail" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="name@gmail.com" value="${esc(waitlist.email)}"></label>
+      <p class="hint">${esc(tr("waitNote"))}</p>
+      <p role="alert" id="waitError">${esc(waitlist.error)}</p>
+      <button class="btn primary" type="submit"${waitlist.sending ? " disabled" : ""}>${esc(tr(waitlist.sending ? "waitSending" : "waitSend"))}</button></form>`, {relocalize:() => { keepWaitlistFields(); waitlist.error = ""; renderWaitlist(); }});
+  }
+  function keepWaitlistFields(){
+    if(byId("waitEmail")) waitlist.email = byId("waitEmail").value.trim();
+    if(byId("waitDays")) waitlist.days = Number(byId("waitDays").value) || waitlist.days;
+  }
+  async function submitWaitlist(){
+    if(waitlist.sending) return;
+    keepWaitlistFields();
+    const ctx = waitlistContext();
+    const fail = message => { waitlist.sending = false; waitlist.error = message; renderWaitlist(); byId("waitEmail")?.focus(); };
+    if(!demoEmailValid(waitlist.email)) return fail(waitlist.email ? (state.lang === "en" ? "This email address is not valid. Check it, for example name@gmail.com." : "รูปแบบอีเมลไม่ถูกต้อง กรุณาตรวจสอบ เช่น name@gmail.com") : (state.lang === "en" ? "Please enter your email." : "กรุณากรอกอีเมล"));
+    if(evaluateAvailability(ctx).mode === "ok") return fail(tr("waitFree"));
+    const deviceName = waitlistDevice(ctx);
+    if(!deviceName) return fail(tr("waitBadDates"));
+    waitlist.sending = true; waitlist.error = "";
+    renderWaitlist();
+    const mine = JSON.stringify(ctx) + waitlist.email;
+    const same = () => byId("waitForm") && JSON.stringify(waitlistContext()) + waitlist.email === mine;
+    try{
+      const response = await bookingFetch(`${CONFIG.apiBase}/api/booking/waitlist`, {method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({deviceName, startDate:ctx.start, returnDate:ctx.end, email:waitlist.email, language:state.lang === "en" ? "en" : "th"})}, 30000);
+      const answer = await response.json().catch(() => ({}));
+      waitlist.sending = false;
+      if(!same()) return;
+      if(response.ok && answer.ok){ waitlist.done = {already:Boolean(answer.already)}; trackAnalytics("waitlist_joined", {deviceId:waitlist.consoleId, deviceName:cName(consoleById(waitlist.consoleId)), value:String(waitlist.days)}); renderWaitlist(); return; }
+      fail(tr({too_many:"waitTooMany", invalid_dates:"waitBadDates"}[answer.error] || "waitFail"));
+    }catch(error){
+      waitlist.sending = false;
+      if(same()) fail(tr("waitFail"));
+    }
   }
   /** Take one instead: the dates stay, the device changes as if picked in the device box. */
   function chooseFreeAlternative(id){
     const item = consoleById(id);
     if(!item) return;
-    const {open, fullDay} = state.calendar;
+    const {open} = state.calendar, fullDay = state.calendar.fullDay || state.calendar.offeredDay;
     if(state.calc.type && state.calc.type !== item.type) state.calc.type = item.type || "";
     trackAnalytics("rental_alternative_selected", {deviceId:String(item.id), deviceName:cName(item), value:String(state.calc.consoleId || "")});
     selectCalcConsole(item.id);
     if(open){
-      state.calendar.fullDay = "";
+      state.calendar.fullDay = state.calendar.offeredDay = "";
       if(fullDay) Object.assign(state.calendar, {draftStart:fullDay, draftEnd:"", mode:"end"});
       renderCalendar();
       return;
@@ -10585,7 +10694,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     showModal(en ? "These dates are no longer available" : "คิวช่วงนี้ไม่ว่างแล้ว",
       `<p>${esc(text)}</p><p class="hint">${esc(waiting
         ? (en ? "No money has been taken. Check again in a few minutes, or choose other dates." : "ยังไม่มีการตัดเงิน เช็คคิวใหม่ในอีกสักครู่ หรือเลือกวันอื่นได้เลย")
-        : (en ? "No money has been taken. Choose new dates and pay again." : "ยังไม่มีการตัดเงิน เลือกวันเช่าใหม่แล้วกดชำระเงินอีกครั้งได้เลย"))}</p>${gate.pass ? "" : freeAlternativesHtml(ctx)}`
+        : (en ? "No money has been taken. Choose new dates and pay again." : "ยังไม่มีการตัดเงิน เลือกวันเช่าใหม่แล้วกดชำระเงินอีกครั้งได้เลย"))}</p>${gate.pass ? "" : freeAlternativesHtml(ctx) + waitlistButtonHtml(ctx)}`
       + `<div class="queue-retry-actions"><button class="btn primary" type="button" data-queue-back-to-dates>${esc(en ? "Choose new dates" : "เลือกวันเช่าใหม่")}</button>`
       + `<a class="btn" href="${esc(CONFIG.lineOaMessageUrl || "https://line.me/R/ti/p/@ajgame")}" target="_blank" rel="noopener">${esc(en ? "Ask AJ on LINE" : "ทักร้านทาง LINE")}</a></div>`);
   }
@@ -11038,7 +11147,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     if(state.availability.loading && !hasRecentAvailabilitySnapshot()) host.textContent = tr(state.availability.retrying ? "checkingAgain" : "checking");
     else if(state.availability.error || (state.calc.consoleId && !hasRecentAvailabilitySnapshot())) host.innerHTML = `<div class="availability-feedback"><span>${esc(tr("queueError"))}</span><button class="btn availability-retry" type="button" data-availability-retry>${tr("retryQueue")}</button></div>`;
     else if(state.availability.gate.message && !["ok","fallback","idle"].includes(state.availability.gate.mode)){
-      host.innerHTML = `<span>${esc(state.availability.gate.message)}</span>${["busy","closed","hold"].includes(state.availability.gate.mode) ? freeAlternativesHtml(calcRentalContext()) : ""}`;
+      host.innerHTML = `<span>${esc(state.availability.gate.message)}</span>${["busy","closed","hold"].includes(state.availability.gate.mode) ? freeAlternativesHtml(calcRentalContext()) + waitlistButtonHtml(calcRentalContext()) : ""}`;
     }
     else host.textContent = "";
   }
@@ -11135,13 +11244,24 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
             ? cutoffStartNotice()
             : (state.calendar.mode === "start" ? tr("startDate") : tr("selectReturnDate"))));
     }
-    const fullDay = state.calendar.mode === "start" && !needsQueue ? parseDate(state.calendar.fullDay) : null;
+    // Opened with nothing picked and the first day already full: what is free that day, without a tap (owner, 25/12/2026).
+    state.calendar.offeredDay = !state.calendar.fullDay && !state.calendar.draftStart && !needsQueue && fullFirstDay() || "";
+    const fullDay = state.calendar.mode === "start" && !needsQueue ? parseDate(state.calendar.fullDay || state.calendar.offeredDay) : null;
     if(fullDay && selectedConsole){
-      const alternatives = freeAlternativesHtml({consoleId:selectedConsole.id, start:fmtIso(fullDay), end:fmtIso(addDays(fullDay, MIN_RENTAL_DAYS))});
-      byId("calendarAlternatives").innerHTML = `<p class="hint cal-alt-day">${esc(tr("altFullDay").replace("{device}", cName(selectedConsole)).replace("{date}", displayDate(fullDay)))}${alternatives ? "" : ` ${esc(tr("altNone"))}`}</p>${alternatives}`;
+      const fullCtx = {consoleId:selectedConsole.id, start:fmtIso(fullDay), end:fmtIso(addDays(fullDay, MIN_RENTAL_DAYS))};
+      const offered = Boolean(state.calendar.offeredDay);
+      const head = tr(fmtIso(fullDay) === bangkokNow().iso ? "altFullToday" : "altFullDay").replace("{device}", cName(selectedConsole)).replace("{date}", displayDate(fullDay));
+      const strip = offered ? freeAlternativesHtml(fullCtx, `${head} · ${tr("altFreeThen")}`) : "";
+      const alternatives = offered ? "" : freeAlternativesHtml(fullCtx);
+      byId("calendarAlternatives").classList.toggle("offered", offered);
+      const block = (strip || `<p class="hint cal-alt-day">${esc(head)}${alternatives ? "" : ` · ${esc(tr("altNone"))}`}</p>${alternatives}${waitlistButtonHtml(fullCtx)}`)
+        + (offered ? `<p class="hint cal-alt-day">${esc(tr("altTapHint"))}</p>` : "");
+      // The queue is read again while the calendar is open: a strip being scrolled stays where it is.
+      if(byId("calendarAlternatives").dataset.block !== block){ byId("calendarAlternatives").innerHTML = block; byId("calendarAlternatives").dataset.block = block; }
     }else{
+      delete byId("calendarAlternatives").dataset.block;
       // Told once per calendar, only where a tap has something to show.
-      byId("calendarAlternatives").innerHTML = state.calendar.mode === "start" && !needsQueue && !state.calendar.fromOrder && !activeSpecial() && standInGroup(selectedConsole)
+      byId("calendarAlternatives").innerHTML = state.calendar.mode === "start" && !needsQueue && !state.calendar.fromOrder && !activeSpecial() && selectedConsole
         ? `<p class="hint cal-alt-day">${esc(tr("altTapHint"))}</p>` : "";
     }
     byId("calendarPicked").innerHTML = `<small>${tr("selectedDates")}</small>${displayDate(state.calendar.draftStart)} - ${displayDate(state.calendar.draftEnd)}${Number.isFinite(days) && days > 0 ? ` (${days} ${tr("day")})` : ""}`;
@@ -11167,6 +11287,13 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     const months = [state.calendar.base, new Date(state.calendar.base.getFullYear(), state.calendar.base.getMonth()+1, 1)];
     byId("calendarMonths").innerHTML = months.map(renderMonth).join("");
     byId("prevMonth").disabled = state.calendar.base <= currentCalendarMonth();
+  }
+  /** The first day a rental can start, when this device is full that day; "" when it is free, closed or not known. */
+  function fullFirstDay(){
+    const c = consoleById(state.calc.consoleId);
+    if(!c || state.calendar.mode !== "start" || state.calendar.fromOrder || activeSpecial()) return "";
+    const iso = earliestRentalStartIso(), start = parseDate(iso);
+    return ["busy","hold"].includes(evaluateAvailability({consoleId:c.id, start:iso, end:fmtIso(addDays(start, MIN_RENTAL_DAYS)), bundleId:"", accessoryIds:[]}).mode) ? iso : "";
   }
   function calendarHeadline(value){
     const d = parseDate(value);
@@ -11267,8 +11394,8 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
         if(status.cls === "disabled") disabled = true;
       }
       // Choosing a start: a full day can be tapped to see what else is free from then (25/12/2026).
-      const askable = queueUnavailable && state.calendar.mode === "start" && !lockedOut && !state.calendar.fromOrder && standInGroup(consoleById(state.calc.consoleId));
-      if(askable && iso === state.calendar.fullDay) cls.push("asked");
+      const askable = queueUnavailable && state.calendar.mode === "start" && !lockedOut && !state.calendar.fromOrder;
+      if(askable && iso === (state.calendar.fullDay || state.calendar.offeredDay)) cls.push("asked");
       if(beforeStart){
         disabled = true;
         if(!queueUnavailable){
@@ -19343,6 +19470,9 @@ We apologize for the inconvenience and hope everyone stays safe.`
       if(fullCell){ state.calendar.fullDay = fullCell.dataset.calFull; renderCalendar(); byId("calendarAlternatives")?.scrollIntoView({block:"nearest", behavior:"smooth"}); return; }
       const freeAlt = event.target.closest("[data-free-alt]");
       if(freeAlt){ chooseFreeAlternative(freeAlt.dataset.freeAlt); return; }
+      const waitOpen = event.target.closest("[data-wait-open]");
+      if(waitOpen){ openWaitlist(waitOpen.dataset.waitStart, waitOpen.dataset.waitEnd); return; }
+      if(event.target.closest("[data-wait-close]")){ closeModal(); return; }
       const guideAction = event.target.closest("[data-guide-action]");
       if(guideAction){ handleGuideAction(guideAction.dataset.guideAction); return; }
       if(event.target.closest("[data-guide-close]")){ closeGuide(); return; }
@@ -19429,6 +19559,7 @@ We apologize for the inconvenience and hope everyone stays safe.`
     });
     byId("faqLangBtn").addEventListener("click", toggleSimpleModalLang);
     document.addEventListener("submit", event => {
+      if(event.target.id === "waitForm"){ event.preventDefault(); void submitWaitlist(); return; }
       if(event.target?.id !== "myRentalForm") return;
       event.preventDefault();
       submitMyRentalForm();
@@ -20334,6 +20465,15 @@ We apologize for the inconvenience and hope everyone stays safe.`
     }
     return (wantedBundle && !bundle) || state.calc.extras.length < wanted.length ? "rebookPartial" : "rebookReady";
   }
+  /** The "it is free now" email (?waitlist=1&s=…&e=…): the dates the customer waited for. */
+  function applyWaitlistDates(){
+    const params = new URLSearchParams(location.search);
+    const [start, end] = ["s", "e"].map(key => String(params.get(key) || ""));
+    if(params.get("waitlist") !== "1" || ![start, end].every(value => /^\d{4}-\d{2}-\d{2}$/.test(value) && parseDate(value))) return false;
+    if(!startDateAllowed(start) || !(diffDays(parseDate(start), parseDate(end)) >= MIN_RENTAL_DAYS)) return false;
+    Object.assign(state.calc, {start, end, datesTouched:true});
+    return true;
+  }
   function applyDeepLink(){
     const consoleItem = deepLinkedConsole();
     if(!consoleItem) return false;
@@ -20349,13 +20489,15 @@ We apologize for the inconvenience and hope everyone stays safe.`
     state.calc.games = [];
     state.calc.later = true;
     const rebook = applyRebookChoices(consoleItem);
+    const waited = applyWaitlistDates();
     resetStepOneGuide();
     setGuideStage("start", {syncStep:false});
     saveLocal();
     render();
     if(rebook) toast(tr(rebook), 5000);
     byId("calculator").scrollIntoView({block:"start"});
-    window.setTimeout(() => openCalendar("start"), 120);
+    if(waited) toast(tr("waitLinkReady"), 5000);
+    else window.setTimeout(() => openCalendar("start"), 120);
     return true;
   }
 

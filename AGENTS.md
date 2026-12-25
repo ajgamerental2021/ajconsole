@@ -13,9 +13,8 @@ browser and it runs.
 | File | What it is |
 |---|---|
 | `index.html` | The live booking site. Treat every change here as production. |
-| `index-demo.html` | Where new work lands first. Not a copy of `index.html` — see below. |
 | `game_index.html` | Game catalogue, also embedded in the booking page as a picker. |
-| `demo-game-selection.html` | ajgamerental.com/demo-game-selection: test page for new picker features. **Generated** from `game_index.html` plus the feature sources (`assets/game-helper.js`: the "ให้ AJ ช่วยเลือก" strip — occasions, ready-made packs, Ask AJ) by `node scripts/build-demo-game-selection.mjs`; never edit it by hand. Rerun after any change to `game_index.html` (a test fails until you do). The features went live on 17/12/2026 (`--merge`): after changing a feature source, run the script with `--merge`, bump `gamePickerVersion` and update `tests/game-picker-version-guard.test.mjs` (a test fails until you do). |
+| `assets/game-helper.js` | The picker's "ให้ AJ ช่วยเลือก" strip (occasions, ready-made packs, Ask AJ), inlined in `game_index.html`. After changing it run `node scripts/build-demo-game-selection.mjs`, bump `gamePickerVersion` and update `tests/game-picker-version-guard.test.mjs` (a test fails until you do). |
 | `ajgameid/index.html` | PS5 game ID rental list (data in the Gist `802f3a4e…`, file `aj-ps5-game-id-data.json`). |
 | `ajgameid/switch/index.html` | Nintendo Switch game ID list. **Generated** from the PS5 page by `node scripts/build-switch-id-page.mjs`; never edit it by hand. Its data is the same Gist, file `aj-switch-game-id-data.json`. After changing the PS5 page, run the script; a test fails until you do. |
 | `google-apps-script/social-proof-sync.gs` | Daily job that writes ratings and reviews into the Gist. |
@@ -24,17 +23,8 @@ The booking flow also has a server in a separate repo,
 `~/Documents/AJ LINE OA Bot` (LINE bot, contract LIFF page, PDF, notifications).
 Contract and payment work usually touches both repos.
 
-## index.html and index-demo.html have diverged
-
-`index-demo.html` was forked from `index.html` long ago and the two moved on
-separately. `index.html` gained LINE LIFF entry, the rental contract flow, queue
-closures, Wise and card payment options and the After Work promotion. The demo
-never received any of it.
-
-**Copying one over the other deletes features.** Moving work from the demo into
-production is a three-way merge against the fork point, resolved in favour of
-production everywhere except the change being ported. Check with the shop owner
-before doing it.
+The old demo pages (`index-demo.html`, `index-depth-demo.html`, `rental-flow-demo.html`,
+`demo-game-selection.html`) were taken down on 25/12/2026; git history has them.
 
 ## Data lives in a Gist, not in the code
 
@@ -63,7 +53,7 @@ that looks saved but disappears on the next load.
 
 ## Before saying something works
 
-The pages have no tests. Verify in a browser:
+Run `node --test tests/*.mjs`, then verify in a browser:
 
 ```bash
 python3 -m http.server 8799        # from the repo root
@@ -76,8 +66,8 @@ claiming a page loads:
 ```bash
 python3 - <<'PY'
 import re
-s = open('index-demo.html', encoding='utf-8').read()
-big = [x for x in re.findall(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>', s, re.S) if 'window.AJ2' in x][0]
+s = open('index.html', encoding='utf-8').read()
+big = [x for x in re.findall(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>', s, re.S) if 'function boot(' in x][0]
 open('/tmp/check.js', 'w', encoding='utf-8').write(big)
 PY
 node --check /tmp/check.js

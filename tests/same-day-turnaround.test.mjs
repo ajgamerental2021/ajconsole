@@ -36,13 +36,6 @@ test('overlaps are still refused, free days still free', () => {
   assert.equal(rowAvailableForRange(row, day(10), day(13)), true);
 });
 
-test('the demos and the live page use the same rule', () => {
-  for (const file of ['../index-demo.html', '../index-depth-demo.html']) {
-    const page = readFileSync(new URL(file, import.meta.url), 'utf8');
-    assert.match(page, /start < range\.returnDate && end >= range\.startDate\);/, file);
-  }
-});
-
 test("an unpaid website request's hold blocks others, never its own checkout (14/11/2026)", () => {
   // As the app publishes it: the range carries a key of the request's code.
   assert.equal(requestKey('AJ-20261114-R0007'), 'daaf1820', 'the same key as the app (publicAvailability.requestKey)');

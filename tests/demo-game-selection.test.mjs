@@ -2,58 +2,24 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { buildDemoPage, featureBlock, withFeatures } from '../scripts/build-demo-game-selection.mjs';
+import { featureBlock, withFeatures } from '../scripts/build-demo-game-selection.mjs';
 
-/**
- * ajgamerental.com/demo-game-selection (17/12/2026): the game picker plus the
- * features under test, generated from game_index.html so it never drifts, and
- * kept away from the live catalogue and real bookings.
- */
+/** The game picker's features: their source (assets/game-helper.js) and the copy inlined in game_index.html. */
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-const demo = read('demo-game-selection.html');
 const live = read('game_index.html');
 const helper = createRequire(import.meta.url)('../assets/game-helper.js');
 
-test('the committed demo is the current build (run node scripts/build-demo-game-selection.mjs)', () => {
-  assert.equal(demo, buildDemoPage(live));
-});
-
-test('the demo is not indexed and says so in both languages', () => {
-  assert.match(demo, /<meta name="robots" content="noindex,nofollow">/);
-  assert.match(demo, /id="demoPageBanner"[^>]*>หน้าทดลอง[\s\S]*?Demo page/);
-  assert.match(read('robots.txt'), /^Disallow: \/demo-game-selection$/m);
-});
-
-test('the demo lets out reads, Ask AJ, the Admin sign-in and a packs-only save; nothing else', () => {
-  const start = demo.indexOf('function allowed(url, method, body) {');
-  const end = demo.indexOf('\n  }\n', start) + 4;
-  const allowed = new Function(`${demo.slice(start, end)}; return allowed;`)();
-  const gist = 'https://api.github.com/gists/4c37e6a92859ce10f353d2ccb1ecbabd';
-  assert.equal(allowed('https://gist.githubusercontent.com/x/raw/ajgame-data.json', 'GET'), true);
-  assert.equal(allowed('https://app.ajgamerental.com/api/game-selection/suggest', 'POST', '{}'), true);
-  assert.equal(allowed('https://aj-line-oa-bot.onrender.com/api/admin/login', 'POST', '{}'), true);
-  assert.equal(allowed(gist, 'PATCH', JSON.stringify({ files: { 'ajgame-packs.json': { content: '{}' } } })), true);
-  assert.equal(allowed(gist, 'PATCH', JSON.stringify({ files: { 'ajgame-data.json': { content: '{}' } } })), false, 'never the catalogue');
-  assert.equal(allowed(gist, 'PATCH', JSON.stringify({ files: { 'ajgame-packs.json': {}, 'ajgame-data.json': {} } })), false);
-  assert.equal(allowed(gist, 'PATCH', 'not json'), false);
-  assert.equal(allowed('https://api.github.com/gists', 'POST', '{}'), false, 'no new Gist');
-  assert.equal(allowed('https://app.ajgamerental.com/api/game-selection/submit/abc', 'POST', '{}'), false, 'never a booking');
-  assert.match(demo, /#admin-panel \.admin-tabs \.atab:not\(\[data-ajh-packs\]\)\{display:none!important\}/);
-  assert.match(demo, /#tab-platforms,#tab-games,#tab-genres,#tab-howto,#tab-faq,#tab-github\{display:none!important\}/);
-});
-
-test('live since 17/12/2026 (owner): game_index.html carries the same feature block as the demo, current with its sources', () => {
+test('live since 17/12/2026 (owner): game_index.html carries the feature block, current with its sources', () => {
   assert.equal(live.split('AJ-GAME-FEATURES:START').length, 2);
-  assert.equal(withFeatures(live), live, 'a feature source changed: run node scripts/build-demo-game-selection.mjs --merge and bump gamePickerVersion');
-  assert.match(demo, /AJ-GAME-FEATURES:START[\s\S]*ajhOpen[\s\S]*AJ-GAME-FEATURES:END/);
+  assert.equal(withFeatures(live), live, 'a feature source changed: run node scripts/build-demo-game-selection.mjs and bump gamePickerVersion');
+  assert.match(live, /AJ-GAME-FEATURES:START[\s\S]*ajhOpen[\s\S]*AJ-GAME-FEATURES:END/);
 });
 
-test('--merge inlines the same block once, and a rebuild replaces it rather than adding another', () => {
+test('the block is inlined once, and running again replaces it rather than adding another', () => {
   const block = featureBlock();
   const merged = withFeatures(live, block);
   assert.equal(merged.split('AJ-GAME-FEATURES:START').length, 2);
   assert.equal(withFeatures(merged, block), merged);
-  assert.equal(buildDemoPage(merged), demo, 'a demo built after the merge is the same page');
 });
 
 test('occasions come from the players field and genre tags', () => {

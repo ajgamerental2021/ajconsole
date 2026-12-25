@@ -19,7 +19,7 @@ const DEVICES = [
   { id: 16, name: 'Viture Ultra', type: 'vr', brand: 'viture', gamePlatform: '', rate: 400, weekly: 2500 },
   { id: 8, name: 'G29', type: 'racing', brand: 'logitech', gamePlatform: '', rate: 300, weekly: 1500 },
 ];
-const src = cut('  function standInGroup(c){', '  function freeAlternativesHtml(ctx){');
+const src = cut('  function standInGroup(c){', '  function freeAlternativesHtml(ctx, today=""){');
 function load({ busy = [], unknown = [], known = true, special = false, paying = false } = {}) {
   const deps = {
     state: { consoles: DEVICES }, consoleById: (id) => DEVICES.find((d) => String(d.id) === String(id)),
@@ -34,8 +34,8 @@ function load({ busy = [], unknown = [], known = true, special = false, paying =
 const names = (list) => list.map((d) => d.name);
 const dates = { start: '2026-12-28', end: '2026-12-31' };
 
-test('the closest first: same games, then same brand, then the rest; three at most, never a device that is only an accessory', () => {
-  assert.deepEqual(names(load()({ consoleId: 11, ...dates })), ['PS5 Pro', 'PS4', 'Switch 2']);
+test('the closest first: same games, then same brand, then the rest; six at most, never a device that is only an accessory', () => {
+  assert.deepEqual(names(load()({ consoleId: 11, ...dates })), ['PS5 Pro', 'PS4', 'Switch 2', 'Xbox X']);
   assert.deepEqual(names(load({ busy: [18, 1] })({ consoleId: 11, ...dates })), ['Switch 2', 'Xbox X']);
   assert.deepEqual(names(load()({ consoleId: 16, ...dates })), ['XREAL One'], 'display glasses for display glasses, not a VR headset');
   for (const id of [2, 8]) assert.deepEqual(names(load()({ consoleId: id, ...dates })), [], 'nothing stands in for a Portal or a wheel');
@@ -45,6 +45,16 @@ test('only what is known to be free: an unknown queue, a special rate or a payme
   assert.deepEqual(names(load({ unknown: [18, 1, 12] })({ consoleId: 11, ...dates })), ['Xbox X']);
   for (const off of [{ known: false }, { special: true }, { paying: true }]) assert.deepEqual(load(off)({ consoleId: 11, ...dates }), []);
   assert.deepEqual(load()({ consoleId: 11, start: '', end: '' }), []);
+});
+
+test('the calendar opens on a full first day: the free ones are there without a tap (owner, 25/12/2026)', () => {
+  const src = cut('  function fullFirstDay(){', '  function calendarHeadline(');
+  const run = ({ mode = 'start', gate = 'busy', fromOrder = false, special = false } = {}) => new Function('consoleById', 'state', 'activeSpecial', 'earliestRentalStartIso', 'parseDate', 'evaluateAvailability', 'fmtIso', 'addDays', 'MIN_RENTAL_DAYS', `${src}; return fullFirstDay();`)(
+    () => ({ id: 11 }), { calc: { consoleId: 11 }, calendar: { mode, fromOrder } }, () => (special ? {} : null), () => '2026-12-25', (v) => v, () => ({ mode: gate }), (v) => v, (v) => v, 3);
+  assert.equal(run(), '2026-12-25');
+  for (const off of [{ gate: 'ok' }, { gate: 'closed' }, { mode: 'end' }, { fromOrder: true }, { special: true }]) assert.equal(run(off), '', JSON.stringify(off));
+  assert.match(cut('function renderCalendar(){', '\n  function '), /offeredDay = !state\.calendar\.fullDay && !state\.calendar\.draftStart && !needsQueue && fullFirstDay\(\)/);
+  assert.match(cut('function chooseFreeAlternative(id){', '\n  }'), /fullDay \|\| state\.calendar\.offeredDay/);
 });
 
 test('shown under the dates, on a tapped full day, and when Pay finds the queue full (TH/EN)', () => {
