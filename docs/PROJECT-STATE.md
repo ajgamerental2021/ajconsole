@@ -1,3 +1,7 @@
+## Set 1: free alternatives, book again, overdue returns; 15:00 return follow-up
+
+Set 1 live (25/12/2026) except the waitlist (tell me when it is free), not started. Real LINE sends of the 15:00 card not yet confirmed by the owner.
+
 ## Bot: its own cards go to WhatsApp as the LINE card
 
 Both sides of the WhatsApp cards are on main, still switched OFF (25/12/2026). Waiting for aj_rental_status to be Approved as Utility, then Render values, credits and one test message.
