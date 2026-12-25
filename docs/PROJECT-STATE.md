@@ -1,3 +1,7 @@
+## WhatsApp: the LINE cards through the shop's own Gupshup account
+
+WhatsApp cards deployed in the DA, switched OFF (25/12/2026): no real WhatsApp sent yet. Waiting for the owner: template IDs and the Gupshup sign-in in Render, credits, one test message; Bot branch to main.
+
 ## Verify again button (identity check over a year old)
 
 Verify-again wording and button live (24/12/2026). Checked in a local browser against a stub bot, TH and EN; not yet used by a real renter.
