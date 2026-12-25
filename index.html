@@ -691,6 +691,14 @@ body.unified-flow-demo .demo-deposit-note{margin:2px 0 0;color:var(--aj-danger, 
 .day.start{background:var(--aj-surface, #fff4f4);color:var(--aj-danger, #d9342b);border:3px solid var(--aj-border, #d9342b);box-shadow:0 0 0 2px #fff,0 0 0 4px #d9342b}
 .day.end{background:var(--aj-surface, #f3f6ff);color:var(--aj-primary, #244edb);border:3px solid var(--aj-border, #3456d9);box-shadow:0 0 0 2px #fff,0 0 0 4px #3456d9}
 .day.range{background:var(--aj-surface, #edf3ff);border-color:var(--aj-border, #b7c8ff);color:var(--aj-primary, #244edb)}
+.day[data-cal-full]{cursor:pointer}.day.asked{outline:3px solid currentColor;outline-offset:-3px}
+#calendarAlternatives{margin-bottom:12px}.cal-alt-day{margin:10px 0 0}
+.free-alts{margin-top:10px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface2);color:var(--text)}
+.free-alts>b{display:block;font-size:14px}
+.free-alts-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}
+.free-alt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:48px;padding:9px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.free-alt strong{font-size:14px}.free-alt span{font-size:12.5px;color:var(--ok)}
+.free-alt:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 .day.busy{background:var(--aj-surface, #fff1f1);border-color:var(--aj-border, #ffc2c2);color:var(--aj-danger, #b42318)}
 .cal-legend{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--text2);font-weight:800;margin-bottom:14px}
 .cal-legend span{display:inline-flex;align-items:center;gap:6px}
@@ -1943,6 +1951,7 @@ if(k.some(function(x){return q.has(x);}))return;if(location.hash&&location.hash!
         <div style="display:flex;gap:8px"><button class="btn" id="prevMonth" type="button">&lt;</button><button class="btn" id="nextMonth" type="button">&gt;</button></div>
       </div>
       <div class="cal-legend" id="calendarLegend"></div>
+      <div id="calendarAlternatives" role="status"></div>
       <div class="cal-months" id="calendarMonths"></div>
       <div class="cal-footer">
         <div class="date-summary hide" id="calendarPicked"></div>
@@ -2862,7 +2871,7 @@ You may ask to access, correct, object to, restrict or delete your data, or with
       availableTodayEmpty:"ยังไม่พบเครื่องที่ยืนยันได้ว่าว่างวันนี้",
       availableDateFilter:"เช็คคิวว่างวันที่",
       availableDatePick:"เช็คคิวว่างวันที่ — เลือกวันเริ่มเช่า",
-      availableDateChip:"ว่าง {date}",
+      altTitle:"รุ่นอื่นที่ว่างในวันเดียวกัน",altPrice:"เช่า {days} วัน {total}",altFullDay:"{device} ไม่ว่างสำหรับเริ่มเช่า {date}",altTapHint:"💡 แตะวันที่ไม่ว่าง เพื่อดูรุ่นอื่นที่ว่าง",altNone:"ลองเลือกวันอื่นได้เลย",altChosen:"เปลี่ยนเป็น {device} แล้ว วันเช่าเดิม",rebookReady:"เติมรุ่นและอุปกรณ์เดิมให้แล้ว เลือกวันเช่าได้เลย",rebookPartial:"เติมรุ่นเดิมให้แล้ว อุปกรณ์บางอย่างเลือกไม่ได้ตอนนี้ เลือกวันเช่าได้เลย",availableDateChip:"ว่าง {date}",
       availableDateEmpty:"ไม่พบเครื่องที่ว่างให้เช่าได้ตั้งแต่ {date} (เช่าได้ 3 วันขึ้นไป)",
       availableDateClear:"ล้างวันที่",
       availableDateCalHint:"แตะวันเริ่มเช่า · แสดงเฉพาะเครื่องที่ว่างเช่าได้ 3 วันขึ้นไป",
@@ -3069,7 +3078,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       availableTodayEmpty:"No consoles confirmed available today",
       availableDateFilter:"Check a date",
       availableDatePick:"Check availability — pick a start date",
-      availableDateChip:"Free {date}",
+      altTitle:"Other devices free for the same dates",altPrice:"{days} days {total}",altFullDay:"{device} is full for rentals starting {date}.",altTapHint:"💡 Tap a full day to see other devices that are free",altNone:"Please try another date.",altChosen:"Switched to {device}. Your dates are kept.",rebookReady:"Your last device and add-ons are filled in. Just choose your dates.",rebookPartial:"Your last device is filled in. Some add-ons are not available now. Just choose your dates.",availableDateChip:"Free {date}",
       availableDateEmpty:"No consoles free to rent from {date} (3 days or more)",
       availableDateClear:"Clear date",
       availableDateCalHint:"Tap a start date. Only consoles free for 3 days or more from that day are shown.",
@@ -10516,6 +10525,57 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       : (en ? " Please choose other dates." : " กรุณาเลือกวันอื่น");
     return head + next;
   }
+  /**
+   * What someone after this device could rent instead (25/12/2026): a home
+   * console with games for a home console, a handheld for a handheld, a VR
+   * headset for a headset, display glasses for display glasses. "" has no stand-in: PS Portal and PS VR2
+   * need a PS5, a wheel or camera glasses replace nothing.
+   */
+  function standInGroup(c){
+    const type = String(c?.type || "").toLowerCase();
+    if(type === "vr" && ["viture","xreal"].includes(c.brand)) return "glasses";
+    if(!c?.gamePlatform || !["console","handheld","vr"].includes(type)) return "";
+    return type;
+  }
+  /** Up to three other devices free for exactly these dates, the closest first; none when the queue is not known. */
+  function freeAlternatives(ctx, limit=3){
+    const c = consoleById(ctx.consoleId), start = parseDate(ctx.start), end = parseDate(ctx.end);
+    const group = standInGroup(c);
+    if(!group || !start || !end || activeSpecial() || specialModeOn() || payResume.active || !hasRecentAvailabilitySnapshot()) return [];
+    const far = item => (item.gamePlatform === c.gamePlatform ? 0 : item.brand === c.brand ? 1000 : 2000) + Math.abs(Number(item.rate) - Number(c.rate));
+    return state.consoles
+      .filter(item => String(item.id) !== String(c.id) && standInGroup(item) === group && isConsoleSelectable(item)
+        && consoleAvailabilityOn(item, fmtIso(start)).kind === "on"
+        && evaluateAvailability({consoleId:item.id, start:fmtIso(start), end:fmtIso(end), bundleId:"", accessoryIds:[]}).mode === "ok")
+      .sort((a,b) => far(a) - far(b) || consoleRank(a) - consoleRank(b))
+      .slice(0, limit);
+  }
+  function freeAlternativesHtml(ctx){
+    const items = freeAlternatives(ctx);
+    if(!items.length) return "";
+    const days = diffDays(parseDate(ctx.start), parseDate(ctx.end));
+    return `<div class="free-alts" role="group" aria-label="${esc(tr("altTitle"))}"><b>${esc(tr("altTitle"))}</b><div class="free-alts-list">${items.map(item =>
+      `<button type="button" class="free-alt" data-free-alt="${esc(String(item.id))}"><strong>${esc(cName(item))}</strong><span>${esc(tr("altPrice")
+        .replace("{days}", days).replace("{total}", money(rentalCost(days, item.rate, item.weekly))))}</span></button>`).join("")}</div></div>`;
+  }
+  /** Take one instead: the dates stay, the device changes as if picked in the device box. */
+  function chooseFreeAlternative(id){
+    const item = consoleById(id);
+    if(!item) return;
+    const {open, fullDay} = state.calendar;
+    if(state.calc.type && state.calc.type !== item.type) state.calc.type = item.type || "";
+    trackAnalytics("rental_alternative_selected", {deviceId:String(item.id), deviceName:cName(item), value:String(state.calc.consoleId || "")});
+    selectCalcConsole(item.id);
+    if(open){
+      state.calendar.fullDay = "";
+      if(fullDay) Object.assign(state.calendar, {draftStart:fullDay, draftEnd:"", mode:"end"});
+      renderCalendar();
+      return;
+    }
+    if(byId("simpleModal")?.classList.contains("open")) closeModal();
+    if(state.calc.step !== 1) goCalcStep(1, {scrollTabs:true});
+    toast(tr("altChosen").replace("{device}", cName(item)));
+  }
   /** The booking page: Pay found the queue full — say why, and take them back to the dates. */
   function showQueueFullPopup(ctx, serverMessage){
     const en = state.lang === "en";
@@ -10525,7 +10585,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     showModal(en ? "These dates are no longer available" : "คิวช่วงนี้ไม่ว่างแล้ว",
       `<p>${esc(text)}</p><p class="hint">${esc(waiting
         ? (en ? "No money has been taken. Check again in a few minutes, or choose other dates." : "ยังไม่มีการตัดเงิน เช็คคิวใหม่ในอีกสักครู่ หรือเลือกวันอื่นได้เลย")
-        : (en ? "No money has been taken. Choose new dates and pay again." : "ยังไม่มีการตัดเงิน เลือกวันเช่าใหม่แล้วกดชำระเงินอีกครั้งได้เลย"))}</p>`
+        : (en ? "No money has been taken. Choose new dates and pay again." : "ยังไม่มีการตัดเงิน เลือกวันเช่าใหม่แล้วกดชำระเงินอีกครั้งได้เลย"))}</p>${gate.pass ? "" : freeAlternativesHtml(ctx)}`
       + `<div class="queue-retry-actions"><button class="btn primary" type="button" data-queue-back-to-dates>${esc(en ? "Choose new dates" : "เลือกวันเช่าใหม่")}</button>`
       + `<a class="btn" href="${esc(CONFIG.lineOaMessageUrl || "https://line.me/R/ti/p/@ajgame")}" target="_blank" rel="noopener">${esc(en ? "Ask AJ on LINE" : "ทักร้านทาง LINE")}</a></div>`);
   }
@@ -10977,7 +11037,9 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     trackAvailabilityLoss(state.availability.gate);
     if(state.availability.loading && !hasRecentAvailabilitySnapshot()) host.textContent = tr(state.availability.retrying ? "checkingAgain" : "checking");
     else if(state.availability.error || (state.calc.consoleId && !hasRecentAvailabilitySnapshot())) host.innerHTML = `<div class="availability-feedback"><span>${esc(tr("queueError"))}</span><button class="btn availability-retry" type="button" data-availability-retry>${tr("retryQueue")}</button></div>`;
-    else if(state.availability.gate.message && !["ok","fallback","idle"].includes(state.availability.gate.mode)) host.textContent = state.availability.gate.message;
+    else if(state.availability.gate.message && !["ok","fallback","idle"].includes(state.availability.gate.mode)){
+      host.innerHTML = `<span>${esc(state.availability.gate.message)}</span>${["busy","closed","hold"].includes(state.availability.gate.mode) ? freeAlternativesHtml(calcRentalContext()) : ""}`;
+    }
     else host.textContent = "";
   }
 
@@ -10993,6 +11055,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       return;
     }
     state.calendar.open = true;
+    state.calendar.fullDay = "";
     state.calendar.mode = mode;
     state.calendar.fromOrder = !!options.fromOrder;
     const invalidStart = state.calc.start && !startDateAllowed(state.calc.start);
@@ -11071,6 +11134,15 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
           : (state.calendar.mode === "start" && rentalCutoffPassed()
             ? cutoffStartNotice()
             : (state.calendar.mode === "start" ? tr("startDate") : tr("selectReturnDate"))));
+    }
+    const fullDay = state.calendar.mode === "start" && !needsQueue ? parseDate(state.calendar.fullDay) : null;
+    if(fullDay && selectedConsole){
+      const alternatives = freeAlternativesHtml({consoleId:selectedConsole.id, start:fmtIso(fullDay), end:fmtIso(addDays(fullDay, MIN_RENTAL_DAYS))});
+      byId("calendarAlternatives").innerHTML = `<p class="hint cal-alt-day">${esc(tr("altFullDay").replace("{device}", cName(selectedConsole)).replace("{date}", displayDate(fullDay)))}${alternatives ? "" : ` ${esc(tr("altNone"))}`}</p>${alternatives}`;
+    }else{
+      // Told once per calendar, only where a tap has something to show.
+      byId("calendarAlternatives").innerHTML = state.calendar.mode === "start" && !needsQueue && !state.calendar.fromOrder && !activeSpecial() && standInGroup(selectedConsole)
+        ? `<p class="hint cal-alt-day">${esc(tr("altTapHint"))}</p>` : "";
     }
     byId("calendarPicked").innerHTML = `<small>${tr("selectedDates")}</small>${displayDate(state.calendar.draftStart)} - ${displayDate(state.calendar.draftEnd)}${Number.isFinite(days) && days > 0 ? ` (${days} ${tr("day")})` : ""}`;
     byId("calendarLegend").innerHTML = [
@@ -11194,6 +11266,9 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
         }
         if(status.cls === "disabled") disabled = true;
       }
+      // Choosing a start: a full day can be tapped to see what else is free from then (25/12/2026).
+      const askable = queueUnavailable && state.calendar.mode === "start" && !lockedOut && !state.calendar.fromOrder && standInGroup(consoleById(state.calc.consoleId));
+      if(askable && iso === state.calendar.fullDay) cls.push("asked");
       if(beforeStart){
         disabled = true;
         if(!queueUnavailable){
@@ -11218,7 +11293,8 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
         cls.push("promo");
         note = tr("afterWorkPromoCell").replace("{price}", money(afterWorkCalendarPromo.price));
       }
-      cells.push(`<button class="${cls.join(" ")}" data-cal-day="${iso}" type="button" ${disabled || lockedOut?"disabled":""}><span>${d}</span><small>${esc(note)}</small></button>`);
+      if(askable) disabled = false;
+      cells.push(`<button class="${cls.join(" ")}" ${askable ? `data-cal-full="${iso}"` : `data-cal-day="${iso}"`} type="button" ${disabled || lockedOut?"disabled":""}><span>${d}</span><small>${esc(note)}</small></button>`);
     }
     return `<div class="month"><h4>${esc(label)}</h4><div class="week">${(state.lang==="en"?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]:["อา","จ","อ","พ","พฤ","ศ","ส"]).map(x=>`<div>${x}</div>`).join("")}</div><div class="days">${cells.join("")}</div></div>`;
   }
@@ -19262,7 +19338,11 @@ We apologize for the inconvenience and hope everyone stays safe.`
       }
       if(event.target.closest("[data-cal-choose-console]")){ promptChooseConsoleFirst(); return; }
       const calDay = event.target.closest("[data-cal-day]");
-      if(calDay){ pickCalendarDay(calDay.dataset.calDay); return; }
+      if(calDay){ state.calendar.fullDay = ""; pickCalendarDay(calDay.dataset.calDay); return; }
+      const fullCell = event.target.closest("[data-cal-full]");
+      if(fullCell){ state.calendar.fullDay = fullCell.dataset.calFull; renderCalendar(); byId("calendarAlternatives")?.scrollIntoView({block:"nearest", behavior:"smooth"}); return; }
+      const freeAlt = event.target.closest("[data-free-alt]");
+      if(freeAlt){ chooseFreeAlternative(freeAlt.dataset.freeAlt); return; }
       const guideAction = event.target.closest("[data-guide-action]");
       if(guideAction){ handleGuideAction(guideAction.dataset.guideAction); return; }
       if(event.target.closest("[data-guide-close]")){ closeGuide(); return; }
@@ -20194,7 +20274,8 @@ We apologize for the inconvenience and hope everyone stays safe.`
     const slug = String(params.get("console") || params.get("device") || params.get("machine") || "").trim().toLowerCase();
     if(!slug) return null;
     const expectedName = CONSOLE_SLUGS[slug];
-    if(!expectedName) return null;
+    // A model's own name works too ("book the same again" sends the rental's).
+    if(!expectedName) return state.consoles.find(c => availabilityAliases(c).has(norm(slug))) || null;
     return state.consoles.find(c => String(c.nameEn || c.name || "").trim().toLowerCase() === expectedName.toLowerCase()) || null;
   }
 
@@ -20232,6 +20313,27 @@ We apologize for the inconvenience and hope everyone stays safe.`
     }
   }
 
+  /**
+   * "Book the same again" on My rental (25/12/2026): ?console=…&rebook=1&bundle=…&acc=a,b
+   * puts the last rental's bundle and accessories back, those still offered for
+   * this device. No name, phone or address is in the link.
+   */
+  function applyRebookChoices(consoleItem){
+    const params = new URLSearchParams(location.search);
+    if(params.get("rebook") !== "1") return "";
+    const wantedBundle = String(params.get("bundle") || "").trim().toLowerCase();
+    const wanted = String(params.get("acc") || "").split(",").map(id => id.trim() === "joy2" ? "joy" : id.trim()).filter(Boolean).slice(0, 10);
+    // The shop's own IDs for the same things: "psvr2" is "vr2" here, "joy2" is "joy".
+    const bundleKey = id => String(id || "").toLowerCase().replace(/^ps5?[_-]?(?:pro[_-]?)?/, "");
+    const bundle = wantedBundle && bundleOptions(consoleItem).find(item => bundleKey(item.id) === bundleKey(wantedBundle));
+    if(bundle) state.calc.bundleId = String(bundle.id);
+    // Twice: some extras are only offered once the one before them is chosen.
+    for(let pass = 0; pass < 2; pass++){
+      const offered = extrasForConsole(consoleItem).map(item => String(item.id));
+      state.calc.extras = wanted.filter(id => offered.includes(id));
+    }
+    return (wantedBundle && !bundle) || state.calc.extras.length < wanted.length ? "rebookPartial" : "rebookReady";
+  }
   function applyDeepLink(){
     const consoleItem = deepLinkedConsole();
     if(!consoleItem) return false;
@@ -20246,10 +20348,12 @@ We apologize for the inconvenience and hope everyone stays safe.`
     state.calc.extras = [];
     state.calc.games = [];
     state.calc.later = true;
+    const rebook = applyRebookChoices(consoleItem);
     resetStepOneGuide();
     setGuideStage("start", {syncStep:false});
     saveLocal();
     render();
+    if(rebook) toast(tr(rebook), 5000);
     byId("calculator").scrollIntoView({block:"start"});
     window.setTimeout(() => openCalendar("start"), 120);
     return true;
