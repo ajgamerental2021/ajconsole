@@ -1,3 +1,7 @@
+## WhatsApp: queued game account card, and which template to use
+
+WhatsApp still switched OFF (25/12/2026), waiting for aj_rental_status to be Approved as Utility; then the Render values, credits and one test message. Bot branch fc7a704 not on main.
+
 ## WhatsApp: the LINE cards through the shop's own Gupshup account
 
 WhatsApp cards deployed in the DA, switched OFF (25/12/2026): no real WhatsApp sent yet. Waiting for the owner: template IDs and the Gupshup sign-in in Render, credits, one test message; Bot branch to main.
