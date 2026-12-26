@@ -27,7 +27,7 @@ export function picturesOf(data, devices = []) {
   (function walk(value) {
     if (!value || typeof value !== 'object') return;
     for (const [key, entry] of Object.entries(value)) { if (key === 'image') add(entry, 1000); else walk(entry); }
-  })([home, data?.rentalBundles, data?.rentalAccessories]);
+  })([home, data?.socialProof, data?.rentalBundles, data?.rentalAccessories]);
   (carousel?.items || []).forEach((item) => { add(item?.url, 1600); add(item?.urlEn, 1600); });
   return found;
 }

@@ -8,7 +8,7 @@ import { checkedCatalogue, mirror, picturesOf } from '../scripts/mirror-catalog.
 import { homeSource } from './helpers/home-source.mjs';
 
 const catalogue = (over = {}) => ({ consoles: [{ id: 1, name: 'PS5' }], images: { 1: 'https://pics.example/ps5.png', 2: 'data:image/png;base64,AA' },
-  homeData: { promos: [{ image: 'https://pics.example/promo.jpg', url: '/x' }], carousel: { items: [{ url: 'https://pics.example/banner', urlEn: '' }] } }, boardGameCatalog: [{ id: 9 }], ...over });
+  homeData: { promos: [{ image: 'https://pics.example/promo.jpg', url: '/x' }], carousel: { items: [{ url: 'https://pics.example/banner', urlEn: '' }] } }, socialProof: { highlights: [{ image: 'https://pics.example/event.jpg' }] }, boardGameCatalog: [{ id: 9 }], ...over });
 
 /** Stands in for sharp: says what a picture is, and writes its width. */
 const fakeSharp = (bytes) => { const chain = { metadata: async () => { if (bytes.toString() === 'broken') throw new Error('unreadable'); return { format: 'png', pages: 1 }; }, rotate: () => chain, resize: ({ width }) => { chain.width = width; return chain; }, webp: () => chain, toBuffer: async () => Buffer.from(`webp ${chain.width}`) }; return chain; };
@@ -19,7 +19,7 @@ function world(files) {
 
 test('every picture the pages draw, at the width it needs; addresses only', () => {
   assert.deepEqual([...picturesOf(catalogue(), [{ imageUrl: 'https://pics.example/reg.png' }, {}])],
-    [['https://pics.example/ps5.png', 900], ['https://pics.example/reg.png', 900], ['https://pics.example/promo.jpg', 1000], ['https://pics.example/banner', 1600]]);
+    [['https://pics.example/ps5.png', 900], ['https://pics.example/reg.png', 900], ['https://pics.example/promo.jpg', 1000], ['https://pics.example/event.jpg', 1000], ['https://pics.example/banner', 1600]]);
 });
 
 test('an empty or broken catalogue, or one with a token in it, is never copied', () => {
@@ -33,7 +33,7 @@ test('copies once, retries what failed, removes what is gone, keeps the old copy
   const folder = mkdtempSync(`${tmpdir()}/catalog-`); const files = { 'https://g/raw': catalogue(), 'https://d/list': { devices: [] },
     'https://pics.example/ps5.png': 'png', 'https://pics.example/promo.jpg': 'broken', 'https://pics.example/banner': `data:image/webp;base64,${Buffer.from('banner bytes here').toString('base64')}` };
   const run = () => { const w = world(files); return mirror({ folder, sharp: fakeSharp, fetchImpl: w.fetchImpl, gist: 'https://g/raw', devicesUrl: 'https://d/list', log: () => {} }).then((result) => ({ ...result, asked: w.asked })); };
-  const first = await run(); assert.deepEqual([first.added, first.missed, first.changed], [2, 1, true]);
+  const first = await run(); assert.deepEqual([first.added, first.missed, first.changed], [2, 2, true]);
   const copy = JSON.parse(readFileSync(`${folder}/catalog.json`, 'utf8')); assert.equal(copy.images['https://pics.example/promo.jpg'], undefined);
   for (const path of Object.values(copy.images)) { assert.match(path, /^\/assets\/catalog\/[a-f0-9]{20}\.webp$/); assert.ok(existsSync(`${folder}/${path.split('/').pop()}`)); }
   const second = await run(); assert.equal(second.changed, false); assert.ok(!second.asked.includes('https://pics.example/ps5.png'), 'not fetched again'); assert.ok(second.asked.includes('https://pics.example/promo.jpg'), 'tried again');
