@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { homeSource } from './helpers/home-source.mjs';
 
 // 19/11/2026, the owner's rule: the slot is locked for 10 minutes and the
 // payment page counts the lock down, in Thai and English.
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = homeSource();
 const between = (start, end) => { const i = html.indexOf(start); return html.slice(i, html.indexOf(end, i)); };
 const src = between('const demoHoldState = {problem:"", timer:0};', '  function demoHoldCountdownHtml(){');
 
@@ -51,7 +52,7 @@ test('the order page locks the slot as it opens, and the box sits above Pay', ()
 });
 
 test('a special rate counts down and locks on the order page too (21/11/2026)', () => {
-  const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const page = homeSource();
   assert.doesNotMatch(page, /function demoHoldCountdownHtml\(\)\{\n    if\(activeSpecial\(\)\) return "";/);
   assert.match(page, /async function lockOrderSlot\(code\)\{\n    if\(!code\) return;/);
 });

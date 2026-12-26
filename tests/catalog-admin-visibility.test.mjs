@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { homeSource } from './helpers/home-source.mjs';
 
 const gameHtml = readFileSync(new URL('../game_index.html', import.meta.url), 'utf8');
-const homeHtml = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const homeHtml = homeSource();
 
 test('game catalogue hides Admin unless admin=1 is present', () => {
   assert.match(gameHtml, /id="catalog-admin-btn"[^>]*hidden/);

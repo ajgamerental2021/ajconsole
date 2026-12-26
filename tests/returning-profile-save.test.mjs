@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { homeSource } from './helpers/home-source.mjs';
 
-const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const page = homeSource();
 const start = page.indexOf('function validDemoMapsLink(value){');
 const end = page.indexOf('\n  function showReturningSaveProblem', start);
 assert.ok(start > 0 && end > start);

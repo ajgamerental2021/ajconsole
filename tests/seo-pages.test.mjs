@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync, existsSync } from 'node:fs';
 import { MODELS, hub, page, sitemap } from '../scripts/build-rent-pages.mjs';
+import { homeSource } from './helpers/home-source.mjs';
 
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = homeSource();
 const ldOf = (text) => [...text.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((m) => JSON.parse(m[1]));
 
 test('the homepage says who the shop is, with real details only', () => {

@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { homeSource } from './helpers/home-source.mjs';
 
-const page = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const page = homeSource();
 const functions = page.slice(page.indexOf('  function lineBookingSelection(){'), page.indexOf('  function launchLineConnection('));
 
 for (const lang of ['th', 'en']) {

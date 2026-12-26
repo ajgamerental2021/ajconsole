@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { homeSource } from './helpers/home-source.mjs';
 
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = homeSource();
 const fn = (name) => {
   const a = html.indexOf(`  function ${name}(`);
   return html.slice(a, html.indexOf('\n  }\n', a) + 4);

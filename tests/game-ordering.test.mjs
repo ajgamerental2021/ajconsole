@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const catalog = readFileSync(new URL('../game_index.html', import.meta.url), 'utf8');
-const booking = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const booking = homeSource();
 
 test('game order ID is editable, unique, persisted, and bilingual', () => {
   assert.match(catalog, /id="gf-order" type="number" min="1"/);
@@ -51,6 +51,7 @@ test('booking page cache-buster points clients to the new picker version', () =>
 });
 
 import vm from 'node:vm';
+import { homeSource } from './helpers/home-source.mjs';
 function fn(name) {
   const start = catalog.indexOf(`function ${name}(`);
   assert.ok(start >= 0, `${name} exists`);

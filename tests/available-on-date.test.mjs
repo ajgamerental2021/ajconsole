@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { homeSource } from './helpers/home-source.mjs';
 
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = homeSource();
 
 test('"เช็คคิวว่างวันที่": a picked start date shows only consoles free for the minimum rental', () => {
   // The same start-day rules as the booking calendar, shared with "available today".

@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { homeSource } from './helpers/home-source.mjs';
 
 // 25/12/2026: "Tell me when it is free" — an email for a full device, watched by the Delivery App.
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = homeSource();
 const cut = (from, to) => { const start = html.indexOf(from); assert.ok(start > 0, from); return html.slice(start, html.indexOf(to, start)); };
 
 const src = cut('  function waitlistDevice(ctx){', '  function waitlistButtonHtml(ctx){');

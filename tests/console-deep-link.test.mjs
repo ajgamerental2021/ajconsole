@@ -3,8 +3,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { homeSource } from './helpers/home-source.mjs';
 
-const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const html = homeSource();
 
 test("every model page slug has a calendar link", () => {
   const slugs = Object.keys(JSON.parse("{" + html.match(/const CONSOLE_SLUGS = \{([\s\S]*?)\};/)[1] + "}"));

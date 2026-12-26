@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
+import { homeSource } from './helpers/home-source.mjs';
 
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = homeSource();
 
 test('VIP member PII is not embedded in the public booking page', () => {
   assert.doesNotMatch(html, /0905145645|0952509905|ตรีทิพย์ โรจน์ประเสริฐกุล|พฤทธิ เกษร/);

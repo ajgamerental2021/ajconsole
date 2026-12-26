@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 // An add-on whose queue is full for the chosen dates (24/12/2026): extra
 // controllers on Switch 1/2 and PS5/PS5 Pro, and any other tracked add-on.
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = homeSource();
 
 test('the full tag reads "คิวเต็ม" / "Fully booked"', () => {
   assert.match(html, /addOnFull:"คิวเต็ม"/);
@@ -23,6 +23,7 @@ test('grey row, red tag on the right, from the theme colours', () => {
 });
 
 import vm from 'node:vm';
+import { homeSource } from './helpers/home-source.mjs';
 test('the date it is free again, in Thai and English', () => {
   const src = html.slice(html.indexOf('function soldOutNextHtml'), html.indexOf('function renderBundleCard'));
   const run = (lang, nextFree, rule) => {

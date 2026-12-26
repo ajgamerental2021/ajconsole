@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { homeSource } from './helpers/home-source.mjs';
 
-const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const page = homeSource();
 
 test('Thai checkout requires a verified LINE connection before context and payment', () => {
   assert.match(page, /if\(!payResume\.active && \(state\.lang === "th" \|\| demoProfile\.preferredContactChannel === "line"\)\) need\("lineConnectBtn", !!activeLineConnection\(\)/);

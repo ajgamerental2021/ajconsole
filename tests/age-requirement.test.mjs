@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import { homeSource } from './helpers/home-source.mjs';
 
-const source = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const source = homeSource();
 
 test('the step guide adds the age rule right after the first-time verification rule, TH/EN', () => {
   assert.match(source, /<span class="step-mark">ผู้เช่าครั้งแรกต้องยืนยันตัวตนก่อนนัดส่งเครื่อง<\/span> <span class="step-mark">ผู้เช่าต้องมีอายุ 20 ปีบริบูรณ์ขึ้นไป<\/span>/);

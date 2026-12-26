@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { homeSource } from './helpers/home-source.mjs';
 
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = homeSource();
 
 test('a switched-off notice never comes back when the Bot is slow or unreachable', () => {
   assert.match(html, /const DEFAULT_ANNOUNCEMENT = \{\n    enabled: false,/);

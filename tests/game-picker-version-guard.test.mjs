@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { homeSource } from './helpers/home-source.mjs';
 
 // game_index.html is cached by in-app browsers (LINE): every change to it must
 // bump CONFIG.gamePickerVersion in index.html (AGENTS.md). 27/11/2026 changed
@@ -14,7 +15,7 @@ const PICKER = {
 };
 
 test('game_index.html changes come with a gamePickerVersion bump', () => {
-  const home = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const home = homeSource();
   const game = readFileSync(new URL('../game_index.html', import.meta.url));
   const version = home.match(/gamePickerVersion:\s*"([^"]+)"/)?.[1];
   const sha = createHash('sha256').update(game).digest('hex');

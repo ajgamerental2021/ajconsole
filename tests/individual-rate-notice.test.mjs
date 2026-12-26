@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { homeSource } from './helpers/home-source.mjs';
 
-const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const page = homeSource();
 
 test('both payment summaries show the bilingual individual-rate notice and LINE link', () => {
   assert.match(page, /individualRateBefore:"ราคานี้เป็นเรทเช่าในนามบุคคล/);

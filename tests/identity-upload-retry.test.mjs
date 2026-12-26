@@ -2,12 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { homeSource } from './helpers/home-source.mjs';
 
 // A slow Bot used to make every "Send again" start a fresh identity upload,
 // so the renter never reached payment. The page now names each pair of photos
 // and asks how an upload it lost track of ended.
 
-const source = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const source = homeSource();
 function fn(name) {
   const start = source.search(new RegExp(`\\n  (?:async )?function ${name}\\(`));
   assert.ok(start >= 0, `${name} exists`);

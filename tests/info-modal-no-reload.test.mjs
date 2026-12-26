@@ -2,13 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { homeSource } from './helpers/home-source.mjs';
 
 /**
  * 22/11/2026: the Rental Terms window reloaded while being read and sent the
  * reader back to the top. Every data refresh redraws the page, and the open
  * window rebuilt its terms frame each time.
  */
-const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const page = homeSource();
 const start = page.indexOf('  function renderInfoModal(){');
 const fn = page.slice(start, page.indexOf('\n  }\n', start) + 4);
 

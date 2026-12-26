@@ -2,8 +2,9 @@ import { lightSource } from './helpers/light-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { homeSource } from './helpers/home-source.mjs';
 
-const html = lightSource(readFileSync(new URL('../index.html', import.meta.url), 'utf8'));
+const html = lightSource(homeSource());
 
 test('no verification chosen: a green button offers verification for the normal deposit', () => {
   assert.match(html, /id="demoVerifyForDeposit" type="button">\$\{esc\(verifyForDepositLabel\(deposits\.normal, renewal\)\)\}/);

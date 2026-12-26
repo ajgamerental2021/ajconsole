@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { homeSource } from './helpers/home-source.mjs';
 
-const source = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const source = homeSource();
 function fn(name) {
   const start = source.search(new RegExp(`\\n  (?:async )?function ${name}\\(`));
   assert.ok(start >= 0, `${name} exists`);

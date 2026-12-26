@@ -1,0 +1,35 @@
+# The catalogue and its pictures, copied from the Gist onto the website itself.
+# Commits only when something changed; Render then deploys as for any commit.
+name: Catalogue copy
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: catalogue-copy
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock sharp@0.33.5
+      - run: node scripts/mirror-catalog.mjs
+      - name: Save what changed
+        run: |
+          git add assets/catalog
+          if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Catalogue copy: what the Admin saved, with its pictures"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main

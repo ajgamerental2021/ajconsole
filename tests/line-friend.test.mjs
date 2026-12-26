@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { homeSource } from './helpers/home-source.mjs';
 
-const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const page = homeSource();
 
 test('after connecting LINE, booking asks for one tap on "add friend" before it can go on', () => {
   assert.match(page, /const LINE_FRIEND_URL = "https:\/\/lin\.ee\/9CIG3uzq";/);

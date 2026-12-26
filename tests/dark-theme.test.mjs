@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
+import { homeSource } from './helpers/home-source.mjs';
 
 const script = readFileSync(new URL('../assets/appearance.js', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../assets/appearance.css', import.meta.url), 'utf8');
@@ -129,7 +130,7 @@ test('migrated website pages introduce no hardcoded colors', t => {
   catch { return t.skip('The screenshot baseline is outside this checkout.'); }
   for (const path of ['index.html', 'quote/index.html', 'my-rental/index.html', 'admin/index.html']) {
     const baseline = execFileSync('git', ['show', `${revision}:${path}`], { cwd: root, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 });
-    const current = readFileSync(new URL(path, root), 'utf8');
+    const current = path === 'index.html' ? homeSource() : readFileSync(new URL(path, root), 'utf8');
     const colors = source => (source.match(/#[\da-f]{3,8}\b|rgba?\(\s*\d[^)]+\)/gi) ?? []).sort();
     assert.deepEqual(colors(current), colors(baseline), path);
   }

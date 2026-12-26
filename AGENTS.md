@@ -7,12 +7,15 @@ first and needs nothing else explained.
 ## What this repo is
 
 Static pages for AJ, a game console rental shop in Bangkok. No build step: every
-page is one self-contained HTML file with its CSS and JS inline. Open a file in a
-browser and it runs.
+page is one self-contained HTML file with its CSS and JS inline, except the home
+page, whose code is in `assets/home/` (below).
 
 | File | What it is |
 |---|---|
 | `index.html` | The live booking site. Treat every change here as production. |
+| `assets/home/core.js` | The home page's code. |
+| `assets/home/admin.js` | The Admin window's code, loaded when Admin is opened. |
+| `assets/catalog/` | **Generated** every hour on GitHub (`scripts/mirror-catalog.mjs`): the catalogue and its pictures, copied from the Gist. Never edit it by hand. |
 | `game_index.html` | Game catalogue, also embedded in the booking page as a picker. |
 | `assets/game-helper.js` | The picker's "ให้ AJ ช่วยเลือก" strip (occasions, ready-made packs, Ask AJ), inlined in `game_index.html`. After changing it run `node scripts/build-demo-game-selection.mjs`, bump `gamePickerVersion` and update `tests/game-picker-version-guard.test.mjs` (a test fails until you do). |
 | `ajgameid/index.html` | PS5 game ID rental list (data in the Gist `802f3a4e…`, file `aj-ps5-game-id-data.json`). |
@@ -24,7 +27,19 @@ The booking flow also has a server in a separate repo,
 Contract and payment work usually touches both repos.
 
 The old demo pages (`index-demo.html`, `index-depth-demo.html`, `rental-flow-demo.html`,
-`demo-game-selection.html`) were taken down on 25/12/2026; git history has them.
+`demo-game-selection.html`) were taken down on 25/12/2026 and only lead to the home page;
+git history has them.
+
+## The home page's code (26/12/2026)
+
+`core.js` and `admin.js` are plain scripts, not modules: their top-level names are shared,
+so `admin.js` uses what `core.js` declares, and a name may be declared in only one of them.
+
+- Code only the Admin window needs goes in `admin.js`. Variables stay in `core.js`.
+- `core.js` may call an `admin.js` function only where the Admin window must already be open.
+  `openAdmin` and `renderAdmin` are safe anywhere: stand-ins until `admin.js` has loaded.
+- Draw a catalogue picture with `ownImage(url)`. Never save what it returns.
+- Tests read the page through `tests/helpers/home-source.mjs` (`homeSource()`).
 
 ## Data lives in a Gist, not in the code
 
@@ -60,17 +75,10 @@ python3 -m http.server 8799        # from the repo root
 ```
 
 Then check the change on mobile (375px) and desktop, in both languages, with the
-browser console open. Extract the inline script and syntax-check it before
-claiming a page loads:
+browser console open. Syntax-check the code first:
 
 ```bash
-python3 - <<'PY'
-import re
-s = open('index.html', encoding='utf-8').read()
-big = [x for x in re.findall(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>', s, re.S) if 'function boot(' in x][0]
-open('/tmp/check.js', 'w', encoding='utf-8').write(big)
-PY
-node --check /tmp/check.js
+node --check assets/home/core.js && node --check assets/home/admin.js
 ```
 
 ## Handing over

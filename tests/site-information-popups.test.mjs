@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { homeSource } from './helpers/home-source.mjs';
 
-const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = homeSource();
 
 test('About, Privacy and Rental Terms are available from all required surfaces', () => {
   // Header menu dropdown and the footer; the old link bars on the home and

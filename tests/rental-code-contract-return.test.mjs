@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { homeSource } from './helpers/home-source.mjs';
 
-const source = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const source = homeSource();
 
 test('a recent contract return keeps the same Rental ID instead of allocating a duplicate', () => {
   assert.match(source, /const keepRecentRentalIdentity = Boolean\(/);

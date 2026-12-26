@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { homeSource } from './helpers/home-source.mjs';
 
-const source = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const source = homeSource();
 
 test('FAQ normalization preserves admin-edited answers instead of replacing them', () => {
   assert.doesNotMatch(source, /normalized\[timeIndex\] = \{\.\.\.DELIVERY_FAQS\.time\}/);

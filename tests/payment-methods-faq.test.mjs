@@ -2,12 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
 import vm from 'node:vm';
+import { homeSource } from './helpers/home-source.mjs';
 
 // 26/11/2026: the FAQ lists every way to pay with its logo and says cash is not
 // taken; the full Thai QR payment is named "QR PromptPay" with its mark; and the
 // "โปรโมชั่น" heading goes when every promotion is switched off in admin.
 
-const source = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const source = homeSource();
 function fn(name) {
   const start = source.search(new RegExp(`\\n  (?:async )?function ${name}\\(`));
   assert.ok(start >= 0, `${name} exists`);

@@ -3,8 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
+import { homeSource } from './helpers/home-source.mjs';
 
-const html = lightSource(readFileSync(new URL('../index.html', import.meta.url), 'utf8'));
+const html = lightSource(homeSource());
 const fn = name => {
   const start = html.indexOf(`  function ${name}(`);
   assert.ok(start > 0, name);

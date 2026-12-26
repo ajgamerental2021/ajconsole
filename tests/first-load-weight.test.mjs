@@ -4,8 +4,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
+import { homeSource } from './helpers/home-source.mjs';
 
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = homeSource();
 
 test('customers fetch the catalogue file directly; the admin keeps the API', () => {
   const start = html.indexOf('async function gistFetch(){');
@@ -18,10 +19,10 @@ test('customers fetch the catalogue file directly; the admin keeps the API', () 
 });
 
 test('list pictures wait until they are scrolled to', () => {
-  for (const marker of ['<img src="${esc(item.image)}" alt="" loading="lazy" decoding="async">',
-    'class="demo-item-thumb" src="${esc(image)}" alt="${esc(cName(item))}" loading="lazy"',
-    'class="demo-item-thumb" src="${esc(image)}" alt="${esc(r.deviceName)}" loading="lazy"',
-    'class="summary-device-thumb" src="${esc(img)}" alt="${esc(cName(c))}" loading="lazy"']) {
+  for (const marker of ['<img src="${esc(ownImage(item.image))}" alt="" loading="lazy" decoding="async">',
+    'class="demo-item-thumb" src="${esc(ownImage(image))}" alt="${esc(cName(item))}" loading="lazy"',
+    'class="demo-item-thumb" src="${esc(ownImage(image))}" alt="${esc(r.deviceName)}" loading="lazy"',
+    'class="summary-device-thumb" src="${esc(ownImage(img))}" alt="${esc(cName(c))}" loading="lazy"']) {
     assert.ok(html.includes(marker), marker);
   }
 });
@@ -29,4 +30,21 @@ test('list pictures wait until they are scrolled to', () => {
 test('no font weight the page never uses', () => {
   assert.ok(!html.includes('Sarabun:wght@300'));
   assert.doesNotMatch(html, /font-weight:\s*300/);
+});
+
+test('the Admin window\'s code and its passkey library load only when Admin is opened', () => {
+  const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const core = readFileSync(new URL('../assets/home/core.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(page, /home\/admin\.js|simplewebauthn|admin-passkey/);
+  assert.match(core, /function loadAdminTools\(\)/); assert.doesNotMatch(core, /function adminPricingHtml\(/);
+  assert.match(page, /rel="stylesheet" media="print" onload=/);
+});
+
+test('core.js never uses an Admin function as a value: before Admin is opened there is none', () => {
+  const core = readFileSync(new URL('../assets/home/core.js', import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, '');
+  const admin = readFileSync(new URL('../assets/home/admin.js', import.meta.url), 'utf8');
+  const own = [...admin.matchAll(/^  (?:async )?function (\w+)\(/gm)].map((found) => found[1]).filter((name) => !['openAdmin', 'renderAdmin'].includes(name));
+  assert.ok(own.length > 100);
+  assert.deepEqual([...core.matchAll(new RegExp(`(?<![.\\w"'\`-])(${own.join('|')})\\b(?!\\s*\\()`, 'g'))].map((found) => found[1]), []);
+  assert.deepEqual(own.filter((name) => new RegExp(`^  (?:async )?function ${name}\\(`, 'm').test(core)), [], 'declared once');
 });

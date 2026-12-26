@@ -2,8 +2,9 @@ import { lightSource } from './helpers/light-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { homeSource } from './helpers/home-source.mjs';
 
-const html = lightSource(readFileSync(new URL('../index.html', import.meta.url), 'utf8'));
+const html = lightSource(homeSource());
 const quote = lightSource(readFileSync(new URL('../quote/index.html', import.meta.url), 'utf8'));
 
 test('two ways in: the menu, and step 1 beside the rental steps (TH/EN)', () => {

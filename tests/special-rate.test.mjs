@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import { homeSource } from './helpers/home-source.mjs';
 
 // Special rental rates (14/11/2026): a private one-time link opens the normal
 // booking page with the campaign's devices, the normal price plus the
 // campaign's surcharge and no discounts.
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = homeSource();
 const entry = readFileSync(new URL('../special/index.html', import.meta.url), 'utf8');
 
 test('the /special/ link opens the booking page in special mode and keeps the token out of the address bar', () => {

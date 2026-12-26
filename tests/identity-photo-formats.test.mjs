@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import { homeSource } from './helpers/home-source.mjs';
 
 // 15/11/2026: identity photos chosen from the phone are .jpg or .png only, and
 // both uploads (booking step 3 and the "Verify now" pop-up, which share this
 // grid) say so in Thai and English. A camera shot is still accepted.
-const source = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const source = homeSource();
 
 test('both identity uploads show the .jpg/.png rule and the picker accepts only those, TH/EN', () => {
   assert.equal((source.match(/<span class="demo-upload-format">\$\{esc\(tr\("identityFileFormats"\)\)\}<\/span>/g) || []).length, 2);

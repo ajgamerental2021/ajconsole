@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { homeSource } from './helpers/home-source.mjs';
 
-const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = homeSource();
 
 // 27/11/2026, owner: a customer's 16-digit account could not be typed (the
 // field stopped at 13). Up to 20 digits, the same limit as the Bot's checks.

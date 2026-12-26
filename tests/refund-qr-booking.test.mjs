@@ -3,8 +3,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { homeSource } from './helpers/home-source.mjs';
 
-const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = homeSource();
 
 test('off by default: the switch comes from the Bot, the test link only for this tab', () => {
   assert.match(html, /let bookingFeatures = \{refundQrAtBooking:false\};/);

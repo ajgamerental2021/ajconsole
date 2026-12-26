@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { homeSource } from './helpers/home-source.mjs';
 
 // 12/11/2026: XBOX Series S was booked 21–24/11, and the calendar still let a
 // customer pick 18/11 → return 21/11: the unit would come back on the day it
 // has to go out. A rental holds its unit through its return day, so the next
 // one starts the day after (only once the return job is done can it go out
 // that same day, which the payload shows by releasing the ended range).
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = homeSource();
 const source = html.slice(html.indexOf('function rowAvailableForRange(row, start, end){'));
 const body = source.slice(0, source.indexOf('\n  }\n') + 4);
 const keySource = html.slice(html.indexOf('function requestKey(code){'), html.indexOf('function rowAvailableForRange(row, start, end){'));

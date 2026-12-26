@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { homeSource } from './helpers/home-source.mjs';
 
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = homeSource();
 const quote = readFileSync(new URL('../quote/index.html', import.meta.url), 'utf8');
 const widget = readFileSync(new URL('../assets/place-search.js', import.meta.url), 'utf8');
 
@@ -179,7 +180,7 @@ test('a chosen place follows a language switch: the green line at once, its name
 test('the delivery-place hint reads the same on the calculator and in step 2, TH and EN (16/11/2026)', () => {
   const th = 'พิมพ์ชื่อคอนโด / หมู่บ้าน / ที่อยู่ แล้วเลือกจากรายการตามที่โชว์ หรือวางลิงก์ Google Maps หรือกดใช้ตำแหน่งปัจจุบัน หรือปักหมุดบนแผนที่ ระบบจะคำนวณค่าส่งไป-กลับจาก Lalamove ให้อัตโนมัติ';
   const en = 'Type your condo / village / address and choose it from the list that appears, or paste a Google Maps link, or tap Use my current location, or pin it on the map. The round-trip delivery fee is worked out with Lalamove automatically.';
-  const site = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const site = homeSource();
   assert.ok(quote.includes(`mapsHint: '${th}'`) && quote.includes(`mapsHint: '${en}'`), 'calculator');
   assert.ok(site.includes(`<p class="hint demo-maps-hint">\${en ? "${en}" : "${th}"}</p>`), 'step 2, under the delivery place');
 });

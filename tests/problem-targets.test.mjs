@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { homeSource } from './helpers/home-source.mjs';
 
-const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = homeSource();
 
 // Weekly audit 29/11/2026: the ID photos' problem ("demoIdDocument") named no
 // element, so "Check the details" neither scrolled to it nor marked it. Every

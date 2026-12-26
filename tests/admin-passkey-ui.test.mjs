@@ -3,7 +3,8 @@ import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 
 const root = new URL('../', import.meta.url);
-const index = await readFile(new URL('index.html', root), 'utf8');
+import { homeSource } from './helpers/home-source.mjs';
+const index = homeSource() + await readFile(new URL('assets/home/core.js', root), 'utf8');
 const games = await readFile(new URL('game_index.html', root), 'utf8');
 const ids = await readFile(new URL('ajgameid/index.html', root), 'utf8');
 const helper = await readFile(new URL('assets/admin-passkey.js', root), 'utf8');

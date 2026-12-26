@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-const source = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+import { homeSource } from './helpers/home-source.mjs';
+const source = homeSource();
 function fn(name) {
   const start = source.indexOf(`  function ${name}(`);
   const end = source.indexOf('\n  }', start) + 4;

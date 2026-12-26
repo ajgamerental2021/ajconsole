@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import { homeSource } from './helpers/home-source.mjs';
 
-const source = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const source = homeSource();
 
 test('booking mode keeps promotions and the full console grid behind one bilingual toggle', () => {
   assert.match(source, /id="bookingExtrasBtn"[^>]+aria-expanded="false"/);

@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { homeSource } from './helpers/home-source.mjs';
 
-const site = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const site = homeSource();
 const picker = fs.readFileSync(new URL('../game_index.html', import.meta.url), 'utf8');
 
 test('the copy button says what it does, in both languages', () => {

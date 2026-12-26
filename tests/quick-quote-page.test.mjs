@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { homeSource } from './helpers/home-source.mjs';
 
 const page = lightSource(readFileSync(new URL('../quote/index.html', import.meta.url), 'utf8'));
 
@@ -116,7 +117,7 @@ test('the booking page\'s order: brand, then its own order, then the higher rate
   assert.match(page, /var RANK = \['PS5', 'PS5 Pro', 'PS4', 'PS Portal', 'PS VR2', 'PS FlexStrike Wireless Fight Stick', 'Nintendo Switch 2'/);
   assert.match(page, /rankOf\(a\) - rankOf\(b\) \|\| b\.rate - a\.rate/);
   // Kept identical to the booking page's own list.
-  const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const index = homeSource();
   const theirs = index.match(/const order = (\[[^\]]+\]);/)[1];
   const ours = page.match(/var RANK = (\[[^\]]+\])/)[1];
   assert.deepEqual(JSON.parse(ours.replace(/'/g, '"')), JSON.parse(theirs));

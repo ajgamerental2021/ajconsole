@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { homeSource } from './helpers/home-source.mjs';
 
-const bookingPage = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const bookingPage = homeSource();
 const quotePage = readFileSync(new URL('../quote/index.html', import.meta.url), 'utf8');
 const bookingRule = bookingPage.slice(
   bookingPage.indexOf('const FIVE_THOUSAND_DEPOSIT_IDS ='),

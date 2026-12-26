@@ -2,13 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { homeSource } from './helpers/home-source.mjs';
 
 // Games can be chosen or changed after booking at any hour (02/11/2026): the
 // shop-hours window is gone. What a list sent before the shop opens does to
 // today's delivery is asked about in a popup instead (confirmDeliveryChange).
 
 const picker = readFileSync(new URL('../game_index.html', import.meta.url), 'utf8');
-const admin = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const admin = homeSource();
 const start = picker.indexOf('function pickSendsList() {');
 const end = picker.indexOf('function renderPickFooter() {', start);
 assert.ok(start > -1 && end > start, 'picker action logic must be present');

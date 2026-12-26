@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { homeSource } from './helpers/home-source.mjs';
 
 // 25/12/2026: a full device offers others free for the same dates, and "book
 // the same again" on My rental opens this page with the last rental filled in.
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = homeSource();
 const cut = (from, to) => { const start = html.indexOf(from); assert.ok(start > 0, from); return html.slice(start, html.indexOf(to, start)); };
 
 const DEVICES = [

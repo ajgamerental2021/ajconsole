@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const source=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+import { homeSource } from './helpers/home-source.mjs';
+const source=homeSource();
 test('calendar clear control is bilingual and clears both committed dates',()=>{
   assert.match(source,/id=\"calendarClear\"/);
   assert.match(source,/calClear:\"ล้างวันที่ที่เลือก\"/);

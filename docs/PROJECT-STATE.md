@@ -8620,3 +8620,11 @@ paused job shows slightly old numbers rather than an empty section.
 ## 2026-12-14 — Shop alerts for staff-requested identity proof
 
 - The Bot sends a bilingual shop alert to LINE, Discord, Telegram and email after Delivery App accepts photos and signature for review. The alert identifies the rental and directs staff to review it in Delivery App. It omits identity-photo links.
+
+## 2026-12-26 — The home page's code in files, and the shop's own copy of the catalogue
+
+- `index.html` keeps the page and its styles; its code is in `assets/home/core.js`, and the Admin window's in `assets/home/admin.js`, loaded when Admin is opened. Rules: AGENTS.md, "The home page's code".
+- `scripts/mirror-catalog.mjs` runs every hour on GitHub (`.github/workflows/catalog.yml`) and copies the Gist's catalogue and its pictures to `assets/catalog/`. A first visit draws from it, the Gist still has the last word, and it stands in when the Gist cannot be reached.
+- Google Fonts no longer hold back the first paint. The four old demo addresses lead to the home page.
+- 25/12: the calendar shows similar free devices at once, and "tell me when it is free" (492aa2a, 8f4708f).
+- Open: Render has no cache rule for `assets/catalog/*`; pictures there are re-checked on every visit.

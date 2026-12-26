@@ -3,13 +3,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
 import vm from 'node:vm';
+import { homeSource } from './helpers/home-source.mjs';
 
 // 27/11/2026: the footer names Beam and shows every way to pay; Balance on
 // delivery shows the Thai QR mark; the full-payment options drop "pay full
 // amount"; "ตรวจสอบข้อมูล" takes the renter to the field; dividers between
 // the devices and the two review sections; the rental steps rewritten.
 
-const source = lightSource(readFileSync(new URL('../index.html', import.meta.url), 'utf8'));
+const source = lightSource(homeSource());
 function fn(name) {
   const start = source.search(new RegExp(`\\n  (?:async )?function ${name}\\(`));
   assert.ok(start >= 0, `${name} exists`);

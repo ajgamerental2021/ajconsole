@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { homeSource } from './helpers/home-source.mjs';
 
-const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const html = homeSource();
 
 test("booking form does not render the four removed helper lines", () => {
   assert.doesNotMatch(html, /data-i18n="gamePickHelp"/);

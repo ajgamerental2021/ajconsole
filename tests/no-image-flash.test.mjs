@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { homeSource } from './helpers/home-source.mjs';
 
-const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const page = homeSource();
 const picker = readFileSync(new URL('../game_index.html', import.meta.url), 'utf8');
 
 test('lists with pictures are patched in place, not rebuilt with innerHTML', () => {

@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { homeSource } from './helpers/home-source.mjs';
 
-const source = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const source = homeSource();
 
 function buildRange(start, end, today) {
   const match = source.match(/function livePickerRentalRange\(\)\{[\s\S]*?\n  \}/);
@@ -35,7 +36,7 @@ test('all picker entry points use the guarded rental range', () => {
 
 test('with a larger text size (a zoomed, narrow page) the picker window keeps every control readable', async () => {
   const fs = await import('node:fs');
-  const booking = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const booking = homeSource();
   const picker = fs.readFileSync(new URL('../game_index.html', import.meta.url), 'utf8');
   const narrow = booking.slice(booking.indexOf('@media (max-width: 360px){\n  .game-picker-head'));
   assert.match(narrow, /\.game-picker-head \.game-picker-actions\{grid-column:1;grid-row:2;flex-wrap:wrap;gap:6px\}/);

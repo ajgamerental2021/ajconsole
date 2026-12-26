@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
+import { homeSource } from './helpers/home-source.mjs';
 
-const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const page = homeSource();
 const source = page.slice(page.indexOf('  function lineBookingHandoffParams(){'), page.indexOf('  function lineBookingAppLinks('));
 
 function runGateway({ ready = [false, true], context = 'utou', search, sendAllowed = true } = {}) {

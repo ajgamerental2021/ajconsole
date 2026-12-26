@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { homeSource } from './helpers/home-source.mjs';
 
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = homeSource();
 
 test('without identity verification a PS5 bundle starts at ฿15,000 unless this VIP has a personal rule', () => {
   assert.match(html, /regularNoIdentityDeposit = bundleName \? Math\.max\(terms\.regular\.deposit, pricingPolicy\?\.bundleNoIdentityDeposit \|\| 15000\)/);

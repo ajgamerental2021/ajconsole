@@ -2,8 +2,9 @@ import { lightSource } from './helpers/light-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { homeSource } from './helpers/home-source.mjs';
 
-const html = lightSource(fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'));
+const html = lightSource(homeSource());
 
 test('all public bookings use the staged-agreement flow, including legacy links', () => {
   assert.match(html, /const UNIFIED_FLOW_DEMO = true;/);

@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { homeSource } from './helpers/home-source.mjs';
 
-const page = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const page = homeSource();
 const section = page.slice(page.indexOf('  const LINE_DRAFT_CALC_FIELDS = '), page.indexOf('  function launchLineConnection('));
 const start = page.slice(page.indexOf("  async function ensureLineConnectHandoff("), page.indexOf("  async function pollLineConnectHandoff()"));
 const profileFields = vm.runInNewContext(page.match(/const DEMO_PROFILE_FIELDS = (\[[^\n]+\]);/)[1]);

@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { homeSource } from './helpers/home-source.mjs';
 
-const source = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const source = homeSource();
 
 test('checking or clearing returning customer stays on booking details', () => {
   const handler = source.match(/if\(event\.target\.id === "retOpt" \|\| event\.target\.id === "demoReturningOpt"\)\{([\s\S]*?)\n      \}\n      if\(event\.target\.id === "reviewGoogleOpt"\)/)?.[1] || '';

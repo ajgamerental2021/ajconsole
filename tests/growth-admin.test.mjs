@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+import { homeSource } from './helpers/home-source.mjs';
+const html = homeSource();
 
 test('the Admin has the tab, loading and saving through the Bot\'s admin routes', () => {
   assert.match(html, /"settings","sync","addons","growth"\]\.map/);

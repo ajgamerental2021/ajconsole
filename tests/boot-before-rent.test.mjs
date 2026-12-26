@@ -3,8 +3,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { homeSource } from './helpers/home-source.mjs';
 
-const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const html = homeSource();
 const head = html.slice(0, html.indexOf("</head>"));
 
 test("a plain visit hides the booking sections before the main script runs", () => {

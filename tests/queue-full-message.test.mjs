@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { homeSource } from './helpers/home-source.mjs';
 
 // 19/11/2026: a customer pressed Pay for PS5 02/12–11/12 and was told only
 // "Unable to open the payment page". The queue was full (the last free PS5 is
 // back on 02/12 and out again from the 3rd's point of view); the page now says
 // so, with the earliest start for the same rental, and takes them back to the
 // dates — on the booking page and on the emailed payment link alike.
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = homeSource();
 const slice = (from, to) => html.slice(html.indexOf(from), html.indexOf(to));
 const src = slice('  /** The first start, from the one asked for,', '  /** The booking page: Pay found the queue full');
 

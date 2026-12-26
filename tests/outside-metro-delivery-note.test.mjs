@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { homeSource } from './helpers/home-source.mjs';
 
-const booking = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const booking = homeSource();
 const calculator = readFileSync(new URL('../quote/index.html', import.meta.url), 'utf8');
 
 test('live quote marks outside-metro car delivery in calculator and checkout, in both languages', () => {
