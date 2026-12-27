@@ -43,5 +43,5 @@ test('the date it is free again, in Thai and English', () => {
   assert.equal(run('th', { ps: { 2: '' } }, { pool: 'ps', quantity: 2 }), '<div class="sold-out-next">ยังไม่มีคิวว่างใน 90 วันข้างหน้า</div>');
   assert.equal(run('en', {}, { pool: 'joy', quantity: 1 }), '', 'nothing when the server did not say');
   assert.match(html, /nextFree:body\.nextFree \|\| \{\}/);
-  assert.match(html, /\$\{full \? soldOutNextHtml\(nextFree, rule, key\) : ""\}/);
+  assert.match(html, /\$\{full \? soldOutNextHtml\(nextFree, \{\.\.\.rule, pool:accessoryPool\(rule, c\.id, stock\)\}, key\) : ""\}/);
 });

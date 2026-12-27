@@ -1,3 +1,7 @@
+## Extra controllers per model (Admin), and the add-more-games card
+
+27/12/2026: Admin tab "อุปกรณ์เสริม · Bundle" sets PS5, PS5 Pro, Switch 2 and Switch 1; the numbers live in the Delivery App (Bot `/api/admin/controller-stock`). Until the owner saves them, stock is shared as before. The card for lists under 10 games is in the Delivery App (`services/moreGamesCard.ts`).
+
 ## Set 1: free alternatives, book again, overdue returns; 15:00 return follow-up
 
 Set 1 live (25/12/2026) except the waitlist (tell me when it is free), not started. Real LINE sends of the 15:00 card not yet confirmed by the owner.

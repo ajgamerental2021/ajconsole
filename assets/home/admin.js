@@ -626,6 +626,7 @@
       <div class="admin-panel ${state.adminTab==="sync"?"active":""}" id="adminSync">${adminSyncHtml()}</div>
       <div class="admin-panel ${state.adminTab==="addons"?"active":""}" id="adminAddons">${adminAddonsHtml()}</div>
       <div class="admin-panel ${state.adminTab==="growth"?"active":""}" id="adminGrowth">${adminGrowthHtml()}</div>`;
+    if(state.adminTab === "addons" && !adminControllers.loaded && !adminControllers.loading && !adminControllers.error) void loadAdminControllers();
     if(state.adminTab === "growth" && !adminGrowth.loaded && !adminGrowth.loading) void loadAdminGrowth();
     if(pricingDraftDirty) restorePricingDraft(pricingDraft);
     restoreAdminFieldDrafts();
@@ -737,7 +738,7 @@
       faq: "FAQ",
       settings: "Settings",
       sync: "Gist Sync",
-      addons: "Bundles",
+      addons: en ? "Add-ons & bundles" : "อุปกรณ์เสริม · Bundle",
       growth: en ? "Zones, referral, gift cards" : "ค่าส่งโซน · ชวนเพื่อน · บัตรของขวัญ"
     })[tab] || tab;
   }
@@ -2190,8 +2191,66 @@
     const tok = localStorage.getItem(LS.gistToken) || "";
     return `<div class="card"><h3>GitHub Gist Sync</h3><div class="grid2"><div class="field"><label class="label">Gist ID</label><input class="input" id="gistId" value="${esc(gid)}"></div><div class="field"><label class="label">Token</label><input class="input" id="gistToken" type="password" value="${esc(tok)}"></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="saveGist" type="button">${tr("save")}</button><button class="btn" id="pullGist" type="button">${tr("pull")}</button><button class="btn primary" id="pushGist" type="button">${tr("push")}</button><button class="btn" id="createGist" type="button">Create New</button></div><p class="hint" id="syncStatus"></p></div>`;
   }
+  async function loadAdminControllers(){
+    adminControllers.loading = true;
+    try{ applyAdminControllers(await adminGrowthFetch("/api/admin/controller-stock")); }
+    catch{ adminControllers.error = true; }
+    adminControllers.loading = false;
+    if(state.adminTab === "addons") renderAdmin();
+  }
+  function applyAdminControllers(answer){
+    if(!Array.isArray(answer?.models) || !answer.models.length) throw new Error("controller_stock");
+    Object.assign(adminControllers, {models:answer.models, set:answer.set === true, loaded:true, error:false});
+  }
+  async function saveAdminControllers(){
+    if(adminControllers.saving) return;
+    const en = state.lang === "en";
+    const totals = {}, typed = {};
+    let bad = "";
+    adminControllers.models.forEach(model => {
+      const text = String(byId(`controllers-${model.id}`)?.value ?? "").trim();
+      if(!/^\d{1,2}$/.test(text)) bad = bad || model.name;
+      totals[model.id] = Number(text);
+      typed[model.id] = text;
+    });
+    // The page clears its own drafts on Save: kept here until the save has worked.
+    adminControllers.typed = typed;
+    if(bad){ byId("controllersStatus").textContent = en ? `Enter how many controllers ${bad} has (0-99).` : `ใส่จำนวนจอยของ ${bad} เป็นตัวเลข 0-99`; return; }
+    adminControllers.saving = true;
+    byId("saveControllers").disabled = true;
+    byId("controllersStatus").textContent = en ? "Saving..." : "กำลังบันทึก...";
+    try{
+      applyAdminControllers(await adminGrowthFetch("/api/admin/controller-stock", {method:"PUT", body:JSON.stringify({totals})}));
+      adminControllers.typed = null;
+      adminControllers.status = en ? "Saved. The booking page uses these numbers now." : "บันทึกแล้ว หน้าจองใช้จำนวนนี้ทันที";
+      accessoryStockState = {key:"", status:"", stock:null, at:0};
+    }catch{ adminControllers.status = en ? "Could not save. Nothing was changed; try again." : "บันทึกไม่สำเร็จ ยังไม่มีอะไรเปลี่ยน ลองใหม่อีกครั้ง"; }
+    adminControllers.saving = false;
+    renderAdmin();
+  }
+  function adminControllersHtml(){
+    const en = state.lang === "en";
+    const title = `<h3>${en ? "Extra controllers per model" : "จำนวนจอยเสริมแยกตามรุ่น"}</h3>`;
+    if(adminControllers.error) return `<div class="card">${title}<p>${en ? "Could not load the numbers." : "โหลดจำนวนจอยไม่ได้"}</p><button class="btn" id="reloadControllers" type="button">${en ? "Try again" : "ลองใหม่"}</button></div>`;
+    if(!adminControllers.loaded) return `<div class="card">${title}<p>${en ? "Loading..." : "กำลังโหลด..."}</p></div>`;
+    const pairs = id => id === "sw1" || id === "sw2";
+    return `<div class="card">${title}
+      <p class="hint">${en
+        ? "How many spare controllers the shop has for each model, not counting the ones that come with the console. The booking page, the Bot and the Delivery App stop offering more once they are all booked for the dates."
+        : "จำนวนจอยที่ร้านมีไว้ให้เช่าเพิ่ม ไม่รวมจอยที่มากับเครื่อง เมื่อถูกจองครบในช่วงวันนั้น หน้าจอง Bot และแอป Delivery จะไม่ให้เพิ่มอีก"}</p>
+      ${adminControllers.set ? "" : `<p class="hint" style="font-weight:700">${en
+        ? "Not set yet: PS5 and PS5 Pro share 4 controllers, and Switch 1 and 2 share 8 (4 pairs), until you save."
+        : "ยังไม่ได้กำหนด ตอนนี้ PS5 กับ PS5 Pro ใช้จอยร่วมกัน 4 อัน และ Switch 1 กับ 2 ใช้ร่วมกัน 8 อัน (4 คู่) จนกว่าจะกดบันทึก"}</p>`}
+      <div class="grid2">${adminControllers.models.map(model => `<div class="field"><label class="label" for="controllers-${esc(model.id)}">${esc(model.name)}</label>
+        <input class="input" type="number" inputmode="numeric" min="0" max="99" step="${pairs(model.id) ? 2 : 1}" id="controllers-${esc(model.id)}" value="${esc(adminControllers.typed?.[model.id] ?? model.total ?? "")}" placeholder="${en ? "controllers" : "จำนวน (อัน)"}">
+        <span class="hint">${en
+          ? `Out today ${model.today} · most booked at once in the next 90 days ${model.peak}${pairs(model.id) ? " · rented in pairs" : ""}`
+          : `วันนี้ใช้อยู่ ${model.today} อัน · 90 วันข้างหน้าใช้พร้อมกันสูงสุด ${model.peak} อัน${pairs(model.id) ? " · ให้เช่าเป็นคู่ (2 อัน)" : ""}`}</span></div>`).join("")}</div>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px"><button class="btn primary" id="saveControllers" type="button">${en ? "Save controller numbers" : "บันทึกจำนวนจอย"}</button>
+      <span class="hint" id="controllersStatus" role="status">${esc(adminControllers.status)}</span></div></div>`;
+  }
   function adminAddonsHtml(){
-    return `<div class="card"><h3>PS5 Bundles</h3>${state.bundles.map((b,i)=>`<div class="admin-item"><div class="admin-edit open"><div class="grid2"><input class="input" data-bundle="${i}:th" value="${esc(b.th)}"><input class="input" data-bundle="${i}:en" value="${esc(b.en)}"><input class="input" data-bundle="${i}:rate" type="number" value="${esc(b.rate)}"><input class="input" data-bundle="${i}:weekly" type="number" value="${esc(b.weekly)}"><input class="input" data-bundle="${i}:deposit" type="number" value="${esc(b.deposit)}"><div class="field"><label class="label">Ready Date</label><input class="input" data-bundle="${i}:readyDate" type="date" value="${esc(b.readyDate || "")}"></div></div><button class="btn danger" data-delete-bundle="${i}" type="button">${tr("delete")}</button></div></div>`).join("")}<button class="btn" id="addBundle" type="button">${tr("add")}</button></div>
+    return `${adminControllersHtml()}<div class="card"><h3>PS5 Bundles</h3>${state.bundles.map((b,i)=>`<div class="admin-item"><div class="admin-edit open"><div class="grid2"><input class="input" data-bundle="${i}:th" value="${esc(b.th)}"><input class="input" data-bundle="${i}:en" value="${esc(b.en)}"><input class="input" data-bundle="${i}:rate" type="number" value="${esc(b.rate)}"><input class="input" data-bundle="${i}:weekly" type="number" value="${esc(b.weekly)}"><input class="input" data-bundle="${i}:deposit" type="number" value="${esc(b.deposit)}"><div class="field"><label class="label">Ready Date</label><input class="input" data-bundle="${i}:readyDate" type="date" value="${esc(b.readyDate || "")}"></div></div><button class="btn danger" data-delete-bundle="${i}" type="button">${tr("delete")}</button></div></div>`).join("")}<button class="btn" id="addBundle" type="button">${tr("add")}</button></div>
     <div class="card"><h3>Accessories</h3>${state.accessories.map((a,i)=>`<div class="admin-item"><div class="admin-edit open"><div class="grid2"><input class="input" data-acc="${i}:th" value="${esc(a.th)}"><input class="input" data-acc="${i}:en" value="${esc(a.en)}"><input class="input" data-acc="${i}:daily" type="number" value="${esc(a.daily)}"><input class="input" data-acc="${i}:weekly" type="number" value="${esc(a.weekly)}"><input class="input" data-acc="${i}:consoleIds" value="${esc(a.consoleIds.join(","))}"></div><button class="btn danger" data-delete-acc="${i}" type="button">${tr("delete")}</button></div></div>`).join("")}<button class="btn" id="addAcc" type="button">${tr("add")}</button></div><button class="btn primary" id="saveAddons" type="button">${tr("save")}</button>`;
   }
   function saveAddons(){

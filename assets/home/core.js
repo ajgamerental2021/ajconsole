@@ -6674,6 +6674,12 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     }
   }, 15000);
 
+  // Extra controllers are counted per model (27/12/2026): the server's own number for this one.
+  function accessoryPool(rule, consoleId, stock){
+    if(!["ps","joy"].includes(rule.pool)) return rule.pool;
+    const own = {[SPEC.PS5]:"ps5", [SPEC.PS5P]:"ps5pro", [SPEC.SW1]:"sw1", [SPEC.SW2]:"sw2"}[Number(consoleId)];
+    return own && stock && Object.prototype.hasOwnProperty.call(stock, own) ? own : rule.pool;
+  }
   // When a full add-on is free again (24/12/2026): the server's earliest later
   // start for a rental of the same length; nothing when it did not say.
   function soldOutNextHtml(nextFree, rule, key){
@@ -6721,13 +6727,13 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
         const id = trackedAccessoryId(item, c.id);
         const rule = ACCESSORY_STOCK[id];
         const selected = state.calc.extras.includes(item.id);
-        const unavailable = !!rule && (!stock || !(Number(stock[rule.pool]) >= rule.quantity));
+        const unavailable = !!rule && (!stock || !(Number(stock[accessoryPool(rule, c.id, stock)]) >= rule.quantity));
         const disabled = unavailable && !selected;
         const notice = !unavailable ? "" : stock ? tr(["ps","joy"].includes(rule.pool) ? "controllerCannotAdd" : "accessoryCannotAdd")
           : tr(!key ? "accessoryChooseDates" : stockStatus === "error" ? "accessoryCheckFailed" : "accessoryChecking");
         // Checked and none left (not "checking" or "choose dates"): greyed with a red tag (24/12/2026).
         const full = unavailable && !!stock && !selected;
-        return `<label class="option-row ${unavailable ? "unavailable" : ""}${full ? " sold-out" : ""}"${full ? ` aria-disabled="true"` : ""}><input type="${single ? "radio" : "checkbox"}" ${single ? 'name="singleExtra"' : ""} data-extra="${esc(item.id)}" ${selected ? "checked" : ""} ${disabled ? "disabled" : ""}><div><b>${esc(state.lang==="en" ? item.en : item.th)}</b><div class="hint">${esc(accessoryPriceHint(item))}</div>${notice ? `<div class="hint">${esc(notice)}</div>` : ""}${full ? soldOutNextHtml(nextFree, rule, key) : ""}</div>${full ? `<span class="sold-out-tag">${esc(tr("addOnFull"))}</span>` : ""}</label>`;
+        return `<label class="option-row ${unavailable ? "unavailable" : ""}${full ? " sold-out" : ""}"${full ? ` aria-disabled="true"` : ""}><input type="${single ? "radio" : "checkbox"}" ${single ? 'name="singleExtra"' : ""} data-extra="${esc(item.id)}" ${selected ? "checked" : ""} ${disabled ? "disabled" : ""}><div><b>${esc(state.lang==="en" ? item.en : item.th)}</b><div class="hint">${esc(accessoryPriceHint(item))}</div>${notice ? `<div class="hint">${esc(notice)}</div>` : ""}${full ? soldOutNextHtml(nextFree, {...rule, pool:accessoryPool(rule, c.id, stock)}, key) : ""}</div>${full ? `<span class="sold-out-tag">${esc(tr("addOnFull"))}</span>` : ""}</label>`;
       }).join("");
       parts.push(`<div class="option-block" id="accessoryBlock" style="margin-top:12px"><h3>${tr("accessories")}</h3><div class="bundle-list">${noExtra}${rows}</div></div>`);
     }
@@ -14769,9 +14775,13 @@ We apologize for the inconvenience and hope everyone stays safe.`
   let faqDraftDirty = false;
   // Admin → zone delivery prices, referral and gift cards (10/12/2026). All start off.
   const adminGrowth = {loaded:false, loading:false, error:"", zones:null, growth:null, cards:[], status:"", lastCard:null};
+  // Admin → Add-ons: extra controllers per model (27/12/2026), kept by the Delivery App.
+  const adminControllers = {loaded:false, loading:false, error:false, saving:false, set:false, models:[], typed:null, status:""};
   document.addEventListener("click", event => {
     const id = event.target?.id;
-    if(id === "saveZones") void adminGrowthAction("zones");
+    if(id === "saveControllers") void saveAdminControllers();
+    else if(id === "reloadControllers"){ adminControllers.error = false; void loadAdminControllers(); }
+    else if(id === "saveZones") void adminGrowthAction("zones");
     else if(id === "saveGrowth") void adminGrowthAction("growth");
     else if(id === "saveBookingFeatures") void adminGrowthAction("features");
     else if(id === "issueGift") void adminGrowthAction("issue");
