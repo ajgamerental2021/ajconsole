@@ -11722,7 +11722,8 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     return payResumeContext(rental);
   }
   function payResumeContext(rental){
-    const wanted = norm(rental.deviceName);
+    // With several devices (added by AJ) the rental is known by its first one.
+    const wanted = norm(rental.deviceNames?.[0] || rental.deviceName);
     const item = consoleById(rental.consoleId) || state.consoles.find(c => [c.name, c.nameEn, cName(c)].some(name => norm(name) === wanted));
     return {item, ctx:{consoleId:item ? String(item.id) : "", start:payResumeIso(rental.startIso, rental.startDate), end:payResumeIso(rental.endIso, rental.endDate), bundleId:String(rental.bundleId || ""), accessoryIds:[...(rental.accessoryIds || []), ...payResumeNamedIds(rental.extras, item ? extrasForConsole(item) : [], extra => [extra.th, extra.en])], useSpecialRate:false}};
   }
@@ -11738,7 +11739,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     </span>`;
   }
   function payResumeSectionHeadHtml(title, kind, editable=true){
-    const canEdit = editable && !payResume.rental?.paid && payResume.editorReady && !payResume.saving;
+    const canEdit = editable && !payResume.rental?.paid && !payResume.rental?.shopArranged && payResume.editorReady && !payResume.saving;
     return `<div class="demo-section-head"><h3>${esc(title)}</h3>${canEdit ? `<button class="btn demo-edit-btn" type="button" data-pay-resume-edit="${esc(kind)}">${esc(tr("payResumeEditDetails"))}</button>` : ""}</div>`;
   }
   // Why the payment-link page could not pay or save, in words the renter can
@@ -11921,9 +11922,11 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     const discounts = r.costs.filter(c => c.discount).map(c => row(c.label, esc(c.value), "is-discount"));
     const deposits = r.costs.filter(isDeposit).map(c => row(en ? "Security deposit (refunded)" : "ค่าประกัน (คืนเมื่อคืนเครื่อง)", esc(c.value), "is-deposit"));
     const deliveryRows = quote
-      ? [row(en ? "Round-trip delivery" : "ค่าจัดส่งไป-กลับ", money(quote.subtotal)),
+      ? [...(quote.returnAmount > 0
+           ? [row(en ? "Delivery to you" : "ค่าส่งไป", money(quote.outboundAmount)), row(en ? "Collection on return" : "ค่ารับคืน", money(quote.returnAmount))]
+           : [row(en ? "Round-trip delivery" : "ค่าจัดส่งไป-กลับ", money(quote.subtotal))]),
          outsideMetroDeliveryNote(quote, en),
-         row(en ? "Vehicle" : "ประเภทรถ", esc(deliveryVehicleLabel(quote, en)), "is-muted"),
+         ...(quote.serviceType ? [row(en ? "Vehicle" : "ประเภทรถ", esc(deliveryVehicleLabel(quote, en)), "is-muted")] : []),
          ...(quote.discount ? [row(en ? "AJ delivery promotion" : "ส่วนลดค่าจัดส่งจากร้าน", `-${money(quote.discount)}`, "is-discount")] : []),
          row(en ? "Delivery you pay" : "ค่าจัดส่งที่ต้องชำระ", money(quote.total))]
       : deliveryRow ? [row(en ? "Round-trip delivery" : "ค่าจัดส่งไป-กลับ", esc(deliveryRow.value))] : [];
@@ -11944,15 +11947,18 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       : [];
     const selectedAmounts = r.plan?.methods?.[payResume.method];
     const canPay = !r.paid && Object.keys(r.plan?.methods || {}).length > 0;
-    const editNotice = !r.paid && !payResume.editorReady
+    // AJ arranged it (several devices, or collected somewhere else): changes go through AJ.
+    const editNotice = !r.paid && r.shopArranged
+      ? `<p class="demo-edit-help">${esc(en ? "AJ arranged this rental for you. To change the devices, dates or places, message AJ on LINE @ajgame." : "ทางร้านจัดรายการนี้ให้คุณแล้ว หากต้องการเปลี่ยนเครื่อง วันเช่า หรือสถานที่ ทักร้านทาง LINE @ajgame")}</p>`
+      : !r.paid && !payResume.editorReady
       ? `<div class="demo-delivery-fallback" role="status"><p><b>${esc(en ? "Your details are complete — nothing is missing. You can pay the amount below as usual. Changing the rental on this page is unavailable for now; to change anything, message AJ on LINE @ajgame." : "ข้อมูลของคุณครบถ้วนแล้ว ไม่มีอะไรต้องกรอกเพิ่ม กดชำระเงินยอดด้านล่างได้ตามปกติ — ตอนนี้แก้ไขรายการผ่านหน้านี้ไม่ได้ชั่วคราว หากต้องการเปลี่ยนแปลง กรุณาทักร้านทาง LINE @ajgame")}</b></p></div>`
       : payResume.saving ? `<p class="hint" role="status">${esc(en ? "Saving your changes…" : "กำลังบันทึกการแก้ไข…")}</p>` : "";
-    return `${editNotice}${!r.paid && payResume.editorReady ? `<p class="demo-edit-help">${esc(tr("payResumeEditHelp"))}</p>` : ""}<div class="demo-order-grid">
+    return `${editNotice}${!r.paid && payResume.editorReady && !r.shopArranged ? `<p class="demo-edit-help">${esc(tr("payResumeEditHelp"))}</p>` : ""}<div class="demo-order-grid">
       <div>
         <section class="demo-order-section" id="payResume-rental">${payResumeSectionHeadHtml(en ? "Rental item" : "สินค้าที่เช่า", "rental")}<div class="demo-order-box demo-item-box">
           <div class="demo-item-head">
             ${image ? `<img class="demo-item-thumb" src="${esc(ownImage(image))}" alt="${esc(r.deviceName)}" loading="lazy" decoding="async">` : `<span class="demo-item-thumb demo-item-thumb-icon">${esc(item?.icon || "🎮")}</span>`}
-            <div><b>${esc(item ? cName(item) : r.deviceName)}</b><div class="hint">${r.days} ${en ? "days" : "วัน"}${rentalRow ? ` · ${esc(rentalRow.value)}` : ""}</div></div>
+            <div><b>${esc(item ? cName(item) : r.deviceNames?.[0] || r.deviceName)}</b>${(r.deviceNames || []).slice(1).map(name => `<div><b>+ ${esc(name)}</b></div>`).join("")}<div class="hint">${r.days} ${en ? "days" : "วัน"}${rentalRow && !(r.deviceNames?.length > 1) ? ` · ${esc(rentalRow.value)}` : ""}</div></div>
           </div>
           ${demoRentalItemColumnsHtml(equipment, games)}
           ${r.games.length || r.later ? gameChangeNoticeHtml() : ""}
@@ -11964,6 +11970,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
           ${row(en ? "Phone" : "เบอร์ติดต่อ", esc(r.phone || "-"))}
           ${row(en ? "Delivery" : "ที่อยู่จัดส่ง", esc(r.deliveryAddress || (en ? "Google Maps pin only" : "ใช้หมุด Google Maps")))}
           ${r.maps ? row("Google Maps", `<a href="${esc(safeHref(r.maps))}" target="_blank" rel="noopener">${en ? "Open map" : "เปิดแผนที่"}</a>`) : ""}
+          ${r.returnPlace ? row(en ? "Return place" : "สถานที่รับคืน", `${esc(r.returnPlace.address || "")}${r.returnPlace.maps ? ` <a href="${esc(safeHref(r.returnPlace.maps))}" target="_blank" rel="noopener">${en ? "Open map" : "เปิดแผนที่"}</a>` : ""}`) : ""}
         </div></section>
         <section class="demo-order-section" id="payResume-dates">${payResumeSectionHeadHtml(en ? "Rental period" : "ช่วงเวลา", "dates")}<div class="demo-order-box">${row(en ? "Duration" : "ระยะเวลา", `${r.days} ${en ? "days" : "วัน"}`)}${row(en ? "Dates" : "วันที่เช่า", `${esc(r.startDate)} – ${esc(r.endDate)}`)}</div></section>
       </div>
@@ -11979,7 +11986,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
           ${paidRows.length ? `<div class="demo-total-group">${paidRows.join("")}</div>` : ""}
         </div></section>
         ${individualRateNoticeHtml()}
-        ${canPay ? `<section class="demo-order-section" id="payResumePayment"><h3>${en ? "Choose payment method" : "เลือกช่องทางชำระเงิน"}</h3>${paymentPickerHtml({selected:payResume.method, amountHtml:payResumeAmountHtml, choiceAttr:"data-pay-resume-choice", inputName:"payResumeChoice", allowWise:en && !!r.plan?.methods?.wise, deliveryReady:true,reservation:r.plan?.methods?.cash?.payNow})}<div class="demo-payment-launch">${payResume.queueBlocked ? `<p class="field-error" role="alert">${esc(payResume.queueBlocked)} ${esc(payResume.editorReady
+        ${canPay ? `<section class="demo-order-section" id="payResumePayment"><h3>${en ? "Choose payment method" : "เลือกช่องทางชำระเงิน"}</h3>${paymentPickerHtml({selected:payResume.method, amountHtml:payResumeAmountHtml, choiceAttr:"data-pay-resume-choice", inputName:"payResumeChoice", allowWise:en && !!r.plan?.methods?.wise, deliveryReady:true,reservation:r.plan?.methods?.cash?.payNow})}<div class="demo-payment-launch">${payResume.queueBlocked ? `<p class="field-error" role="alert">${esc(payResume.queueBlocked)} ${esc(payResume.editorReady && !r.shopArranged
   ? (en ? "Use Edit details under Rental period to choose new dates." : "กด \"แก้ไขข้อมูล\" ที่หัวข้อช่วงเวลาเพื่อเลือกวันเช่าใหม่")
   : (en ? "Please message AJ on LINE @ajgame." : "กรุณาทักร้านทาง LINE @ajgame"))}</p>` : ""}<button class="btn primary demo-pay-btn" id="payResumePay" type="button" ${payResume.queueBlocked ? "disabled" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5" fill="currentColor"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>${en ? "Pay now" : "ชำระเงิน"}</span></button></div></section>`
           : r.paid ? `<p class="hint">${esc(en ? "This rental has been paid. Thank you." : "รายการนี้ชำระเงินเรียบร้อยแล้ว ขอบคุณที่ใช้บริการ")}</p>` : ""}
@@ -12021,6 +12028,11 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   function showStartPassedPopup(kind, ctx, serverEarliest = ""){
     const plan = startShiftPlan(ctx, serverEarliest);
     if(!plan) return false;
+    if(kind === "resume" && payResume.rental?.shopArranged){
+      const note = () => showModal(state.lang === "en" ? "Your start date has passed" : "เลยวันเริ่มเช่าแล้ว", `<p>${esc(state.lang === "en" ? "AJ arranged this rental for you. Please message AJ on LINE @ajgame for new dates before you pay." : "รายการนี้ร้านจัดให้ กรุณาทักร้านทาง LINE @ajgame เพื่อเลือกวันใหม่ก่อนชำระเงิน")}</p>`, {relocalize:note});
+      note();
+      return true;
+    }
     const draw = () => {
       const en = state.lang === "en";
       const date = displayDate(plan.start);
