@@ -6,6 +6,8 @@
 
 28/12/2026: the payment page reads `shopArranged`, `deviceNames`, `returnPlace` and `deliveryQuote.outboundAmount/returnAmount` from the Bot, shows them, and hides the edit buttons (changes go through AJ). Made in the Delivery App's Console Pending; details in its CHANGELOG.
 
+Same day: the LINE card with the amounts has a new layout and a QR PromptPay button (Bot `booking-card-layout.js`, `shopPayQr`); the reservation follows the number of devices (Delivery App). Nothing changed on the website.
+
 ## Extra controllers per model (Admin), and the add-more-games card
 
 27/12/2026: Admin tab "อุปกรณ์เสริม · Bundle" sets PS5, PS5 Pro, Switch 2 and Switch 1; the numbers live in the Delivery App (Bot `/api/admin/controller-stock`). Until the owner saves them, stock is shared as before. The card for lists under 10 games is in the Delivery App (`services/moreGamesCard.ts`).
