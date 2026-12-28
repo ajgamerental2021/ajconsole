@@ -24,7 +24,7 @@ test('the fallback is both failure kinds, and explained right above the button i
   assert.match(html, /<div class="demo-payment-launch">\$\{demoHoldCountdownHtml\(\)\}\$\{deliveryFallbackHtml\(\)\}<button/);
   assert.match(fallback, /"out_of_area"/);
   // Above the button: why, then check again or contact AJ on LINE / WhatsApp.
-  assert.match(between('function deliveryFallbackHtml(){', '\n  }'), /deliveryQuoteStatusText\(\)[\s\S]*deliveryQuoteActionsHtml\(/);
+  assert.match(between('function deliveryFallbackHtml(){', '\n  }'), /deliveryQuoteStatusText\(\)[\s\S]*deliveryQuoteFixHtml\(\)/);
   const actions = between('function deliveryQuoteActionsHtml(', '\n  }');
   assert.match(actions, /"Check delivery fee again" : "เช็คค่าส่งอีกครั้ง"/);
   assert.match(actions, /"Contact AJ on LINE" : "ติดต่อร้านทาง LINE"/);

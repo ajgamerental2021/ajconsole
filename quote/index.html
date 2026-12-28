@@ -65,6 +65,8 @@
   .row.discount b { color:var(--ok); }
   .outside-metro-note { margin:3px 0 9px;color:#c50016;font-size:14px;font-weight:800;line-height:1.5; }
   .row.muted span, .row.muted b { color:var(--muted); font-weight:500; font-size:13px; }
+  .row.head { border-bottom:0; padding-bottom:2px; }
+  .row.head span:first-child, .row.strong span, .row.strong b { color:var(--ink); font-weight:800; }
   .row.total { border-bottom:0; padding-top:12px; font-size:17px; }
   .row.total b { color:var(--red); font-size:20px; }
   h2 { font-size:16px; margin:0 0 8px; }
@@ -78,7 +80,7 @@
   .locate-row { margin-top:8px; }
   label.promo { display:flex; gap:10px; align-items:flex-start; font-weight:500; margin-top:12px; padding:10px 12px; border:1px solid #f5c2c7; background:#fff5f5; border-radius:10px; cursor:pointer; }
   label.promo input { width:auto; margin-top:3px; }
-  label.promo.noid { border-color:#d7dbe3; background:#f8fafc; }
+  label.promo.noid, label.promo.return-tick { border-color:#d7dbe3; background:#f8fafc; }
   label.promo small { color:var(--muted); font-size:12.5px; }
   .perks { margin:12px 0 0; padding:10px 12px; border-radius:10px; background:#ecfdf3; color:#067647; font-size:14px; font-weight:700; line-height:1.5; }
   /* Inside the booking page's pop-up (?embed=1): the pop-up has the title, the
@@ -131,6 +133,13 @@
     <div class="chips locate-row"><button class="chip locate" id="locate" type="button" data-t="locate"></button><button class="chip locate" id="pinMap" type="button" data-t="pinMap"></button></div>
     <p class="hint" data-t="mapsHint"></p>
     <p class="hint found" id="foundPlace" hidden><a id="foundPlaceLink" target="_blank" rel="noopener"></a></p>
+    <label class="promo return-tick"><input type="checkbox" id="returnDifferent"> <span><b data-t="returnAsk"></b><br><small data-t="returnAskHint"></small></span></label>
+    <div id="returnBox" hidden>
+      <label for="returnMaps" data-t="returnLabel"></label>
+      <input id="returnMaps" type="text" autocomplete="off" enterkeyhint="go">
+      <div class="chips locate-row"><button class="chip locate" id="locateReturn" type="button" data-t="locate"></button><button class="chip locate" id="pinMapReturn" type="button" data-t="pinMap"></button></div>
+      <p class="hint found" id="foundReturn" hidden><a id="foundReturnLink" target="_blank" rel="noopener"></a></p>
+    </div>
     <button class="btn secondary" id="quote" type="button" data-t="quoteBtn"></button>
     <p class="err" id="quoteErr" hidden></p>
   </div>
@@ -144,7 +153,7 @@
   </div>
 </div>
 
-<script src="../assets/place-search.js?v=20261003-6"></script>
+<script src="../assets/place-search.js?v=20261228-1"></script>
 <script>
 (function () {
   // Prices come from the booking site's own catalogue file, and follow its
@@ -170,13 +179,17 @@
       mapsLabel: 'สถานที่ส่ง', mapsPlaceholder: 'วางลิงก์ Google Maps หรือพิมพ์ชื่อสถานที่ / ที่อยู่',
       mapsHint: 'พิมพ์ชื่อคอนโด / หมู่บ้าน / ที่อยู่ แล้วเลือกจากรายการตามที่โชว์ หรือวางลิงก์ Google Maps หรือกดใช้ตำแหน่งปัจจุบัน หรือปักหมุดบนแผนที่ ระบบจะคำนวณค่าส่งไป-กลับจาก Lalamove ให้อัตโนมัติ',
       foundPlace: '📍 ส่งไปที่: {place} (กดเพื่อเปิดดูใน Google Maps) — ถ้าไม่ใช่ พิมพ์ใหม่แล้วเลือกจากรายการ',
+      returnAsk: 'สถานที่รับคืนเป็นคนละที่กับสถานที่ส่ง', returnAskHint: 'ไม่ต้องติ๊ก ถ้าให้ไปรับเครื่องคืนที่เดียวกับที่ส่ง', returnLabel: 'สถานที่รับคืน',
+      foundReturn: '📍 รับคืนที่: {place} (กดเพื่อเปิดดูใน Google Maps) — ถ้าไม่ใช่ พิมพ์ใหม่แล้วเลือกจากรายการ',
+      needReturn: 'พิมพ์สถานที่รับคืนแล้วเลือกจากรายการ หรือวางลิงก์ Google Maps', needReturnPin: 'หาสถานที่รับคืนไม่เจอ ลองพิมพ์ให้ละเอียดขึ้น หรือปักหมุดบนแผนที่',
+      outOfAreaTwo: 'Lalamove ไม่ให้บริการในที่ใดที่หนึ่ง กรุณาตรวจทั้งสถานที่ส่งและสถานที่รับคืน หรือทักร้านทาง LINE', deliveryHead: '🚚 ค่าจัดส่ง', fareOut: 'ค่าส่งไป', fareBack: 'ค่ารับคืน',
       quoteBtn: 'คำนวณค่าส่ง', quoting: 'กำลังคำนวณค่าส่ง…', summary: 'สรุปค่าใช้จ่ายโดยประมาณ',
       rental: 'ค่าเช่า', deposit: 'ค่าประกัน (คืนเมื่อคืนเครื่อง)', depositNoId: 'ค่าประกัน ไม่ยืนยันตัวตน (คืนเมื่อคืนเครื่อง)',
       book: 'เช็คคิวและจองเครื่องนี้',
       noIdAsk: 'ไม่ยืนยันตัวตน', noIdHint: 'ค่าประกันเพิ่มเป็น {deposit} (ปกติ {normal})',
       delivery: 'ค่าจัดส่งไป-กลับ', vehicle: 'ประเภทรถ', car: 'รถยนต์', moto: 'มอเตอร์ไซค์', deliveryDiscount: 'ส่วนลดค่าจัดส่งจากร้าน',
       outsideMetro: 'ขาส่งนอกพื้นที่กรุงเทพฯและปริมณฑลใช้รถยนต์', returnLeg: 'รับคืน', deliveryLeg: 'ส่ง',
-      deliveryPay: 'ค่าจัดส่งที่ต้องชำระ', deliveryNone: 'ยังไม่ได้คำนวณ', total: 'ยอดรวมทั้งหมด', totalNoDelivery: 'ยอดรวม (ยังไม่รวมค่าส่ง)',
+      deliveryPay: 'รวมค่าจัดส่งทั้งหมด', deliveryNone: 'ยังไม่ได้คำนวณ', total: 'ยอดรวมทั้งหมด', totalNoDelivery: 'ยอดรวม (ยังไม่รวมค่าส่ง)',
       perDay: 'วัน', perWeek: 'สัปดาห์', perMonth: '30 วัน', dayUnit: 'วัน', weekTier: 'เรทรายสัปดาห์', monthTier: 'เรทรายเดือน',
       minDays: 'เช่าขั้นต่ำ 3 วัน', needDevice: 'เลือกเครื่องก่อน', needMaps: 'ใส่ลิงก์ Google Maps หรือพิมพ์ชื่อสถานที่ก่อน',
       needPin: 'หาสถานที่นี้ไม่เจอ ลองพิมพ์ให้ละเอียดขึ้น เช่น ชื่อคอนโด + เขต หรือกด 📍 ใช้ตำแหน่งปัจจุบัน',
@@ -200,13 +213,17 @@
       mapsLabel: 'Delivery location', mapsPlaceholder: 'Paste a Google Maps link, or type a place or address',
       mapsHint: 'Type your condo / village / address and choose it from the list that appears, or paste a Google Maps link, or tap Use my current location, or pin it on the map. The round-trip delivery fee is worked out with Lalamove automatically.',
       foundPlace: '📍 Delivering to: {place} (tap to open in Google Maps). Not right? Type again and choose from the list.',
+      returnAsk: 'Collect from a different place on return', returnAskHint: 'Leave this unticked if we collect the console from the delivery place.', returnLabel: 'Return place',
+      foundReturn: '📍 Collecting from: {place} (tap to open in Google Maps). Not right? Type again and choose from the list.',
+      needReturn: 'Type the return place and choose it from the list, or paste a Google Maps link.', needReturnPin: 'We could not find the return place. Type it in more detail, or pin it on the map.',
+      outOfAreaTwo: 'Lalamove does not serve one of these places. Please check both the delivery place and the return place, or message AJ on LINE.', deliveryHead: '🚚 Delivery', fareOut: 'Delivery to you', fareBack: 'Collection on return',
       quoteBtn: 'Get delivery fee', quoting: 'Getting the delivery fee…', summary: 'Estimated cost',
       rental: 'Rental', deposit: 'Security deposit (refunded on return)', depositNoId: 'Deposit without identity verification (refunded on return)',
       book: 'Check the queue and book this',
       noIdAsk: 'No identity verification', noIdHint: 'The deposit goes up to {deposit} (normally {normal})',
       delivery: 'Round-trip delivery', vehicle: 'Vehicle', car: 'Car', moto: 'Motorcycle', deliveryDiscount: 'AJ delivery discount',
       outsideMetro: 'Outbound deliveries outside Bangkok and its metropolitan area use a car', returnLeg: 'Return', deliveryLeg: 'Delivery',
-      deliveryPay: 'Delivery you pay', deliveryNone: 'Not calculated yet', total: 'Total', totalNoDelivery: 'Total (delivery not included)',
+      deliveryPay: 'Total delivery', deliveryNone: 'Not calculated yet', total: 'Total', totalNoDelivery: 'Total (delivery not included)',
       perDay: 'day', perWeek: 'week', perMonth: '30 days', dayUnit: 'days', weekTier: 'weekly rate', monthTier: 'monthly rate',
       minDays: 'The minimum rental is 3 days.', needDevice: 'Choose the equipment first.', needMaps: 'Paste a Google Maps link or type a place first.',
       needPin: 'We could not find that place. Type it in more detail, such as the building name and district, or use 📍 your current location.',
@@ -342,7 +359,7 @@
     document.documentElement.lang = lang;
     document.title = 'AJ · ' + t('title');
     Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (el) { el.textContent = t(el.getAttribute('data-t')); });
-    $('maps').placeholder = t('mapsPlaceholder');
+    $('maps').placeholder = $('returnMaps').placeholder = t('mapsPlaceholder');
     $('lang').textContent = t('lang');
     fillDevices();
     renderAddOns();
@@ -353,14 +370,18 @@
   // After a language switch the green line reads in the new language at once,
   // and the place's own name and address follow when the Bot answers.
   function relabelChosenPlace() {
-    if (!chosenPlace || typeof placeSearch === 'undefined') return;
-    showFoundPlace(chosenPlace);
-    var before = chosenPlace;
-    placeSearch.relabel(before).then(function (place) {
-      if (!place || chosenPlace !== before) return;
-      if ($('maps').value.trim() === String(before.name || '').trim()) { $('maps').value = place.name || place.address; placeSearch.remember($('maps').value); }
-      chosenPlace = place;
-      showFoundPlace(place);
+    if (typeof placeSearch === 'undefined') return;
+    relabelPlace(placeSearch, 'maps', function () { return chosenPlace; }, function (place) { chosenPlace = place; showFoundPlace(place); });
+    relabelPlace(returnSearch, 'returnMaps', function () { return chosenReturnPlace; }, function (place) { chosenReturnPlace = place; showFoundReturn(place); });
+  }
+  function relabelPlace(search, box, chosen, use) {
+    var before = chosen();
+    if (!before) return;
+    use(before);
+    search.relabel(before).then(function (place) {
+      if (!place || chosen() !== before) return;
+      if ($(box).value.trim() === String(before.name || '').trim()) { $(box).value = place.name || place.address; search.remember($(box).value); }
+      use(place);
     });
   }
   // The booking page's order and its availability, so the two lists read the
@@ -472,9 +493,15 @@
         var pickupVehicle = quote.returnServiceType === 'CAR' ? t('car') : t('moto');
         vehicle = t('deliveryLeg') + ': ' + vehicle + ' · ' + t('returnLeg') + ': ' + pickupVehicle;
       }
-      out.push([t('delivery') + ' (' + vehicle + ')', money(quote.subtotal), '', 'delivery']);
+      // The trip out and the collection apart, as on the booking page.
+      var fareOut = Number(quote.outboundAmount) || 0, fareBack = Number(quote.returnAmount) || 0;
+      if (fareOut > 0 && fareBack > 0 && Math.abs(fareOut + fareBack - Number(quote.subtotal)) < 0.01) {
+        out.push([t('deliveryHead') + ' (' + vehicle + ')', '', 'head', 'delivery']);
+        out.push([t('fareOut'), money(fareOut), '', 'fare']);
+        out.push([t('fareBack'), money(fareBack), '', 'fare']);
+      } else out.push([t('delivery') + ' (' + vehicle + ')', money(quote.subtotal), '', 'delivery']);
       if (Number(quote.discount) > 0) out.push([t('deliveryDiscount'), '-' + money(quote.discount), 'discount', 'discount']);
-      out.push([t('deliveryPay'), money(quote.total), '', 'pay']);
+      out.push([t('deliveryPay'), money(quote.total), 'strong', 'pay']);
       total += Number(quote.total) || 0;
     }
     return { c: c, n: n, rent: rent, deposit: deposit, total: total, rows: out };
@@ -561,6 +588,18 @@
   // `link` is what opens in Google Maps and goes into step 2: the customer's
   // own pasted link, or the place's own Google Maps page.
   var chosenPlace = null;
+  // Collected from somewhere else on return (28/12/2026): the same box, once ticked.
+  var chosenReturnPlace = null;
+  function returnDifferent() { return $('returnDifferent').checked; }
+  function returnMissing() { return returnDifferent() && !chosenReturnPlace; }
+  function returnLink() { return returnDifferent() && chosenReturnPlace ? String(chosenReturnPlace.link || chosenReturnPlace.pin || '') : ''; }
+  function showFoundReturn(place) {
+    var text = place ? AJPlaceSearch.label(place) : '';
+    $('foundReturn').hidden = !text;
+    $('foundReturnLink').textContent = text ? t('foundReturn').replace('{place}', text) : '';
+    $('foundReturnLink').href = text ? String(place.link || place.pin || '#') : '#';
+    renderLinks();
+  }
   // The link the booking carries into step 2.
   var quotedMapsLink = '';
   function showFoundPlace(place) {
@@ -576,7 +615,7 @@
   var quoteSeq = 0, lastQuoteKey = '';
   function quoteKey() {
     var c = selected(), b = c && selectedBundle(c);
-    return [chosenPlace ? chosenPlace.pin || chosenPlace.link : '', c ? c.id : '', b ? b.id : '', picked.join(','), Math.max(3, days())].join('|');
+    return [chosenPlace ? chosenPlace.pin || chosenPlace.link : '', returnDifferent() ? 'return:' + (chosenReturnPlace ? chosenReturnPlace.pin || chosenReturnPlace.link : '') : '', c ? c.id : '', b ? b.id : '', picked.join(','), Math.max(3, days())].join('|');
   }
   async function getQuote(options) {
     options = options || {};
@@ -591,6 +630,13 @@
       if (!placeSearch.pickActive()) placeSearch.lookup({ force: true });
       return null;
     }
+    // Ticked, and no return place yet: never the price of one place meanwhile.
+    if (returnMissing()) {
+      if (options.auto) return null;
+      if (!$('returnMaps').value.trim()) return showQuoteError(t('needReturn'));
+      if (!returnSearch.pickActive()) returnSearch.lookup({ force: true });
+      return null;
+    }
     var key = quoteKey();
     if (options.auto && key === lastQuoteKey && quote) return null;
     lastQuoteKey = key;
@@ -601,18 +647,19 @@
     try {
       var b = selectedBundle(c);
       var name = (c.name || '') + ' ' + (c.nameEn || '') + ' ' + (c.brand || '') + ' ' + (b ? b.th + ' ' + b.en : '');
+      var returnPlace = returnDifferent() ? chosenReturnPlace : null;
       var res = await fetch(API + '/api/delivery/quote', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mapsUrl: chosenPlace.pin || chosenPlace.link, deviceCount: 1 + (picked.length || b ? 1 : 0), returnDeviceCount: b ? 2 : 1, hasLargeItem: /G29|Logitech/i.test(name), days: Math.max(3, days()), lang: lang })
+        body: JSON.stringify({ mapsUrl: chosenPlace.pin || chosenPlace.link, returnMapsUrl: returnPlace ? returnPlace.pin || returnPlace.link : undefined, deviceCount: 1 + (picked.length || b ? 1 : 0), returnDeviceCount: b ? 2 : 1, hasLargeItem: /G29|Logitech/i.test(name), days: Math.max(3, days()), lang: lang })
       });
       var data = await res.json().catch(function () { return {}; });
       // A newer try started (another place, device or length): this answer is old.
       if (seq !== quoteSeq) return null;
-      if (res.ok && data.ok && data.quote) { quote = data.quote; render(); track('quick_quote_calculated', { auto: options.auto ? '1' : '' }); }
+      if (res.ok && data.ok && data.quote && (!returnPlace || data.returnLocation)) { quote = data.quote; render(); track('quick_quote_calculated', { auto: options.auto ? '1' : '' }); }
       else {
         lastQuoteKey = '';
-        var reason = data.error === 'delivery_location_unresolved' ? 'needs_pin' : data.error === 'delivery_out_of_area' ? 'out_of_area' : (res.status === 429 ? 'too_many' : 'failed');
-        showQuoteError(reason === 'needs_pin' ? t('needPin') : reason === 'out_of_area' ? t('outOfArea') : reason === 'too_many' ? t('tooMany') : t('quoteFail'));
+        var reason = data.error === 'delivery_location_unresolved' ? 'needs_pin' : data.error === 'return_location_unresolved' ? 'needs_return_pin' : data.error === 'delivery_out_of_area' ? 'out_of_area' : (res.status === 429 ? 'too_many' : 'failed');
+        showQuoteError(reason === 'needs_pin' ? t('needPin') : reason === 'needs_return_pin' ? t('needReturnPin') : reason === 'out_of_area' ? t(returnPlace ? 'outOfAreaTwo' : 'outOfArea') : reason === 'too_many' ? t('tooMany') : t('quoteFail'));
         track('quick_quote_delivery_failed', { reason: reason });
       }
     } catch (e) {
@@ -649,6 +696,29 @@
     },
     onMiss: function (reason) { track('quick_quote_delivery_failed', { reason: 'place_' + reason }); }
   });
+  var returnSearch = AJPlaceSearch.create({
+    input: '#returnMaps',
+    leg: 'return',
+    api: API,
+    lang: function () { return lang; },
+    onInput: function () { useReturnPlace(null); },
+    onPlace: function (place) { useReturnPlace(place); getQuote({ auto: true }); },
+    onMiss: function (reason) { track('quick_quote_delivery_failed', { reason: 'return_place_' + reason }); }
+  });
+  // Another return place, or none: the price shown was for the one before.
+  function useReturnPlace(place) {
+    chosenReturnPlace = place;
+    quote = null; lastQuoteKey = ''; quoteSeq++;
+    $('quote').disabled = false; $('quote').textContent = t('quoteBtn');
+    showQuoteError('');
+    showFoundReturn(place);
+    render();
+  }
+  $('returnDifferent').addEventListener('change', function () {
+    $('returnBox').hidden = !returnDifferent();
+    useReturnPlace(chosenReturnPlace);
+    if (returnMissing()) $('returnMaps').focus(); else getQuote({ auto: true });
+  });
   // Anonymous use statistics for the shop's analytics page: which devices and
   // lengths people price, the options, the delivery fee, and whether they went
   // on to book or message AJ. No name, phone or map link is sent.
@@ -673,7 +743,7 @@
   function bookUrl() {
     var c = selected();
     return c ? 'https://ajgamerental.com/?consoleId=' + encodeURIComponent(c.id) + '&lang=' + lang + '&utm_source=quick_quote'
-      + (quotedMapsLink && quote ? '&maps=' + encodeURIComponent(quotedMapsLink) : '') : '';
+      + (quotedMapsLink && quote ? '&maps=' + encodeURIComponent(quotedMapsLink) + (returnLink() ? '&returnMaps=' + encodeURIComponent(returnLink()) : '') : '') : '';
   }
   // The booking button carries the device (and the quoted place) to the booking page.
   function renderLinks() {
@@ -708,19 +778,23 @@
   // box, which finds the address there; the price follows. Where the browser
   // refuses the location (the Facebook and Instagram apps always do), the map
   // opens by itself.
-  $('locate').addEventListener('click', function () {
-    var btn = $('locate');
-    btn.textContent = t('locating');
-    showQuoteError('');
-    placeSearch.locate().then(function (at) {
-      btn.textContent = t('locate');
-      if (at) placeSearch.usePin(at);
+  function wirePinButtons(locate, pinMap, search) {
+    $(locate).addEventListener('click', function () {
+      var btn = $(locate);
+      btn.textContent = t('locating');
+      showQuoteError('');
+      search.locate().then(function (at) {
+        btn.textContent = t('locate');
+        if (at) search.usePin(at);
+      });
     });
-  });
-  $('pinMap').addEventListener('click', function () {
-    showQuoteError('');
-    placeSearch.pickOnMap().then(function (at) { if (at) placeSearch.usePin(at); });
-  });
+    $(pinMap).addEventListener('click', function () {
+      showQuoteError('');
+      search.pickOnMap().then(function (at) { if (at) search.usePin(at); });
+    });
+  }
+  wirePinButtons('locate', 'pinMap', placeSearch);
+  wirePinButtons('locateReturn', 'pinMapReturn', returnSearch);
   // The delivery discount depends on the length, so a new length re-prices.
   $('days').addEventListener('input', function () { renderChips(); render(); scheduleAutoQuote(800); });
   $('dayChips').addEventListener('click', function (e) { var n = e.target.getAttribute('data-days'); if (n) { $('days').value = n; renderChips(); render(); scheduleAutoQuote(300); } });
@@ -745,7 +819,9 @@
     window.parent.postMessage({
       type: 'AJ_QUOTE_BOOK', consoleId: String(c.id), bundleId: b ? b.id : '', mapsUrl: quote ? quotedMapsLink : '',
       // Step 2's place box shows the same green place without looking it up again.
-      place: quote && chosenPlace ? { name: chosenPlace.name || '', address: chosenPlace.address || '', lat: chosenPlace.lat, lng: chosenPlace.lng, lang: chosenPlace.lang || lang, link: quotedMapsLink } : null
+      place: quote && chosenPlace ? { name: chosenPlace.name || '', address: chosenPlace.address || '', lat: chosenPlace.lat, lng: chosenPlace.lng, lang: chosenPlace.lang || lang, link: quotedMapsLink } : null,
+      returnMapsUrl: quote ? returnLink() : '',
+      returnPlace: quote && returnLink() ? { name: chosenReturnPlace.name || '', address: chosenReturnPlace.address || '', lat: chosenReturnPlace.lat, lng: chosenReturnPlace.lng, lang: chosenReturnPlace.lang || lang, link: returnLink() } : null
     }, '*');
   });
 

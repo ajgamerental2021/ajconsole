@@ -41,6 +41,9 @@
       tooMany: 'ค้นหาถี่เกินไป รอสักครู่แล้วลองใหม่',
       mapTitle: 'ปักหมุดที่ส่ง',
       mapHelp: 'เลื่อนแผนที่ให้หมุดสีแดงตรงกับที่ส่ง ซูมเข้าเพื่อความแม่นยำ แล้วกด "ใช้ตำแหน่งนี้"',
+      mapTitleReturn: 'ปักหมุดที่รับคืน',
+      mapHelpReturn: 'เลื่อนแผนที่ให้หมุดสีแดงตรงกับที่รับคืน ซูมเข้าเพื่อความแม่นยำ แล้วกด "ใช้ตำแหน่งนี้"',
+      mapOutsideReturn: 'หมุดอยู่นอกประเทศไทย เลื่อนแผนที่ให้หมุดตรงกับที่รับคืน',
       mapUse: 'ใช้ตำแหน่งนี้',
       mapCancel: 'ยกเลิก',
       mapFail: 'โหลดแผนที่ไม่สำเร็จ ลองอีกครั้ง หรือพิมพ์ชื่อสถานที่ในช่องแทน',
@@ -61,6 +64,9 @@
       tooMany: 'Too many searches. Please wait a moment and try again.',
       mapTitle: 'Pin the delivery place',
       mapHelp: 'Move the map until the red pin is on the delivery place, zoom in to be exact, then tap "Use this spot".',
+      mapTitleReturn: 'Pin the return place',
+      mapHelpReturn: 'Move the map until the red pin is on the return place, zoom in to be exact, then tap "Use this spot".',
+      mapOutsideReturn: 'The pin is outside Thailand. Move the map until the pin is on the return place.',
       mapUse: 'Use this spot',
       mapCancel: 'Cancel',
       mapFail: 'The map did not load. Try again, or type the place in the box instead.',
@@ -138,7 +144,8 @@
   function openMap(opts) {
     opts = opts || {};
     var lang = opts.lang === 'en' ? 'en' : 'th';
-    var t = function (key) { return TEXT[lang][key]; };
+    // The return place's map says so (leg: 'return').
+    var t = function (key) { return (opts.leg === 'return' && TEXT[lang][key + 'Return']) || TEXT[lang][key]; };
     var view = opts.center && isFinite(Number(opts.center.lat)) && isFinite(Number(opts.center.lng)) && inThailand(Number(opts.center.lat), Number(opts.center.lng))
       ? { lat: Number(opts.center.lat), lng: Number(opts.center.lng), zoom: 17 }
       : { lat: BANGKOK.lat, lng: BANGKOK.lng, zoom: 11 };
@@ -244,6 +251,7 @@
    *             re-renders its form keeps working)
    *   api       the Bot's address, or a function returning it
    *   lang      function returning 'th' or 'en'
+   *   leg       'return' for the return place's box: the map's words
    *   onInput   (text) the customer changed the text: an earlier place no
    *             longer stands
    *   onPlace   (place, how) a place was chosen: { name, address, lat, lng,
@@ -260,6 +268,7 @@
     var mapOptions = function (extra) {
       return Object.assign({
         api: apiBase(),
+        leg: options.leg,
         lang: state.mapLang || (options.lang && options.lang() === 'en' ? 'en' : 'th'),
         onLang: function (lang) { state.mapLang = lang; }
       }, extra);

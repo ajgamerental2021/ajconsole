@@ -1295,6 +1295,9 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     // line. `maps` is the Google Maps link the booking carries: the chosen
     // place's own link, or the customer's pasted one.
     mapsText:"", mapsPlace:null,
+    // Collected from somewhere else on return (28/12/2026): the same three
+    // fields for the second box, kept while the tick is off but never sent.
+    returnDifferent:false, returnMaps:"", returnMapsText:"", returnMapsPlace:null,
     lineDisplayName:"", lineUserId:"", preferredContactChannel:"", idDocument:null, selfieWithId:null,
     termsAccepted:false, termsAcceptedVersion:"", identitySkipped:false, noThaiAddress:true, addressFromProfile:false, refundBankId:"", refundAccountName:"", refundDeferred:false, noThaiBankAccount:false, wiseEmail:"", agreementConsent:false,
     // "qr": a PromptPay QR picture in place of the typed account (19/12/2026), when the switch is on.
@@ -1311,15 +1314,22 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   // the page keeps only that draft's id and last four characters.
   const DEMO_PROFILE_KEY = "aj_demo_profile_v1";
   const DEMO_PROFILE_TTL_MS = 24 * 60 * 60 * 1000;
-  const DEMO_PROFILE_FIELDS = ["preferredContactChannel","refundBankId","refundAccountName","refundDeferred","refundMethod","noThaiBankAccount","wiseEmail","fullName","phone","email","deliveryInstructions","deliveryNoteLocation","deliveryNotes","addressLine","subdistrict","district","province","postalCode","maps","mapsText","mapsPlace","termsAccepted","termsAcceptedVersion","identitySkipped","noThaiAddress","identityType","identityUploaded","identityExpiry","identityDraftId","identityDraftLast4","identityOnFileLast4","addressFromProfile","identityForeignConfirmed"];
+  const DEMO_PROFILE_FIELDS = ["preferredContactChannel","refundBankId","refundAccountName","refundDeferred","refundMethod","noThaiBankAccount","wiseEmail","fullName","phone","email","deliveryInstructions","deliveryNoteLocation","deliveryNotes","addressLine","subdistrict","district","province","postalCode","maps","mapsText","mapsPlace","returnDifferent","returnMaps","returnMapsText","returnMapsPlace","termsAccepted","termsAcceptedVersion","identitySkipped","noThaiAddress","identityType","identityUploaded","identityExpiry","identityDraftId","identityDraftLast4","identityOnFileLast4","addressFromProfile","identityForeignConfirmed"];
   let demoProfileSaveTimer = 0;
   // The delivery place priced in the calculator, carried into step 2's
   // Google Maps box so the customer does not paste it again. Only a Google
   // Maps link, and never over one the customer already entered.
-  function adoptQuoteMapsLink(value, place){
+  function adoptQuoteMapsLink(value, place, returnFrom){
+    const googleLink = text => /^https:\/\/(www\.google\.com\/maps|maps\.google\.com|maps\.app\.goo\.gl|goo\.gl\/maps)\S*$/i.test(text) && text.length <= 500;
     const link = String(value || "").trim();
-    if(!/^https:\/\/(www\.google\.com\/maps|maps\.google\.com|maps\.app\.goo\.gl|goo\.gl\/maps)\S*$/i.test(link) || link.length > 500) return false;
+    if(!googleLink(link)) return false;
     if(String(demoProfile.maps || "").trim()) return false;
+    // Collected from somewhere else: ticked and filled the way it was priced.
+    const returnLink = String(returnFrom?.link || "").trim();
+    if(googleLink(returnLink)){
+      const chosen = demoMapsPlace(returnFrom.place);
+      Object.assign(demoProfile, {returnDifferent:true, returnMaps:returnLink, returnMapsPlace:chosen, returnMapsText:chosen?.name || returnLink});
+    }
     demoProfile.maps = link;
     // The place the calculator showed in green comes with it; without it,
     // step 2 looks the link up itself when it opens.
@@ -1330,6 +1340,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     const input = byId("demoMaps");
     if(input) input.value = demoProfile.mapsText;
     demoPlaces()?.remember(demoProfile.mapsText);
+    renderDemoReturnPlace();
     renderDemoMapsFound();
     saveDemoProfile({now:true});
     try{ saveLocal(); }catch{}
@@ -1360,6 +1371,10 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       demoProfile.noThaiAddress = true;
       demoProfile.mapsText = String(demoProfile.mapsText || "");
       demoProfile.mapsPlace = demoMapsPlace(demoProfile.mapsPlace);
+      demoProfile.returnDifferent = demoProfile.returnDifferent === true;
+      demoProfile.returnMaps = String(demoProfile.returnMaps || "");
+      demoProfile.returnMapsText = String(demoProfile.returnMapsText || "");
+      demoProfile.returnMapsPlace = demoMapsPlace(demoProfile.returnMapsPlace);
       return true;
     }catch{
       return false;
@@ -3673,6 +3688,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
         <label class="option-row"><input type="checkbox" id="demoNoContractOpt" ${state.calc.noContract?"checked":""}><div><b>${en ? "I prefer not to verify my identity or share personal documents" : "ไม่ต้องการยืนยันตัวตน / ไม่ต้องการให้ข้อมูลส่วนตัว"}</b><div class="hint">${en ? "No ID number or Thai ID/Passport photos are required, and no identity verification is performed." : "ไม่ต้องกรอกเลขบัตร และไม่ต้องส่งรูปบัตรประชาชน/Passport และไม่มีการยืนยันตัวตน"}</div>${pricingTierHtml(state.lang,true,true)}</div></label>
         </div>`}
         <div class="field wide"><label class="label" for="demoMaps">${en ? "Delivery place · Google Maps" : "สถานที่ส่ง · Google Maps"}<span class="req">*</span></label><input class="input" id="demoMaps" type="text" autocomplete="off" enterkeyhint="search" value="${esc(demoMapsBoxText())}" placeholder="${en ? "Type a place or address, or paste a Google Maps link" : "พิมพ์ชื่อสถานที่ / ที่อยู่ หรือวางลิงก์ Google Maps"}">${demoMapsFoundHtml()}${demoDeliveryQuoteBoxHtml()}<div class="demo-locate-row"><button class="btn demo-locate-btn" type="button" data-demo-locate>${en ? "📍 Use my current location" : "📍 ใช้ตำแหน่งปัจจุบัน"}</button><button class="btn demo-locate-btn" type="button" data-demo-pin-map>${en ? "🗺️ Pin it on a map" : "🗺️ ปักหมุดบนแผนที่"}</button></div><p class="hint demo-maps-hint">${en ? "Type your condo / village / address and choose it from the list that appears, or paste a Google Maps link, or tap Use my current location, or pin it on the map. The round-trip delivery fee is worked out with Lalamove automatically." : "พิมพ์ชื่อคอนโด / หมู่บ้าน / ที่อยู่ แล้วเลือกจากรายการตามที่โชว์ หรือวางลิงก์ Google Maps หรือกดใช้ตำแหน่งปัจจุบัน หรือปักหมุดบนแผนที่ ระบบจะคำนวณค่าส่งไป-กลับจาก Lalamove ให้อัตโนมัติ"}</p></div>
+        <div class="field wide" id="demoReturnPlace">${demoReturnPlaceHtml()}</div>
         <div class="field wide"><label class="label" for="demoDeliveryInstructions">${en ? "Delivery note (optional)" : "โน็ตสำหรับจัดส่ง (ถ้ามี)"}</label><textarea class="input" id="demoDeliveryInstructions" rows="2" maxlength="300" placeholder="${en ? "Condo or village name, house number, entrance, or landmark" : "ชื่อคอนโด หมู่บ้าน บ้านเลขที่ ทางเข้า หรือจุดสังเกต"}">${esc(demoProfile.deliveryInstructions || "")}</textarea></div>
       </div>
       <div class="demo-step2-refund" id="demoRefundSection">${demoRefundSectionHtml()}</div>
@@ -3688,6 +3704,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     }
     renderDemoAddressAssist();
     settleDemoMapsBox();
+    settleDemoMapsBox("return");
     renderDemoRefundSection();
     renderDemoIdentityCard();
     document.body.classList.toggle("demo-order-open", !!state.calc.demoOrderOpen);
@@ -3898,8 +3915,26 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   const demoDelivery = {status:"idle", quote:null, key:"", error:""};
   // What the quote depends on. A refresh, an edited address or new dates
   // change it, and the order page asks for a fresh quote.
+  // ── Collected from a different place on return (28/12/2026) ──
+  // Ticked with the delivery place's own link is one place, priced as before.
+  function demoReturnSeparate(){
+    return demoProfile.returnDifferent === true && String(demoProfile.returnMaps || "").trim() !== String(demoProfile.maps || "").trim();
+  }
+  // Ticked, and the place is still to be chosen: no fee until it is.
+  function demoReturnMissing(){
+    return demoProfile.returnDifferent === true && !validDemoMapsLink(demoProfile.returnMaps);
+  }
+  // The return place as the Bot reads it, in the quote and in the booking alike.
+  function demoReturnPlaceFields(){
+    if(!demoReturnSeparate() || demoReturnMissing()) return {returnMaps:"", returnAddress:""};
+    const place = demoProfile.returnMapsPlace;
+    return {returnMaps:String(demoProfile.returnMaps).trim(), returnAddress:demoPlaceText(place, demoProfile.returnMapsText, demoProfile.returnMaps)};
+  }
+  function demoPlaceText(place, text, link){
+    return String(place?.address || place?.name || text || link || "").trim().slice(0, 500);
+  }
   function demoDeliveryQuoteKey(){
-    return [demoProfile.maps, state.calc.consoleId, state.calc.bundleId || "", state.calc.extras?.length ? 1 : 0, state.calc.start, state.calc.end].join("|");
+    return [demoProfile.maps, ...(demoReturnSeparate() ? [`return:${demoReturnPlaceFields().returnMaps || "-"}`] : []), state.calc.consoleId, state.calc.bundleId || "", state.calc.extras?.length ? 1 : 0, state.calc.start, state.calc.end].join("|");
   }
   // A delivery price holds for 30 minutes on the Bot (rain or a shortage of
   // drivers changes it). The page asks again a little before that.
@@ -3927,7 +3962,8 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       }
       return;
     }
-    const code = demoDelivery.status === "needs_pin" ? "delivery_location_unresolved" : "delivery_quote_required";
+    const code = demoDelivery.status === "needs_pin" ? "delivery_location_unresolved"
+      : ["needs_return", "needs_return_pin"].includes(demoDelivery.status) ? "return_location_unresolved" : "delivery_quote_required";
     throw Object.assign(new Error(code), {code});
   }
   // A Logitech G29 needs a car: rented on its own or in a PS5 bundle
@@ -3944,6 +3980,14 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   async function fetchDemoDeliveryQuote(attempt = 0){
     attempt = Number(attempt) || 0;
     const quoteKey = demoDeliveryQuoteKey();
+    const returnFrom = demoReturnPlaceFields();
+    // Ticked without a place: a price for one place must never stand in for it.
+    if(demoReturnMissing()){
+      clearTimeout(demoDelivery.slowTimer);
+      Object.assign(demoDelivery, {requestId:(demoDelivery.requestId || 0) + 1, key:quoteKey, status:"needs_return", quote:null, error:"", slow:false});
+      renderDeliveryQuoteViews();
+      return;
+    }
     const requestId = (demoDelivery.requestId || 0) + 1;
     demoDelivery.requestId = requestId;
     demoDelivery.key = quoteKey;
@@ -3968,6 +4012,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
         body:JSON.stringify({
           mapsUrl: demoProfile.maps,
           address: demoAddressText(),
+          ...(returnFrom.returnMaps ? {returnMapsUrl:returnFrom.returnMaps, returnAddress:returnFrom.returnAddress} : {}),
           deviceCount: 1 + (state.calc.extras?.length ? 1 : 0),
           returnDeviceCount: state.calc.bundleId ? 2 : 1,
           hasLargeItem: deliveryNeedsCar(),
@@ -3993,7 +4038,9 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       // disabled forever in the ready-without-price state.
       if(response.ok && result?.ok && result.quote
         && typeof result.quote.total === "number" && Number.isFinite(result.quote.total)
-        && typeof result.quote.subtotal === "number" && Number.isFinite(result.quote.subtotal)){
+        && typeof result.quote.subtotal === "number" && Number.isFinite(result.quote.subtotal)
+        // Two places asked for: an answer that does not say so priced only one.
+        && (!returnFrom.returnMaps || result.returnLocation)){
         demoDelivery.status = "ready";
         demoDelivery.quote = result.quote;
         demoDelivery.quotedAt = Date.now();
@@ -4004,6 +4051,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
         }
       }else{
         demoDelivery.status = result?.error === "delivery_location_unresolved" ? "needs_pin"
+          : result?.error === "return_location_unresolved" ? "needs_return_pin"
           : result?.error === "delivery_out_of_area" ? "out_of_area" : "unavailable";
         demoDelivery.error = String(result?.reason || result?.error || "");
       }
@@ -4053,14 +4101,21 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     }, 600);
   }
   // What to do when the fee is not known: ask again, fix the pin, or talk to AJ.
-  function deliveryQuoteActionsHtml({retry = true, pin = false} = {}){
+  function deliveryQuoteActionsHtml({retry = true, pin = false, box = "delivery"} = {}){
     const en = state.lang === "en";
     return `<div class="demo-pin-actions delivery-quote-actions">
-      ${pin ? `<button class="btn" type="button" data-demo-locate>${en ? "📍 Use my current location" : "📍 ใช้ตำแหน่งปัจจุบัน"}</button><button class="btn" type="button" data-demo-pin-map>${en ? "🗺️ Pin it on a map" : "🗺️ ปักหมุดบนแผนที่"}</button>` : ""}
+      ${pin ? `<button class="btn" type="button" data-demo-locate="${box}">${en ? "📍 Use my current location" : "📍 ใช้ตำแหน่งปัจจุบัน"}</button><button class="btn" type="button" data-demo-pin-map="${box}">${en ? "🗺️ Pin it on a map" : "🗺️ ปักหมุดบนแผนที่"}</button>` : ""}
       ${retry ? `<button class="btn primary" type="button" data-delivery-quote-retry>${en ? "Check delivery fee again" : "เช็คค่าส่งอีกครั้ง"}</button>` : ""}
       <a class="btn" href="${esc(CONFIG.lineUrl)}" target="_blank" rel="noopener">${en ? "Contact AJ on LINE" : "ติดต่อร้านทาง LINE"}</a>
       ${en ? `<a class="btn" href="https://wa.me/message/LEJ5QD3B2D2TN1" target="_blank" rel="noopener">Contact AJ on WhatsApp</a>` : ""}
     </div>`;
+  }
+  // The ways out for the problem at hand, for the place that has it.
+  function deliveryQuoteFixHtml(){
+    if(demoDelivery.status === "needs_return") return "";
+    const forReturn = demoDelivery.status === "needs_return_pin";
+    const pin = demoDelivery.status === "needs_pin" || forReturn || (demoDelivery.status === "out_of_area" && !demoReturnSeparate());
+    return deliveryQuoteActionsHtml({pin, box:forReturn ? "return" : "delivery"});
   }
   function deliveryQuoteStatusText({settled = false} = {}){
     const en = state.lang === "en";
@@ -4070,6 +4125,15 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     if(demoDelivery.status === "needs_pin") return en
       ? "This map link only names a place, so the delivery fee cannot be worked out. Pin the exact delivery spot or use your current location."
       : "ลิงก์แผนที่นี้มีแค่ชื่อสถานที่ ระบบจึงคำนวณค่าส่งไม่ได้ กรุณาปักหมุดจุดส่งให้ตรง หรือใช้ตำแหน่งปัจจุบัน";
+    if(demoDelivery.status === "needs_return") return en
+      ? "Choose the return place first. The delivery fee is worked out from both places."
+      : "เลือกสถานที่รับคืนก่อน ระบบคำนวณค่าจัดส่งจากทั้งสองที่";
+    if(demoDelivery.status === "needs_return_pin") return en
+      ? "The return place link only names a place, so the delivery fee cannot be worked out. Pin the exact return spot or use your current location."
+      : "ลิงก์สถานที่รับคืนมีแค่ชื่อสถานที่ ระบบจึงคำนวณค่าส่งไม่ได้ กรุณาปักหมุดจุดรับคืนให้ตรง หรือใช้ตำแหน่งปัจจุบัน";
+    if(demoDelivery.status === "out_of_area" && demoReturnSeparate()) return en
+      ? "Lalamove does not serve one of these places. Please check both pins, the delivery place and the return place, or contact AJ."
+      : "Lalamove ไม่ให้บริการในที่ใดที่หนึ่ง กรุณาตรวจหมุดทั้งสองที่ ทั้งสถานที่ส่งและสถานที่รับคืน หรือติดต่อร้าน";
     if(demoDelivery.status === "out_of_area") return en
       ? "Lalamove does not deliver to this location. Please check the pin, or contact AJ to arrange delivery."
       : "Lalamove ไม่ให้บริการส่งถึงตำแหน่งนี้ กรุณาตรวจหมุด หรือติดต่อร้านเพื่อจัดการการส่ง";
@@ -4084,6 +4148,30 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     const inbound = label(quote.returnServiceType);
     return en ? `Delivery: ${outbound} · Return: ${inbound}` : `ส่ง: ${outbound} · รับคืน: ${inbound}`;
   }
+  // The delivery fee as every page shows it: the trip out and the collection,
+  // AJ's discount and one bold total. A price without both fares keeps its one line.
+  function deliveryFareRows(quote, en){
+    const out = Number(quote.outboundAmount) || 0, back = Number(quote.returnAmount) || 0;
+    const legs = out > 0 && back > 0 && Math.abs(out + back - Number(quote.subtotal)) < 0.01;
+    return [
+      ...(legs ? [{label:en ? "Delivery to you" : "ค่าส่งไป", value:money(out)}, {label:en ? "Collection on return" : "ค่ารับคืน", value:money(back)}]
+        : [{label:en ? "Round-trip delivery" : "ค่าจัดส่งไป-กลับ", value:money(quote.subtotal)}]),
+      ...(Number(quote.discount) > 0 ? [{label:en ? "AJ delivery discount" : "ส่วนลดค่าจัดส่งจากร้าน", value:`-${money(quote.discount)}`, tone:"discount"}] : []),
+      {label:en ? "Total delivery" : "รวมค่าจัดส่งทั้งหมด", value:money(quote.total), tone:"total"}
+    ];
+  }
+  function deliveryOrderRows(quote, en){
+    const row = (label, value, cls = "") => `<div class="demo-order-row ${cls}"><span>${esc(label)}</span><b>${value}</b></div>`;
+    const rows = deliveryFareRows(quote, en);
+    const at = rows.findIndex(item => item.tone);
+    const html = rows.map(item => row(item.label, item.value, item.tone === "discount" ? "is-discount" : item.tone === "total" ? "is-delivery-total" : ""));
+    return [
+      `<div class="demo-order-row is-heading"><span>${en ? "🚚 Delivery" : "🚚 ค่าจัดส่ง"}</span></div>`,
+      ...html.slice(0, at), outsideMetroDeliveryNote(quote, en),
+      ...(quote.serviceType ? [row(en ? "Vehicle" : "ประเภทรถ", esc(deliveryVehicleLabel(quote, en)), "is-muted")] : []),
+      ...html.slice(at)
+    ];
+  }
   function demoDeliveryQuoteBoxHtml(){
     const en = state.lang === "en";
     const current = demoDelivery.key === demoDeliveryQuoteKey();
@@ -4093,19 +4181,20 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     const quote = demoDelivery.status === "ready" ? demoDelivery.quote : null;
     if(quote){
       const vehicle = deliveryVehicleLabel(quote, en);
+      const rows = deliveryFareRows(quote, en), at = rows.findIndex(item => item.tone);
+      const line = item => `<div class="delivery-quote-row ${item.tone ? `is-${item.tone}` : ""}"><span>${item.label}</span><b>${item.value}</b></div>`;
       return `<div class="delivery-quote-box is-ready" id="demoDeliveryQuoteBox" role="status">
         <p class="delivery-quote-title">${en ? "🚚 Delivery fee (Lalamove)" : "🚚 ค่าจัดส่ง (Lalamove)"}</p>
-        <div class="delivery-quote-row"><span>${en ? "Round-trip delivery" : "ค่าจัดส่งไป-กลับ"}</span><b>${money(quote.subtotal)}</b></div>
+        ${rows.slice(0, at).map(line).join("")}
         <div class="delivery-quote-row is-muted"><span>${en ? "Vehicle type" : "ประเภทรถ"}</span><b>${esc(vehicle)}</b></div>
-        <div class="delivery-quote-row is-discount"><span>${en ? "AJ delivery discount" : "ส่วนลดค่าจัดส่งจากทางร้าน"}</span><b>-${money(quote.discount)}</b></div>
-        <div class="delivery-quote-row is-total"><span>${en ? "Delivery fee you pay" : "ค่าจัดส่งที่ต้องชำระ"}</span><b>${money(quote.total)}</b></div>
+        ${rows.slice(at).map(line).join("")}
         ${Number.isFinite(demoDelivery.previousTotal) && demoDelivery.previousTotal !== quote.total ? `<p class="delivery-quote-updated">${en ? `Updated to Lalamove's current price (was ${money(demoDelivery.previousTotal)})` : `อัปเดตเป็นราคาปัจจุบันของ Lalamove แล้ว (เดิม ${money(demoDelivery.previousTotal)})`}</p>` : ""}
       </div>`;
     }
     const loading = demoDelivery.status === "loading";
     return `<div class="delivery-quote-box ${loading ? "is-loading" : "is-problem"}" id="demoDeliveryQuoteBox" role="status">
       <p>${loading ? `<span class="delivery-quote-spinner" aria-hidden="true"></span>` : "⚠️ "}${esc(deliveryQuoteStatusText())}</p>
-      ${loading && !demoDelivery.slow ? "" : deliveryQuoteActionsHtml({pin: demoDelivery.status === "needs_pin" || demoDelivery.status === "out_of_area"})}
+      ${loading && !demoDelivery.slow ? "" : deliveryQuoteFixHtml()}
     </div>`;
   }
   function renderDemoDeliveryQuoteBox(){
@@ -4142,12 +4231,12 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   function showDeliveryQuoteProblem(retryAction){
     const en = state.lang === "en";
     deliveryQuoteRetryAction = retryAction || null;
-    progressProblemFocus = {step:2, field:"demoMaps"};
+    progressProblemFocus = {step:2, field:["needs_return", "needs_return_pin"].includes(demoDelivery.status) ? "demoReturnMaps" : "demoMaps"};
     showModal(en ? "Delivery fee needed first" : "ต้องได้ค่าส่งก่อนไปต่อ", `
       <p>${esc(deliveryQuoteStatusText({settled:true}))}</p>
       <p class="hint">${esc(en ? "No rental or payment has been made yet." : "ยังไม่มีการส่งรายการเช่าหรือชำระเงิน")}</p>
       <div class="queue-retry-actions delivery-quote-actions">
-        ${demoDelivery.status === "needs_pin" || demoDelivery.status === "out_of_area" ? `<button class="btn" type="button" data-progress-problem-close>${en ? "Check the map pin" : "ตรวจหมุดแผนที่"}</button>` : ""}
+        ${["needs_pin", "needs_return", "needs_return_pin", "out_of_area"].includes(demoDelivery.status) ? `<button class="btn" type="button" data-progress-problem-close>${en ? "Check the map pin" : "ตรวจหมุดแผนที่"}</button>` : ""}
         <button class="btn primary" type="button" data-delivery-quote-retry-continue>${en ? "Check delivery fee again" : "เช็คค่าส่งอีกครั้ง"}</button>
         <a class="btn" href="${esc(CONFIG.lineUrl)}" target="_blank" rel="noopener">${en ? "Contact AJ on LINE" : "ติดต่อร้านทาง LINE"}</a>
         ${en ? `<a class="btn" href="https://wa.me/message/LEJ5QD3B2D2TN1" target="_blank" rel="noopener">Contact AJ on WhatsApp</a>` : ""}
@@ -4155,7 +4244,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   }
   // Keep a visible retry/help state; it is not permission to pay.
   function deliveryQuoteFallback(){
-    return demoDelivery.status === "unavailable" || demoDelivery.status === "needs_pin" || demoDelivery.status === "out_of_area"
+    return ["unavailable", "needs_pin", "needs_return", "needs_return_pin", "out_of_area"].includes(demoDelivery.status)
       || (demoDelivery.status === "ready" && !demoDelivery.quote)
       || (demoDelivery.status === "loading" && !!demoDelivery.slow);
   }
@@ -4167,7 +4256,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     if(!deliveryQuoteFallback()) return "";
     return `<div class="demo-delivery-fallback" role="status">
       <p><b>${esc(deliveryQuoteStatusText())}</b></p>
-      ${deliveryQuoteActionsHtml({pin: demoDelivery.status === "needs_pin" || demoDelivery.status === "out_of_area"})}
+      ${deliveryQuoteFixHtml()}
     </div>`;
   }
   // Stamp the booking with the quote shown, so the contract made at payment
@@ -4226,6 +4315,29 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     const field = byId("demoDeliveryInstructions");
     if(field) field.value = demoProfile.deliveryInstructions;
     saveDemoProfile();
+  }
+  // The tick. Off: the consoles are collected where they are delivered, and
+  // the price is the round trip it always was.
+  function setDemoReturnDifferent(on){
+    demoProfile.returnDifferent = on === true;
+    clearDemoFieldError("demoReturnMaps");
+    renderDemoReturnPlace();
+    saveDemoProfile({now:true});
+    renderDemoDeliveryQuoteBox();
+    if(demoReturnMissing()) void fetchDemoDeliveryQuote();
+    else scheduleDemoDeliveryQuote();
+    renderStepActions();
+    if(on) byId("demoReturnMaps")?.focus({preventScroll:true});
+  }
+  function demoReturnPlaceHtml(){
+    const en = state.lang === "en", on = demoProfile.returnDifferent === true;
+    return `<label class="option-row demo-return-tick"><input type="checkbox" id="demoReturnDifferent" ${on ? "checked" : ""}><div><b>${en ? "Collect from a different place on return" : "สถานที่รับคืนเป็นคนละที่กับสถานที่ส่ง"}</b><div class="hint">${en ? "Leave this unticked if we collect the console from the delivery place." : "ไม่ต้องติ๊ก ถ้าให้ไปรับเครื่องคืนที่เดียวกับที่ส่ง"}</div></div></label>${on ? `<div class="demo-return-box"><label class="label" for="demoReturnMaps">${en ? "Return place · Google Maps" : "สถานที่รับคืน · Google Maps"}<span class="req">*</span></label><input class="input" id="demoReturnMaps" type="text" autocomplete="off" enterkeyhint="search" value="${esc(demoMapsBoxText("return"))}" placeholder="${en ? "Type a place or address, or paste a Google Maps link" : "พิมพ์ชื่อสถานที่ / ที่อยู่ หรือวางลิงก์ Google Maps"}">${demoMapsFoundHtml("return")}<div class="demo-locate-row"><button class="btn demo-locate-btn" type="button" data-demo-locate="return">${en ? "📍 Use my current location" : "📍 ใช้ตำแหน่งปัจจุบัน"}</button><button class="btn demo-locate-btn" type="button" data-demo-pin-map="return">${en ? "🗺️ Pin it on a map" : "🗺️ ปักหมุดบนแผนที่"}</button></div><p class="hint">${en ? "The delivery fee above covers the trip to the delivery place and the collection from this place." : "ค่าจัดส่งด้านบนคิดจากค่าส่งไปที่สถานที่ส่ง และค่ารับคืนจากสถานที่นี้"}</p></div>` : ""}`;
+  }
+  function renderDemoReturnPlace(){
+    const host = byId("demoReturnPlace");
+    if(!host) return;
+    host.innerHTML = demoReturnPlaceHtml();
+    settleDemoMapsBox("return");
   }
   function applyDemoReturningProfile(profile, {lineUserId="", lineDisplayName=""}={}){
     if(!UNIFIED_FLOW_DEMO || !profile || typeof profile !== "object") return false;
@@ -4289,52 +4401,71 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   // place box finds the address there for the green line. Where the browser
   // refuses the location (the Facebook and Instagram apps always do), the map
   // opens by itself.
-  function useDemoCurrentLocation(){
-    const search = demoPlaces();
+  function useDemoCurrentLocation(box){
+    const search = demoPlaces(box);
     if(!search) return;
     toast(state.lang === "en" ? "Finding your location…" : "กำลังหาตำแหน่ง…");
-    search.locate().then(useDemoPin);
+    search.locate().then(at => useDemoPin(at, box));
   }
-  function pinDemoOnMap(){
-    const search = demoPlaces();
-    if(search) search.pickOnMap({center: demoProfile.mapsPlace}).then(useDemoPin);
+  function pinDemoOnMap(box){
+    const search = demoPlaces(box);
+    const {place} = demoPlaceBox(box);
+    if(search) search.pickOnMap({center: demoProfile[place] || demoProfile.mapsPlace}).then(at => useDemoPin(at, box));
   }
-  function useDemoPin(at){
+  function useDemoPin(at, box){
     if(!at) return;
     const en = state.lang === "en";
-    demoProfile.maps = window.AJPlaceSearch.pinLink(at.lat, at.lng);
-    demoProfile.mapsText = demoProfile.maps;
-    demoProfile.mapsPlace = null;
-    state.calc.maps = demoProfile.maps;
-    restoreDeliveryNoteForPlace();
-    clearDemoFieldError("demoMaps");
+    const {input, isReturn} = demoPlaceBox(box);
+    const link = window.AJPlaceSearch.pinLink(at.lat, at.lng);
+    setDemoPlace(box, {link, text:link, place:null});
+    clearDemoFieldError(input);
     saveDemoProfile();
     saveLocal();
     // In step 2 the box takes the pin and names the place; on the order page
     // (its "needs a pin" panel) the pin is enough.
-    if(byId("demoMaps")) demoPlaces()?.usePin(at);
-    else renderDemoMapsFound();
+    if(byId(input)) demoPlaces(box)?.usePin(at);
+    else renderDemoMapsFound(box);
     scheduleDemoDeliveryQuote();
     if(state.calc.demoOrderOpen) renderDemoOrderPage();
-    toast(en ? "Location added. Check that it is the delivery address." : "ใส่ตำแหน่งแล้ว กรุณาตรวจว่าเป็นที่อยู่จัดส่ง");
+    toast(isReturn ? (en ? "Location added. Check that it is the return place." : "ใส่ตำแหน่งแล้ว กรุณาตรวจว่าเป็นสถานที่รับคืน")
+      : en ? "Location added. Check that it is the delivery address." : "ใส่ตำแหน่งแล้ว กรุณาตรวจว่าเป็นที่อยู่จัดส่ง");
   }
   // ── Step 2's place box ── the same box as the rental calculator
   // (assets/place-search.js): type a place and choose it from the list, or
   // paste a link; the place found shows in green and opens in Google Maps.
-  var demoPlaceSearch = null;
+  // Step 2 has two of them: the delivery place, and the return place when it
+  // is somewhere else. One set of functions serves both; `box` says which.
+  const DEMO_PLACE_BOXES = {
+    delivery:{input:"demoMaps", found:"demoMapsFound", link:"maps", text:"mapsText", place:"mapsPlace", isReturn:false},
+    return:{input:"demoReturnMaps", found:"demoReturnMapsFound", link:"returnMaps", text:"returnMapsText", place:"returnMapsPlace", isReturn:true}
+  };
+  function demoPlaceBox(box){ return DEMO_PLACE_BOXES[box === "return" ? "return" : "delivery"]; }
+  // Only the delivery place is the booking's own map and has the delivery note.
+  function setDemoPlace(box, {link, text, place}){
+    const fields = demoPlaceBox(box);
+    demoProfile[fields.link] = link;
+    demoProfile[fields.text] = text;
+    demoProfile[fields.place] = place;
+    if(fields.isReturn) return;
+    state.calc.maps = link;
+    restoreDeliveryNoteForPlace();
+  }
+  var demoPlaceSearch = {};
   // The last link looked up quietly, so a redraw does not ask again.
-  var demoMapsLookedUp = "";
-  function demoPlaces(){
-    if(!demoPlaceSearch && UNIFIED_FLOW_DEMO && window.AJPlaceSearch){
-      demoPlaceSearch = window.AJPlaceSearch.create({
-        input:"#demoMaps",
+  var demoMapsLookedUp = {};
+  function demoPlaces(box){
+    const key = box === "return" ? "return" : "delivery";
+    if(!demoPlaceSearch[key] && UNIFIED_FLOW_DEMO && window.AJPlaceSearch){
+      demoPlaceSearch[key] = window.AJPlaceSearch.create({
+        input:`#${demoPlaceBox(key).input}`,
+        leg:key,
         api:() => CONFIG.apiBase,
         lang:() => state.lang,
-        onInput:onDemoMapsTyped,
-        onPlace:onDemoPlaceChosen
+        onInput:text => onDemoMapsTyped(text, key),
+        onPlace:place => onDemoPlaceChosen(place, key)
       });
     }
-    return demoPlaceSearch;
+    return demoPlaceSearch[key] || null;
   }
   // A saved place only if it is a real one.
   function demoMapsPlace(value){
@@ -4347,52 +4478,51 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     const link = /^https:\/\/\S+$/i.test(String(value.link || "")) ? String(value.link).slice(0, 500) : "";
     return name || address ? {name, address, lat, lng, lang, link} : null;
   }
-  function demoMapsBoxText(){
-    return String(demoProfile.mapsText || demoProfile.maps || "");
+  function demoMapsBoxText(box){
+    const {link, text} = demoPlaceBox(box);
+    return String(demoProfile[text] || demoProfile[link] || "");
   }
-  function demoMapsFoundText(){
-    const place = demoProfile.mapsPlace;
-    if(!place || !String(demoProfile.maps || "").trim()) return "";
+  function demoMapsFoundText(box){
+    const fields = demoPlaceBox(box);
+    const place = demoProfile[fields.place];
+    if(!place || !String(demoProfile[fields.link] || "").trim()) return "";
     const label = window.AJPlaceSearch ? window.AJPlaceSearch.label(place) : [place.name, place.address].filter(Boolean).join(" · ");
+    if(fields.isReturn) return state.lang === "en"
+      ? `📍 Collecting from: ${label} (tap to open in Google Maps). Not right? Type again and choose from the list.`
+      : `📍 รับคืนที่: ${label} (กดเพื่อเปิดดูใน Google Maps) — ถ้าไม่ใช่ พิมพ์ใหม่แล้วเลือกจากรายการ`;
     return state.lang === "en"
       ? `📍 Delivering to: ${label} (tap to open in Google Maps). Not right? Type again and choose from the list.`
       : `📍 ส่งไปที่: ${label} (กดเพื่อเปิดดูใน Google Maps) — ถ้าไม่ใช่ พิมพ์ใหม่แล้วเลือกจากรายการ`;
   }
-  function demoMapsFoundHtml(){
-    const text = demoMapsFoundText();
-    return `<p class="hint demo-maps-found" id="demoMapsFound"${text ? "" : " hidden"}><a id="demoMapsFoundLink" href="${esc(text ? safeHref(demoProfile.maps) : "#")}" target="_blank" rel="noopener">${esc(text)}</a></p>`;
+  function demoMapsFoundHtml(box){
+    const {found, link} = demoPlaceBox(box);
+    const text = demoMapsFoundText(box);
+    return `<p class="hint demo-maps-found" id="${found}"${text ? "" : " hidden"}><a id="${found}Link" href="${esc(text ? safeHref(demoProfile[link]) : "#")}" target="_blank" rel="noopener">${esc(text)}</a></p>`;
   }
-  function renderDemoMapsFound(){
-    const host = byId("demoMapsFound");
-    if(host) host.outerHTML = demoMapsFoundHtml();
+  function renderDemoMapsFound(box){
+    const host = byId(demoPlaceBox(box).found);
+    if(host) host.outerHTML = demoMapsFoundHtml(box);
     renderDemoDeliveryQuoteBox();
     scheduleDemoDeliveryQuote();
   }
   // Typing makes the earlier place void. A pasted link stands as the booking's
   // link at once (and is looked up for the green line); typed text needs a
   // place chosen from the list before it counts.
-  function onDemoMapsTyped(text){
+  function onDemoMapsTyped(text, box){
     const value = String(text || "");
-    demoProfile.mapsText = value;
-    demoProfile.mapsPlace = null;
-    demoProfile.maps = window.AJPlaceSearch?.isLink(value) ? value.trim() : "";
-    state.calc.maps = demoProfile.maps;
-    restoreDeliveryNoteForPlace();
-    clearDemoFieldError("demoMaps");
-    renderDemoMapsFound();
+    setDemoPlace(box, {link:window.AJPlaceSearch?.isLink(value) ? value.trim() : "", text:value, place:null});
+    clearDemoFieldError(demoPlaceBox(box).input);
+    renderDemoMapsFound(box);
     saveDemoProfile();
     renderStepActions();
   }
-  function onDemoPlaceChosen(place){
+  function onDemoPlaceChosen(place, box){
     const link = String(place?.link || place?.pin || "").trim();
     if(!/^https?:\/\//i.test(link)) return;
-    demoProfile.maps = link;
-    demoProfile.mapsPlace = demoMapsPlace(place);
-    demoProfile.mapsText = String(byId("demoMaps")?.value || demoProfile.mapsText || link);
-    state.calc.maps = link;
-    restoreDeliveryNoteForPlace();
-    clearDemoFieldError("demoMaps");
-    renderDemoMapsFound();
+    const {input, text} = demoPlaceBox(box);
+    setDemoPlace(box, {link, text:String(byId(input)?.value || demoProfile[text] || link), place:demoMapsPlace(place)});
+    clearDemoFieldError(input);
+    renderDemoMapsFound(box);
     saveDemoProfile();
     try{ saveLocal(); }catch{}
     renderStepActions();
@@ -4401,28 +4531,30 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   // After step 2 is drawn: what is in the box is settled, and a link with no
   // green place yet (a saved one, the calculator's, "my location") is looked
   // up quietly.
-  function settleDemoMapsBox(){
-    const search = demoPlaces();
+  function settleDemoMapsBox(box){
+    const fields = demoPlaceBox(box);
+    if(!byId(fields.input)) return;
+    const search = demoPlaces(box);
     if(!search) return;
-    const text = demoMapsBoxText().trim();
-    if(demoProfile.mapsPlace) search.remember(text);
+    const text = demoMapsBoxText(box).trim();
+    if(demoProfile[fields.place]) search.remember(text);
     // Chosen in the other language: its name and address follow the page.
-    const place = demoProfile.mapsPlace;
+    const place = demoProfile[fields.place];
     if(place && place.lang && place.lang !== state.lang){
-      search.relabel({...place, link: place.link || demoProfile.maps}).then(relabelled => {
-        if(!relabelled || demoProfile.mapsPlace !== place) return;
-        if(String(demoProfile.mapsText || "").trim() === String(place.name || "").trim()){
-          demoProfile.mapsText = relabelled.name || relabelled.address;
-          const box = byId("demoMaps");
-          if(box){ box.value = demoProfile.mapsText; search.remember(box.value); }
+      search.relabel({...place, link: place.link || demoProfile[fields.link]}).then(relabelled => {
+        if(!relabelled || demoProfile[fields.place] !== place) return;
+        if(String(demoProfile[fields.text] || "").trim() === String(place.name || "").trim()){
+          demoProfile[fields.text] = relabelled.name || relabelled.address;
+          const input = byId(fields.input);
+          if(input){ input.value = demoProfile[fields.text]; search.remember(input.value); }
         }
-        demoProfile.mapsPlace = demoMapsPlace(relabelled);
-        renderDemoMapsFound();
+        demoProfile[fields.place] = demoMapsPlace(relabelled);
+        renderDemoMapsFound(box);
         saveDemoProfile();
       });
     }
-    else if(demoProfile.maps && window.AJPlaceSearch.isLink(text) && demoMapsLookedUp !== demoProfile.maps){
-      demoMapsLookedUp = demoProfile.maps;
+    else if(demoProfile[fields.link] && window.AJPlaceSearch.isLink(text) && demoMapsLookedUp[fields.input] !== demoProfile[fields.link]){
+      demoMapsLookedUp[fields.input] = demoProfile[fields.link];
       search.lookup({force:true, quiet:true});
     }
     search.refresh();
@@ -5124,7 +5256,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       return false;
     }finally{ demoReturningSaving = false; }
   }
-  const DEMO_CONTACT_IDS = ["demoCustomerName","demoCustomerPhone","demoEmail","demoMaps","demoDeliveryInstructions"];
+  const DEMO_CONTACT_IDS = ["demoCustomerName","demoCustomerPhone","demoEmail","demoMaps","demoReturnMaps","demoDeliveryInstructions"];
   function demoContactComplete(){
     const keys = ["fullName","phone","email","maps"];
     return keys.every(key => String(demoProfile[key] || "").trim());
@@ -5144,6 +5276,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       ${row(en ? "Delivery place" : "สถานที่จัดส่ง", esc(address))}
       ${demoProfile.deliveryInstructions ? row(en ? "Delivery note" : "โน็ตสำหรับจัดส่ง", esc(demoProfile.deliveryInstructions)) : ""}
       ${row(en ? "Map" : "แผนที่", `<a href="${esc(demoProfile.maps)}" target="_blank" rel="noopener">${en ? "Open map" : "เปิดแผนที่"}</a>`, "demoMaps")}
+      ${demoReturnSeparate() && !demoReturnMissing() ? row(en ? "Return place" : "สถานที่รับคืน", `<a href="${esc(safeHref(demoProfile.returnMaps))}" target="_blank" rel="noopener">${esc(demoReturnPlaceFields().returnAddress)}</a>`, "demoReturnMaps") : ""}
       <p class="hint">${en ? "Check these are still right for this rental. Tap Edit to change anything." : "ตรวจสอบว่ายังถูกต้องสำหรับการเช่าครั้งนี้ หากต้องการเปลี่ยน กดแก้ไข"}</p>
     </div>`;
   }
@@ -5613,7 +5746,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     if(has("fullName")) return {step:2, field:"demoCustomerName", message: en ? "Please check your full name on step 2." : "กรุณาตรวจชื่อ-นามสกุลในขั้นตอนที่ 2"};
     if(has("phone")) return {step:2, field:"demoCustomerPhone", message: en ? "Please check your phone number on step 2." : "กรุณาตรวจเบอร์โทรศัพท์ในขั้นตอนที่ 2"};
     if(has("email")) return {step:2, field:"demoEmail", message: en ? "Please check your email address on step 2." : "กรุณาตรวจอีเมลในขั้นตอนที่ 2"};
-    if(has("address", "pickupLocation", "returnLocation", "pickupMapUrl", "returnMapUrl")) return {step:2, field:"demoMaps", message: en ? "Please check the delivery address and Google Maps link on step 2." : "กรุณาตรวจที่อยู่จัดส่งและลิงก์ Google Maps ในขั้นตอนที่ 2"};
+    if(has("address", "pickupLocation", "returnLocation", "pickupMapUrl", "returnMapUrl")) return {step:2, field:has("returnLocation", "returnMapUrl") && demoReturnSeparate() ? "demoReturnMaps" : "demoMaps", message: en ? "Please check the delivery address and Google Maps link on step 2." : "กรุณาตรวจที่อยู่จัดส่งและลิงก์ Google Maps ในขั้นตอนที่ 2"};
     if(has("deviceId", "deviceName", "rentalStart", "rentalEnd", "rentalDays", "rentalFee", "securityDeposit")) return {step:1, message: en ? "The rental details are incomplete. Please check the console and dates on step 1." : "ข้อมูลการเช่าไม่ครบ กรุณาตรวจเครื่องและวันที่ในขั้นตอนที่ 1"};
     if(fields.some(name => /^(refund|wise|noThaiBankAccount)/.test(name))) return {step:2, field:"demoRefundSection", message: en ? "Please check the refund account details." : "กรุณาตรวจข้อมูลบัญชีรับเงินคืนค่าประกัน"};
     if(has("signatureDataUrl")) return {step:3, field:"demoSignaturePad", message: en ? "Please sign inside the box again." : "กรุณาเซ็นลายเซ็นในกรอบอีกครั้ง"};
@@ -5942,6 +6075,9 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     need("demoMaps", validDemoMapsLink(demoProfile.maps), String(demoProfile.mapsText || "").trim()
       ? (en ? "Choose the delivery place from the list, or paste a valid Google Maps or Apple Maps link." : "เลือกสถานที่ส่งจากรายการ หรือวางลิงก์ Google Maps หรือ Apple Maps ที่ถูกต้อง")
       : (en ? "Type the delivery place and choose it from the list, or paste a Google Maps link." : "พิมพ์สถานที่ส่งแล้วเลือกจากรายการ หรือวางลิงก์ Google Maps"));
+    if(demoProfile.returnDifferent) need("demoReturnMaps", !demoReturnMissing(), String(demoProfile.returnMapsText || "").trim()
+      ? (en ? "Choose the return place from the list, or paste a valid Google Maps or Apple Maps link." : "เลือกสถานที่รับคืนจากรายการ หรือวางลิงก์ Google Maps หรือ Apple Maps ที่ถูกต้อง")
+      : (en ? "Type the return place and choose it from the list, or paste a Google Maps link. Or untick the box to be collected from the delivery place." : "พิมพ์สถานที่รับคืนแล้วเลือกจากรายการ หรือวางลิงก์ Google Maps หรือเอาติ๊กออกถ้ารับคืนที่เดียวกับที่ส่ง"));
     if(!payResume.active) need("demoTermsOpt", demoProfile.termsAccepted, en ? "Read the Rental Terms to the end and accept them." : "เลื่อนอ่านเงื่อนไขการเช่า จนจบ แล้วติ๊กยอมรับ");
     return problems;
   }
@@ -6333,13 +6469,10 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     const quoteHelp = "";
     const deliveryRows = quote
       ? [
-          row(en ? "Round-trip delivery" : "ค่าจัดส่งไป-กลับ", money(quote.subtotal)),
-          outsideMetroDeliveryNote(quote, en),
-          row(en ? "Vehicle" : "ประเภทรถ", esc(deliveryVehicleLabel(quote, en)), "is-muted"),
-          row(en ? "AJ delivery promotion" : "ส่วนลดค่าจัดส่งจากร้าน", `-${money(quote.discount)}`, "is-discount"),
-          row(en ? "Delivery you pay" : "ค่าจัดส่งที่ต้องชำระ", money(quote.total))
+          ...deliveryOrderRows(quote, en)
         ]
       : [row(en ? "Round-trip delivery" : "ค่าจัดส่งไป-กลับ", esc(demoDeliveryPendingText()), "is-muted"),
+          ...(demoDelivery.status === "needs_return" || demoDelivery.status === "needs_return_pin" ? [`<div class="demo-pin-help"><p>${esc(deliveryQuoteStatusText({settled:true}))}</p><div class="demo-pin-actions"><button class="btn" type="button" data-demo-edit="2">${en ? "Change the return place" : "แก้สถานที่รับคืน"}</button></div></div>`] : []),
           ...(demoDelivery.status === "needs_pin" ? [`<div class="demo-pin-help"><p>${esc(en
             ? "This map link only names a place, so the delivery fee cannot be worked out. In Google Maps, press and hold the exact delivery spot to drop a pin, then share that link — or use your current location."
             : "ลิงก์แผนที่นี้มีแค่ชื่อสถานที่ ระบบจึงคำนวณค่าส่งไม่ได้ ใน Google Maps ให้กดค้างตรงจุดส่งของจนขึ้นหมุด แล้วกดแชร์ลิงก์นั้น หรือใช้ตำแหน่งปัจจุบัน")}</p><div class="demo-pin-actions"><button class="btn" type="button" data-demo-locate>${en ? "📍 Use my current location" : "📍 ใช้ตำแหน่งปัจจุบัน"}</button><button class="btn" type="button" data-demo-edit="2">${en ? "Change map link" : "เปลี่ยนลิงก์แผนที่"}</button></div></div>`] : [])];
@@ -6438,7 +6571,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       <div>
         <section class="demo-order-section">${demoSectionHeadHtml(en ? "Rental item" : "สินค้าที่เช่า", 1)}${demoRentalItemHtml(item, summary)}</section>
         <section class="demo-order-section"><h3>${en ? "Details" : "รายละเอียด"}</h3><div class="demo-order-box"><div class="demo-order-row"><span>${en?"Rental ID":"รหัสการเช่า"}</span><b>${esc(state.calc.rentalCode || "-")}</b></div><div class="demo-order-row"><span>${en?"Rental status":"สถานะการเช่า"}</span><b class="demo-status is-awaiting">${en?"Awaiting payment":"รอชำระเงิน"}</b></div></div></section>
-        <section class="demo-order-section">${demoSectionHeadHtml(en ? "Customer" : "ข้อมูลลูกค้า", 2)}<div class="demo-order-box"><div class="demo-order-row"><span>${en?"Name":"ชื่อ"}</span><b>${esc(demoProfile.fullName)}</b></div>${state.calc.noContract ? "" : `<div class="demo-order-row"><span>${esc(demoIdentityNumberLabel())}</span><b>${esc(demoIdentityDisplay())}</b></div>`}<div class="demo-order-row"><span>${en?"Phone":"เบอร์ติดต่อ"}</span><b>${esc(demoProfile.phone)}</b></div><div class="demo-order-row"><span>${en?"Delivery":"ที่อยู่จัดส่ง"}</span><b>${esc(demoAddressText() || (en ? "Google Maps pin only" : "ใช้หมุด Google Maps"))}</b></div><div class="demo-order-row"><span>${en?"Delivery note":"โน็ตสำหรับจัดส่ง"}</span><b>${esc(demoProfile.deliveryInstructions || "-")}</b></div><div class="demo-order-row"><span>Google Maps</span><b>${demoProfile.mapsPlace ? `${esc(demoProfile.mapsPlace.name || demoProfile.mapsPlace.address)} · ` : ""}<a href="${esc(safeHref(demoProfile.maps))}" target="_blank" rel="noopener">${en?"Open map":"เปิดแผนที่"}</a></b></div></div></section>
+        <section class="demo-order-section">${demoSectionHeadHtml(en ? "Customer" : "ข้อมูลลูกค้า", 2)}<div class="demo-order-box"><div class="demo-order-row"><span>${en?"Name":"ชื่อ"}</span><b>${esc(demoProfile.fullName)}</b></div>${state.calc.noContract ? "" : `<div class="demo-order-row"><span>${esc(demoIdentityNumberLabel())}</span><b>${esc(demoIdentityDisplay())}</b></div>`}<div class="demo-order-row"><span>${en?"Phone":"เบอร์ติดต่อ"}</span><b>${esc(demoProfile.phone)}</b></div><div class="demo-order-row"><span>${en?"Delivery":"ที่อยู่จัดส่ง"}</span><b>${esc(demoAddressText() || (en ? "Google Maps pin only" : "ใช้หมุด Google Maps"))}</b></div>${demoReturnSeparate() && !demoReturnMissing() ? `<div class="demo-order-row"><span>${en?"Return place":"สถานที่รับคืน"}</span><b><a href="${esc(safeHref(demoProfile.returnMaps))}" target="_blank" rel="noopener">${esc(demoReturnPlaceFields().returnAddress)}</a></b></div>` : ""}<div class="demo-order-row"><span>${en?"Delivery note":"โน็ตสำหรับจัดส่ง"}</span><b>${esc(demoProfile.deliveryInstructions || "-")}</b></div><div class="demo-order-row"><span>Google Maps</span><b>${demoProfile.mapsPlace ? `${esc(demoProfile.mapsPlace.name || demoProfile.mapsPlace.address)} · ` : ""}<a href="${esc(safeHref(demoProfile.maps))}" target="_blank" rel="noopener">${en?"Open map":"เปิดแผนที่"}</a></b></div></div></section>
         <section class="demo-order-section">${demoSectionHeadHtml(en ? "Rental period" : "ช่วงเวลา", "dates")}<div class="demo-order-box"><div class="demo-order-row"><span>${en?"Duration":"ระยะเวลา"}</span><b>${summary.days} ${en?"days":"วัน"}</b></div><div class="demo-order-row"><span>${en?"Dates":"วันที่เช่า"}</span><b>${displayDate(state.calc.start)} – ${displayDate(state.calc.end)}</b></div></div></section>
       </div>
       <div>
@@ -9797,6 +9930,9 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       promotionDiscount: s.afterWorkDisc || 0,
       deliveryFee: s.delivery,
       maps: UNIFIED_FLOW_DEMO ? demoProfile.maps : (state.calc.maps || ""),
+      // Sent empty on the payment page when it is the same place, so a place
+      // chosen earlier is taken off the rental.
+      ...(UNIFIED_FLOW_DEMO && (payResume.active || demoReturnPlaceFields().returnMaps) ? demoReturnPlaceFields() : {}),
       games: hasGameCatalog ? (state.calc.games || []).map(g => g.name || g.title || g.id) : [],
       gameIds: hasGameCatalog ? (state.calc.games || []).map(g => g.id).filter(Boolean) : [],
       later: hasGameCatalog && !!state.calc.later,
@@ -9824,7 +9960,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       // discount, and what the customer pays, for the shop's booking and card.
       // True when the renter goes ahead without a live delivery price.
       deliveryPending: deliveryFeePending(),
-      deliveryQuote: demoDelivery.status === "ready" && demoDelivery.quote ? {subtotal:Number(demoDelivery.quote.subtotal) || 0, discount:Number(demoDelivery.quote.discount) || 0, total:Number(demoDelivery.quote.total) || 0, serviceType:String(demoDelivery.quote.serviceType || ""), returnServiceType:String(demoDelivery.quote.returnServiceType || ""), outsideBangkokMetro:demoDelivery.quote.outsideBangkokMetro === true, quotationId:String(demoDelivery.quote.outbound?.quotationId || ""), seal:String(demoDelivery.quote.seal || "")} : null,
+      deliveryQuote: demoDelivery.status === "ready" && demoDelivery.quote ? {subtotal:Number(demoDelivery.quote.subtotal) || 0, ...(Number(demoDelivery.quote.returnAmount) > 0 ? {outboundAmount:Number(demoDelivery.quote.outboundAmount) || 0, returnAmount:Number(demoDelivery.quote.returnAmount)} : {}), discount:Number(demoDelivery.quote.discount) || 0, total:Number(demoDelivery.quote.total) || 0, serviceType:String(demoDelivery.quote.serviceType || ""), returnServiceType:String(demoDelivery.quote.returnServiceType || ""), outsideBangkokMetro:demoDelivery.quote.outsideBangkokMetro === true, quotationId:String(demoDelivery.quote.outbound?.quotationId || ""), seal:String(demoDelivery.quote.seal || "")} : null,
       paymentLink: generatedPaymentLink(s, code),
       paymentLinkLabel: paymentLinkLabel(),
       paymentBankAccount: CONFIG.reservationBankAccount,
@@ -11563,6 +11699,10 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       maps:String(rental.maps || ""),
       mapsText:String(rental.maps || ""),
       mapsPlace:null,
+      returnDifferent:!!rental.returnPlace,
+      returnMaps:String(rental.returnPlace?.maps || ""),
+      returnMapsText:String(rental.returnPlace?.address || rental.returnPlace?.maps || ""),
+      returnMapsPlace:null,
       identityNumber:"",
       identityType:String(rental.identityType || ""),
       identityExpiry:String(rental.identityExpiry || ""),
@@ -11922,13 +12062,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     const discounts = r.costs.filter(c => c.discount).map(c => row(c.label, esc(c.value), "is-discount"));
     const deposits = r.costs.filter(isDeposit).map(c => row(en ? "Security deposit (refunded)" : "ค่าประกัน (คืนเมื่อคืนเครื่อง)", esc(c.value), "is-deposit"));
     const deliveryRows = quote
-      ? [...(quote.returnAmount > 0
-           ? [row(en ? "Delivery to you" : "ค่าส่งไป", money(quote.outboundAmount)), row(en ? "Collection on return" : "ค่ารับคืน", money(quote.returnAmount))]
-           : [row(en ? "Round-trip delivery" : "ค่าจัดส่งไป-กลับ", money(quote.subtotal))]),
-         outsideMetroDeliveryNote(quote, en),
-         ...(quote.serviceType ? [row(en ? "Vehicle" : "ประเภทรถ", esc(deliveryVehicleLabel(quote, en)), "is-muted")] : []),
-         ...(quote.discount ? [row(en ? "AJ delivery promotion" : "ส่วนลดค่าจัดส่งจากร้าน", `-${money(quote.discount)}`, "is-discount")] : []),
-         row(en ? "Delivery you pay" : "ค่าจัดส่งที่ต้องชำระ", money(quote.total))]
+      ? deliveryOrderRows(quote, en)
       : deliveryRow ? [row(en ? "Round-trip delivery" : "ค่าจัดส่งไป-กลับ", esc(deliveryRow.value))] : [];
     const resumeRenewal = r.noContract && r.identityUpgrade?.renewal ? r.identityUpgrade.renewal : null;
     const resumeCanVerify = !!(r.noContract && !r.paid && r.identityUpgrade?.url && Number(r.identityUpgrade.standardDeposit) > 0);
@@ -15044,8 +15178,8 @@ We apologize for the inconvenience and hope everyone stays safe.`
         return;
       }
       if(!event.target.closest("#siteMenu")) toggleSiteMenu(false);
-      if(event.target.closest("[data-demo-locate]")){ useDemoCurrentLocation(); return; }
-      if(event.target.closest("[data-demo-pin-map]")){ pinDemoOnMap(); return; }
+      if(event.target.closest("[data-demo-locate]")){ useDemoCurrentLocation(event.target.closest("[data-demo-locate]").dataset.demoLocate); return; }
+      if(event.target.closest("[data-demo-pin-map]")){ pinDemoOnMap(event.target.closest("[data-demo-pin-map]").dataset.demoPinMap); return; }
       const infoPage = event.target.closest("[data-info-page]");
       if(infoPage){ toggleSiteMenu(false); openInfoModal(infoPage.dataset.infoPage); return; }
       const menuAction = event.target.closest("[data-menu-action]");
@@ -15308,7 +15442,7 @@ We apologize for the inconvenience and hope everyone stays safe.`
         // included — to the rental steps, with the calendar of that device
         // open, ready to check the queue.
         const pickedConsole = consoleById(String(event.data.consoleId || ""));
-        adoptQuoteMapsLink(event.data.mapsUrl, event.data.place);
+        adoptQuoteMapsLink(event.data.mapsUrl, event.data.place, {link:event.data.returnMapsUrl, place:event.data.returnPlace});
         closeQuotePopup();
         if(byId("allConsolesModal")?.classList.contains("open")) closeAllConsoles();
         if(pickedConsole && isConsoleSelectable(pickedConsole)){
@@ -15588,6 +15722,7 @@ We apologize for the inconvenience and hope everyone stays safe.`
     document.addEventListener("change", event => {
       if(demoEditStep && event.target.closest?.("#demoEditBody")) window.setTimeout(updateDemoEditMissing, 0);
       if(!UNIFIED_FLOW_DEMO) return;
+      if(event.target.id === "demoReturnDifferent"){ setDemoReturnDifferent(event.target.checked); return; }
       if(event.target.id === "demoTermsOpt"){ demoProfile.termsAccepted = event.target.checked; demoProfile.termsAcceptedVersion = event.target.checked ? RENTAL_TERMS_VERSION : ""; syncDemoNoContractAcceptance(); clearDemoFieldError("demoTermsOpt"); saveDemoProfile(); saveLocal(); renderStepActions(); }
       if(event.target.id === "demoEmail") showDemoEmailError();
       if(event.target.id === "demoCustomerName") showDemoContactFieldError("demoCustomerName", tr("legalNameScriptError"));
@@ -16363,7 +16498,7 @@ We apologize for the inconvenience and hope everyone stays safe.`
         return;
       }
       // From the standalone calculator: ?maps= carries the place it priced.
-      if(new URLSearchParams(location.search).get("utm_source") === "quick_quote") adoptQuoteMapsLink(new URLSearchParams(location.search).get("maps"));
+      if(new URLSearchParams(location.search).get("utm_source") === "quick_quote") adoptQuoteMapsLink(new URLSearchParams(location.search).get("maps"), null, {link:new URLSearchParams(location.search).get("returnMaps")});
       void refreshIdentityDraft();
       demoProfile.fullName = String(state.calc.demoCustomerName || demoProfile.fullName || "");
       demoProfile.phone = String(state.calc.demoCustomerPhone || demoProfile.phone || "");

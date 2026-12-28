@@ -104,7 +104,7 @@ test('"ตรวจสอบข้อมูล" goes to the field: the right ste
   assert.match(focus, /goCalcStep\(Number\(pane\.id\.slice\(4\)\), \{scrollTabs:true\}\);/, 'a field on another step opens that step');
   assert.match(fn('showDemoProgressProblem'), /progressProblemFocus = \{step, field\};/);
   assert.match(source, /if\(event\.target\.closest\("\[data-progress-problem-close\]"\)\)\{ closeModal\(\); focusProgressProblem\(\); return; \}/);
-  assert.match(fn('showDeliveryQuoteProblem'), /progressProblemFocus = \{step:2, field:"demoMaps"\};/);
+  assert.match(fn('showDeliveryQuoteProblem'), /progressProblemFocus = \{step:2, field:\["needs_return", "needs_return_pin"\]\.includes\(demoDelivery\.status\) \? "demoReturnMaps" : "demoMaps"\};/);
   // Every caller that knows its field passes it.
   assert.equal(source.match(/showDemoProgressProblem\(tr\("contactLineRequired"\), 2, \{field:"lineConnectBtn"\}\);/g).length, 4);
   assert.doesNotMatch(source, /showDemoProgressProblem\(tr\("contactLineRequired"\), 2\);/);

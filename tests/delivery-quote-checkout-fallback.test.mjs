@@ -22,7 +22,7 @@ test('a successful quote response without a price remains unavailable for retry'
     trackAnalytics(){}, queueConsolePendingUpsert:async()=>{}, maybeSendPayLaterEmail(){},
     setTimeout:(callback)=>{callback(); return 1;}, console:{warn(){}},
   });
-  vm.runInContext(fn('fetchDemoDeliveryQuote', true) + fn('deliveryQuoteFallback'), ctx);
+  vm.runInContext('var demoReturnMissing = () => false, demoReturnPlaceFields = () => ({returnMaps:"", returnAddress:""});' + fn('fetchDemoDeliveryQuote', true) + fn('deliveryQuoteFallback'), ctx);
   await ctx.fetchDemoDeliveryQuote();
   assert.equal(demoDelivery.status, 'unavailable');
   assert.equal(ctx.deliveryQuoteFallback(), true);
@@ -44,7 +44,7 @@ test('a quote for an old delivery pin cannot replace or save the new pin quote',
     trackAnalytics(){}, queueConsolePendingUpsert:async()=>{}, maybeSendPayLaterEmail(){},
     setTimeout, clearTimeout, console:{warn(){}},
   });
-  vm.runInContext(fn('fetchDemoDeliveryQuote', true) + fn('deliveryQuoteFallback'), ctx);
+  vm.runInContext('var demoReturnMissing = () => false, demoReturnPlaceFields = () => ({returnMaps:"", returnAddress:""});' + fn('fetchDemoDeliveryQuote', true) + fn('deliveryQuoteFallback'), ctx);
   const pending = ctx.fetchDemoDeliveryQuote();
   demoProfile.maps = 'pin-b';
   finishFirst({ok:true, json:async()=>({ok:true, quote:{subtotal:999,total:999}})});

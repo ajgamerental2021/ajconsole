@@ -26,14 +26,14 @@ const html = (lang, r) => {
     payResumeContext: () => ({ item: null }), consoleDetails: () => [], getConsoleImage: () => '', ownImage: (v) => v,
     demoRentalItemColumnsHtml: () => '', individualRateNoticeHtml: () => '', gameChangeNoticeHtml: () => '',
   });
-  vm.runInContext(['outsideMetroDeliveryNote', 'deliveryVehicleLabel', 'payResumeSectionHeadHtml', 'payResumeHtml'].map(fn).join('\n') + ';this.out = payResumeHtml();', ctx);
+  vm.runInContext(['outsideMetroDeliveryNote', 'deliveryVehicleLabel', 'deliveryFareRows', 'deliveryOrderRows', 'payResumeSectionHeadHtml', 'payResumeHtml'].map(fn).join('\n') + ';this.out = payResumeHtml();', ctx);
   return ctx.out;
 };
 
 test('every device, both places and both fares are shown, in Thai and English', () => {
   const th = html('th', rental());
   assert.equal(th.match(/<div><b>\+ /g).length, 2);
-  for (const words of ['+ PS5 Pro', 'สถานที่รับคืน', 'https://maps.example/b', 'ค่าส่งไป</span><b>฿400', 'ค่ารับคืน</span><b>฿520', '-฿100', 'ค่าจัดส่งที่ต้องชำระ</span><b>฿820', 'รถยนต์']) {
+  for (const words of ['+ PS5 Pro', 'สถานที่รับคืน', 'https://maps.example/b', 'ค่าส่งไป</span><b>฿400', 'ค่ารับคืน</span><b>฿520', '-฿100', 'รวมค่าจัดส่งทั้งหมด</span><b>฿820', 'รถยนต์']) {
     assert.ok(th.includes(words), words);
   }
   assert.ok(th.includes('Lobby &lt;b>'), 'the place is escaped');

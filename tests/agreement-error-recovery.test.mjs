@@ -14,8 +14,8 @@ function extract(name){
   return html.slice(start, end + 4);
 }
 
-function problemFor(error, lang = 'th', type = 'thai_id'){
-  const context = { state:{ lang }, demoIdentityType:() => type };
+function problemFor(error, lang = 'th', type = 'thai_id', separate = false){
+  const context = { state:{ lang }, demoIdentityType:() => type, demoReturnSeparate:() => separate };
   vm.runInNewContext(`${extract('demoAgreementProblem')}; this.run = demoAgreementProblem;`, context);
   return context.run(error);
 }
@@ -26,6 +26,7 @@ test('each refused field sends the renter to the step that holds it, in Thai and
   assert.match(problemFor(refused(['idNumber']), 'en', 'passport').message, /^Please enter your passport number again/);
   assert.equal(problemFor(refused(['phone'])).field, 'demoCustomerPhone');
   assert.equal(problemFor(refused(['address', 'pickupLocation', 'returnLocation'])).field, 'demoMaps');
+  assert.equal(problemFor(refused(['returnLocation']), 'th', 'thai_id', true).field, 'demoReturnMaps');
   assert.equal(problemFor(refused(['deviceId'])).step, 1);
   assert.equal(problemFor(refused(['refundAccountNumber'])).step, 2);
   assert.equal(problemFor(refused(['wiseEmail']), 'en').message, 'Please check the refund account details.');

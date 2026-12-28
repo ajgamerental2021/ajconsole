@@ -19,7 +19,8 @@ test('one place box for the calculator and booking step 2', () => {
   assert.match(html, /<script src="assets\/place-search\.js\?v=([\w-]+)"><\/script>/);
   assert.equal(quote.match(/place-search\.js\?v=([\w-]+)/)[1], html.match(/place-search\.js\?v=([\w-]+)/)[1], 'both pages load the same version');
   assert.match(quote, /AJPlaceSearch\.create\(\{\n    input: '#maps',/);
-  assert.match(html, /window\.AJPlaceSearch\.create\(\{\n        input:"#demoMaps",/);
+  assert.match(html, /window\.AJPlaceSearch\.create\(\{\n        input:`#\$\{demoPlaceBox\(key\)\.input\}`,\n        leg:key,/);
+  assert.match(html, /delivery:\{input:"demoMaps", found:"demoMapsFound", link:"maps", text:"mapsText", place:"mapsPlace", isReturn:false\}/);
 });
 
 test('the box waits for the customer to finish typing, and never asks per keystroke', () => {
@@ -62,18 +63,18 @@ test('a place reads as its name and address, without saying the name twice', () 
 
 test('step 2: typed text counts once a place is chosen; a link counts at once; the place shows in green', () => {
   assert.match(html, /mapsText:"", mapsPlace:null,/);
-  assert.match(html, /"maps","mapsText","mapsPlace","termsAccepted"/);
-  assert.match(html, /demoProfile\.maps = window\.AJPlaceSearch\?\.isLink\(value\) \? value\.trim\(\) : "";/);
-  assert.match(html, /function onDemoPlaceChosen\(place\)\{\n    const link = String\(place\?\.link \|\| place\?\.pin \|\| ""\)\.trim\(\);/);
+  assert.match(html, /"maps","mapsText","mapsPlace","returnDifferent","returnMaps","returnMapsText","returnMapsPlace","termsAccepted"/);
+  assert.match(html, /setDemoPlace\(box, \{link:window\.AJPlaceSearch\?\.isLink\(value\) \? value\.trim\(\) : "", text:value, place:null\}\);/);
+  assert.match(html, /function onDemoPlaceChosen\(place, box\)\{\n    const link = String\(place\?\.link \|\| place\?\.pin \|\| ""\)\.trim\(\);/);
   assert.match(html, /if\(state\.calc\.demoOrderOpen\) renderDemoOrderPage\(\);\n  \}\n  \/\/ After step 2 is drawn/);
   assert.match(html, /value="\$\{esc\(demoMapsBoxText\(\)\)\}" placeholder="\$\{en \? "Type a place or address, or paste a Google Maps link" : "พิมพ์ชื่อสถานที่ \/ ที่อยู่ หรือวางลิงก์ Google Maps"\}">\$\{demoMapsFoundHtml\(\)\}/);
-  assert.match(html, /<p class="hint demo-maps-found" id="demoMapsFound"\$\{text \? "" : " hidden"\}><a id="demoMapsFoundLink" href="\$\{esc\(text \? safeHref\(demoProfile\.maps\) : "#"\)\}" target="_blank" rel="noopener">/);
+  assert.match(html, /<p class="hint demo-maps-found" id="\$\{found\}"\$\{text \? "" : " hidden"\}><a id="\$\{found\}Link" href="\$\{esc\(text \? safeHref\(demoProfile\[link\]\) : "#"\)\}" target="_blank" rel="noopener">/);
   assert.match(html, /📍 ส่งไปที่: \$\{label\} \(กดเพื่อเปิดดูใน Google Maps\)/);
   assert.match(html, /📍 Delivering to: \$\{label\} \(tap to open in Google Maps\)/);
   assert.match(html, /"เลือกสถานที่ส่งจากรายการ หรือวางลิงก์ Google Maps หรือ Apple Maps ที่ถูกต้อง"/);
   assert.doesNotMatch(html, /demoMaps:"maps"/, 'the box is the place search\'s, not a plain text field');
   // A saved link, the calculator's link or "my location" is looked up once, quietly.
-  assert.match(html, /demoMapsLookedUp !== demoProfile\.maps\)\{\n      demoMapsLookedUp = demoProfile\.maps;\n      search\.lookup\(\{force:true, quiet:true\}\);/);
+  assert.match(html, /demoMapsLookedUp\[fields\.input\] !== demoProfile\[fields\.link\]\)\{\n      demoMapsLookedUp\[fields\.input\] = demoProfile\[fields\.link\];\n      search\.lookup\(\{force:true, quiet:true\}\);/);
   assert.match(html, /demoProfile\.mapsPlace = demoMapsPlace\(demoProfile\.mapsPlace\);/);
 });
 
@@ -113,10 +114,11 @@ test('a pin from the map or the phone: the map needs no permission and opens whe
   assert.match(widget, /if \(!inThailand\(at\.lat, at\.lng\)\) return say\(t\('mapOutside'\)\);/);
   // Both pages offer it.
   assert.match(quote, /<button class="chip locate" id="pinMap" type="button" data-t="pinMap"><\/button>/);
-  assert.match(quote, /placeSearch\.pickOnMap\(\)\.then\(function \(at\) \{ if \(at\) placeSearch\.usePin\(at\); \}\);/);
+  assert.match(quote, /search\.pickOnMap\(\)\.then\(function \(at\) \{ if \(at\) search\.usePin\(at\); \}\);/);
+  assert.match(quote, /wirePinButtons\('locate', 'pinMap', placeSearch\);\n  wirePinButtons\('locateReturn', 'pinMapReturn', returnSearch\);/);
   assert.match(html, /data-demo-pin-map>\$\{en \? "🗺️ Pin it on a map" : "🗺️ ปักหมุดบนแผนที่"\}<\/button><\/div>/);
-  assert.match(html, /if\(event\.target\.closest\("\[data-demo-pin-map\]"\)\)\{ pinDemoOnMap\(\); return; \}/);
-  assert.match(html, /search\.locate\(\)\.then\(useDemoPin\);/);
+  assert.match(html, /if\(event\.target\.closest\("\[data-demo-pin-map\]"\)\)\{ pinDemoOnMap\(event\.target\.closest\("\[data-demo-pin-map\]"\)\.dataset\.demoPinMap\); return; \}/);
+  assert.match(html, /search\.locate\(\)\.then\(at => useDemoPin\(at, box\)\);/);
 });
 
 test('the map is Google Maps with the Bot\'s browser key, OpenStreetMap without it or when Google refuses', () => {
@@ -172,8 +174,8 @@ test('a chosen place follows a language switch: the green line at once, its name
   assert.match(widget, /relabel: function \(place\) \{/);
   assert.match(widget, /body: JSON\.stringify\(\{ q: place\.link \|\| place\.pin, lang: lang \}\)/);
   assert.match(quote, /render\(\);\n    relabelChosenPlace\(\);\n  \}/);
-  assert.match(quote, /placeSearch\.relabel\(before\)\.then/);
-  assert.match(html, /if\(place && place\.lang && place\.lang !== state\.lang\)\{\n      search\.relabel\(\{\.\.\.place, link: place\.link \|\| demoProfile\.maps\}\)/);
+  assert.match(quote, /search\.relabel\(before\)\.then/);
+  assert.match(html, /if\(place && place\.lang && place\.lang !== state\.lang\)\{\n      search\.relabel\(\{\.\.\.place, link: place\.link \|\| demoProfile\[fields\.link\]\}\)/);
   assert.match(html, /return name \|\| address \? \{name, address, lat, lng, lang, link\} : null;/);
 });
 
