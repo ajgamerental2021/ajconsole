@@ -1019,6 +1019,8 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   };
   const tr = key => key === "beforeRentNoteContract" ? pricingExplanation(state.lang) : key === "noContractHelp" ? `${state.lang === "en" ? "You must still read and accept the Rental Terms. " : "ยังต้องอ่านและยอมรับเงื่อนไขการเช่า "}${pricingExplanation(state.lang)}` : key === "cash" ? I18N[state.lang].cash.replace("{reservation}", money(reservationAmount(state.lang))) : (I18N[state.lang] && I18N[state.lang][key]) || key;
   const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  // "(before delivery)" moves to the next line as a whole, and only when it does not fit.
+  const sendLaterHtml = () => esc(tr("sendLater")).replace(/ (\([^)]*\))$/, ' <span style="display:inline-block">$1</span>');
   const individualRateNoticeHtml = () => `<div class="individual-rate-notice" role="note">${esc(tr("individualRateBefore"))}<a href="https://lin.ee/VLB7CBe" target="_blank" rel="noopener noreferrer">@ajgame</a>${esc(tr("individualRateAfter"))}</div>`;
   const safeHref = (value, fallback="#") => {
     const raw = String(value || "").trim();
@@ -7047,7 +7049,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     const gameImage = game => game.imgUrl || (Array.isArray(catalogGames) ? catalogGames.find(item => String(item.id) === String(game.id))?.imgUrl : "") || "";
     byId("gamePickBox").innerHTML = `
       <button class="btn primary" id="openGamePicker" type="button">${tr("pickGames")}</button>
-      <label class="option-row" style="margin-top:12px"><input type="checkbox" id="laterOpt" ${state.calc.later?"checked":""}><div><b>${tr("sendLater")}</b></div></label>
+      <label class="option-row" style="margin-top:12px"><input type="checkbox" id="laterOpt" ${state.calc.later?"checked":""}><div><b>${sendLaterHtml()}</b></div></label>
       ${list.length ? `<div class="faq-list" style="margin-top:12px">${list.map((g,i) => `<div class="faq-item"><div class="faq-q selected-game-name"><span>${i+1}. ${esc(g.name || g.title || g.id)}</span>${gameImage(g) ? `<img class="selected-game-thumb" src="${esc(gameImage(g))}" alt="" loading="lazy">` : ""}</div><div class="faq-a">${esc(g.platformName || g.platformId || "")}</div></div>`).join("")}</div>` : ""}
       ${list.length ? `<button class="btn danger" id="clearGames" type="button" style="margin-top:12px">${tr("clearGames")}</button>` : ""}`;
   }
@@ -7585,7 +7587,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       ...(summary.bgSubtotal ? [{label:tr("boardGameRental"), value:money(summary.bgSubtotal)}] : []),
       ...(summary.bgItems?.length ? [{label:tr("boardGameList"), value:numberedSummaryList(summary.bgItems.map(bgName)), html:true}] : []),
       ...(hasGameCatalog && state.calc.games?.length ? [{label:state.lang==="en"?"Games":"เกม", value:numberedSummaryList(state.calc.games.map(g => g.name || g.title || g.id)), html:true}] : []),
-      ...(hasGameCatalog && state.calc.later ? [{label:state.lang==="en"?"Game list":"รายชื่อเกม", value:tr("sendLater")}] : []),
+      ...(hasGameCatalog && state.calc.later ? [{label:state.lang==="en"?"Game list":"รายชื่อเกม", value:sendLaterHtml(), html:true}] : []),
       ...(summary.afterWorkDisc ? [{label:afterWorkPromotionLabel(summary.afterWorkPrice,summary.promotionName), value:`-${money(summary.afterWorkDisc)}`, cls:"discount"}] : []),
       ...(summary.promoDisc ? [{label:tr("consoleDiscount"), value:`-${money(summary.promoDisc)}`, cls:"discount"}] : []),
       ...(summary.vipRentalDisc ? [{label:state.lang==="en" ? "VIP rental rate discount" : "ส่วนลดราคาเช่า VIP", value:`-${money(summary.vipRentalDisc)}`, cls:"discount"}] : []),
