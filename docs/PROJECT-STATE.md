@@ -1,3 +1,7 @@
+## PLANNED, not built: a separate return place on the booking page and calculator
+
+28/12/2026: plan and ready prompt in the Bot repo, `docs/SEPARATE-RETURN-PLACE-PLAN.md`; waiting for the owner's go-ahead. Until then do not add another name for it: use `returnMaps`, `returnAddress`, `deliveryQuote.outboundAmount/returnAmount`, and keep one delivery line in `costs`.
+
 ## Rentals AJ arranged: several devices, a return place, a fare each way
 
 28/12/2026: the payment page reads `shopArranged`, `deviceNames`, `returnPlace` and `deliveryQuote.outboundAmount/returnAmount` from the Bot, shows them, and hides the edit buttons (changes go through AJ). Made in the Delivery App's Console Pending; details in its CHANGELOG.
