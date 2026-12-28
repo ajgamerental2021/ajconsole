@@ -1,6 +1,6 @@
 ## PLANNED, not built: a separate return place on the booking page and calculator
 
-28/12/2026 (Claude): separate return place is on the website: a tick and a second place box in the booking page, the payment page edit and `/quote/`. Names: `returnMaps`, `returnAddress`, `deliveryQuote.outboundAmount/returnAmount`; `costs` keeps one delivery line; without the tick nothing changes. Tests: `tests/separate-return-place.test.mjs`. Needs Bot 3e192f1 and Delivery App 82bc364 or later. Plan: Bot repo, `docs/SEPARATE-RETURN-PLACE-PLAN.md` (change after booking is part 4, not open).
+28/12/2026 (Claude): separate return place is on the website: a tick and a second place box in the booking page, the payment page edit and `/quote/`. Names: `returnMaps`, `returnAddress`, `deliveryQuote.outboundAmount/returnAmount`; `costs` keeps one delivery line; without the tick nothing changes. Tests: `tests/separate-return-place.test.mjs`. Needs Bot 3e192f1 and Delivery App 82bc364 or later. Plan: Bot repo, `docs/SEPARATE-RETURN-PLACE-PLAN.md` (change after booking is part 4: built in the Delivery App, switched off; details in its CHANGELOG).
 
 ## Rentals AJ arranged: several devices, a return place, a fare each way
 
