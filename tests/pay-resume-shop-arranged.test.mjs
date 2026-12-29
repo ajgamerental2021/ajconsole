@@ -58,3 +58,38 @@ test('no edit buttons on it; an ordinary rental keeps them and its one fare', ()
 test('a start gone by is moved by AJ, not on this page', () => {
   assert.match(fn('showStartPassedPopup'), /kind === "resume" && payResume\.rental\?\.shopArranged/);
 });
+
+// 29/12/2026: Pay asks the server, which counts every device; when one is taken
+// the page says so at once and sends the renter to the chat (TH/EN).
+const popup = (lang, over = {}, message = '', options) => {
+  const shown = {};
+  const ctx = vm.createContext({
+    state: { lang }, payResume: { rental: { rentalCode: 'AJ-1', paid: false, shopArranged: true, ...over }, editorReady: true },
+    esc: (v) => String(v ?? ''), renderPayResume: () => {}, CONFIG: { lineOaMessageUrl: 'https://line.test/' },
+    whatsappShareUrl: (text) => `https://wa.test/?text=${encodeURIComponent(text)}`, showModal: (title, body) => Object.assign(shown, { title, body }),
+  });
+  vm.runInContext(`${fn('showPayResumeQueuePopup')};showPayResumeQueuePopup(${JSON.stringify(message)}, ${JSON.stringify(options)});this.blocked = payResume.queueBlocked;`, ctx);
+  return { ...shown, blocked: ctx.blocked };
+};
+
+test('a taken device is said plainly, with the chat button, in both languages', () => {
+  const th = popup('th');
+  assert.ok(th.body.includes('<b>คิวเครื่องไม่ว่าง รบกวนติดต่อร้านทางแชทครับ</b>') && th.body.includes('ยังไม่มีการตัดเงิน'));
+  assert.ok(th.body.includes('https://line.test/?') && decodeURIComponent(th.body).includes('รายการ AJ-1') && !th.body.includes('wa.test'));
+  assert.ok(!th.body.includes('data-pay-resume-new-dates'), 'the shop changes what it arranged');
+  assert.equal(th.blocked, 'คิวเครื่องไม่ว่าง รบกวนติดต่อร้านทางแชทครับ');
+  const en = popup('en', { shopArranged: false }, 'PS5 is fully booked.');
+  assert.ok(en.body.includes('<b>These devices are no longer available for your dates. Please contact the shop via chat.</b></p><p>PS5 is fully booked.</p>'));
+  assert.ok(en.body.includes('wa.test') && en.body.includes('data-pay-resume-new-dates'));
+  const special = popup('th', {}, 'ลิงก์เรทพิเศษหมดอายุ', { queueFull: false });
+  assert.ok(special.body.includes('<b>ลิงก์เรทพิเศษหมดอายุ</b>') && !special.body.includes('คิวเครื่องไม่ว่าง รบกวน'));
+});
+
+test('a rental from the shop’s card leaves the queue and dates to the server', () => {
+  const launch = source.slice(source.indexOf('  async function launchPayResume('), source.indexOf('  async function notifyDemoLine('));
+  assert.match(launch, /if\(!r\.serverQueue && showStartPassedPopup\("resume"/);
+  assert.match(launch, /if\(!r\.specialRate\?\.campaignId && !r\.serverQueue\)\{/);
+  assert.match(launch, /\["queue_full", "device_suspended", "accessories_unavailable"\]\.includes\(error\?\.code\)/);
+  const check = source.slice(source.indexOf('  async function checkPayResumeQueue('), source.indexOf('  async function loadPayResumeContext('));
+  assert.match(check, /if\(r\.serverQueue\) return true;/);
+});

@@ -1,5 +1,7 @@
 ## PLANNED, not built: a separate return place on the booking page and calculator
 
+29/12/2026 (Claude): LINE card pay buttons open `?pay=…&checkout=selected`; the Bot counts every device before it makes a checkout. A rental with `serverQueue` skips the page's own queue check; `queue_full` opens `showPayResumeQueuePopup` ("คิวเครื่องไม่ว่าง รบกวนติดต่อร้านทางแชทครับ").
+
 29/12/2026 (Claude): Rental Terms version 2026-12-29 (Bot `rental-terms-default.js`) adds "Game Save Retention"; the FAQ has the same rule as `GAME_SAVE_FAQ` in `assets/home/core.js`, right after "Can I update my game list?". Change both together.
 
 29/12/2026 (Claude): full recheck. English pages: tab titles, game ID page titles/notes and day counts read in English (`localizeGameText`, `dayCountEn`); rebuild the Switch page with `scripts/build-switch-id-page.mjs` after changing the PS5 one

@@ -49,9 +49,9 @@ test('Pay on the booking page shows it and goes back to the dates; the payment l
   // Back to step 1 with the start date framed and the calendar open (26/11/2026).
   assert.match(html, /if\(event\.target\.closest\("\[data-queue-back-to-dates\]"\)\)\{ closeModal\(\); focusProgressProblem\(\{step:1, field:"startDate"\}\); return; \}/);
   assert.match(html, /if\(focus\.step && focus\.step !== state\.calc\.step\) goCalcStep\(focus\.step, \{scrollTabs:true\}\);/);
-  const popup = slice('function showPayResumeQueuePopup(message){', 'async function checkPayResumeQueue(');
+  const popup = slice('function showPayResumeQueuePopup(', 'async function checkPayResumeQueue(');
   assert.match(popup, /data-pay-resume-new-dates/);
-  assert.match(popup, /เลือกวันเช่าใหม่ได้เองเลย แล้วชำระเงินต่อได้ทันที/);
-  assert.match(popup, /Choose new dates below and pay for them straight away/);
+  assert.match(popup, /ยังไม่มีการตัดเงิน หรือเลือกวันเช่าใหม่ได้เองเลย แล้วชำระเงินต่อได้ทันที/);
+  assert.match(popup, /You can also choose new dates below and pay for them straight away/);
   assert.match(html, /if\(event\.target\.closest\("\[data-pay-resume-new-dates\]"\)\)\{ closeModal\(\); openCalendar\("start", \{fromOrder:true\}\); return; \}/);
 });

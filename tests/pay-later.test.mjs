@@ -38,8 +38,8 @@ test('opening the payment link checks the queue at once and says so in a pop-up'
   const check = html.slice(html.indexOf('async function checkPayResumeQueue('), html.indexOf('function payResumeContext('));
   assert.match(check, /evaluateAvailability\(ctx\)/);
   assert.match(check, /if\(popup\) showPayResumeQueuePopup\(message\)/);
-  assert.match(html, /คิวช่วงนี้ไม่ว่างแล้ว/);
-  assert.match(html, /These dates are no longer available/);
+  assert.match(html, /คิวเครื่องไม่ว่าง รบกวนติดต่อร้านทางแชทครับ/);
+  assert.match(html, /These devices are no longer available for your dates\. Please contact the shop via chat\./);
   assert.match(html, /showPayResumeQueuePopup\(error\.message\)/);
   assert.match(html, /id="payResumePay" type="button" \$\{payResume\.queueBlocked \? "disabled" : ""\}/);
 });

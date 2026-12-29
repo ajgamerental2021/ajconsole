@@ -38,7 +38,7 @@ test('a start day already over, before today\'s cutoff: today; the server\'s lat
 });
 
 test('both Pay buttons ask first; the shift re-checks the queue and saves before paying (TH/EN)', () => {
-  assert.match(source, /if\(showStartPassedPopup\("resume", payResumeContext\(r\)\.ctx\)\) return;/);
+  assert.match(source, /if\(!r\.serverQueue && showStartPassedPopup\("resume", payResumeContext\(r\)\.ctx\)\) return;/);
   assert.match(source, /if\(showStartPassedPopup\("order", calcRentalContext\(\)\)\) return;\n    showDemoBusy\(/);
   assert.match(source, /if\(error\?\.code === "start_date_passed"\)\{\n        if\(showStartPassedPopup\("resume", payResumeContext\(r\)\.ctx, error\.result\?\.earliestStart\)\) return;/);
   assert.match(source, /if\(!gate\.pass && gate\.mode === "cutoff"\) return true;/, 'opening the page is not a "queue full"');

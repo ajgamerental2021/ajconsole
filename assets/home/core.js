@@ -11844,25 +11844,36 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   }
   // Opening the link checks the queue at once: dates taken since the rental was
   // saved are said in a pop-up before the renter chooses how to pay.
-  function showPayResumeQueuePopup(message){
+  function showPayResumeQueuePopup(message, {queueFull = true} = {}){
     const en = state.lang === "en";
-    payResume.queueBlocked = message || (en ? "These dates are no longer available." : "คิวช่วงวันที่นี้ไม่ว่างแล้ว");
+    // 29/12/2026: the plain answer first, in the owner's words; then why, and what can be done.
+    const lead = en ? "These devices are no longer available for your dates. Please contact the shop via chat." : "คิวเครื่องไม่ว่าง รบกวนติดต่อร้านทางแชทครับ";
+    // A special-rate link that is used up or closed has its own words, not the queue's.
+    const lines = queueFull ? [lead, message].filter(Boolean) : [message || lead];
+    payResume.queueBlocked = lines.join(" ");
     renderPayResume();
     // 19/11/2026: the customer changes the dates here and pays, rather than
     // being sent to LINE for it.
-    const canChange = payResume.editorReady && !payResume.rental?.paid;
-    showModal(en ? "These dates are no longer available" : "คิวช่วงนี้ไม่ว่างแล้ว",
-      `<p>${esc(payResume.queueBlocked)}</p><p class="hint">${esc(canChange
-        ? (en ? "No money has been taken. Choose new dates below and pay for them straight away." : "ยังไม่มีการตัดเงิน เลือกวันเช่าใหม่ได้เองเลย แล้วชำระเงินต่อได้ทันที")
-        : (en ? "This rental can no longer be paid for these dates. Please message AJ on LINE @ajgame to choose new dates." : "รายการนี้ชำระเงินสำหรับวันที่เดิมไม่ได้แล้ว กรุณาทักร้านทาง LINE @ajgame เพื่อเลือกวันใหม่"))}</p>`
-      + `<div class="queue-retry-actions">${canChange ? `<button class="btn primary" type="button" data-pay-resume-new-dates>${esc(en ? "Choose new dates" : "เลือกวันเช่าใหม่")}</button>` : ""}`
-      + `<a class="btn${canChange ? "" : " primary"}" href="https://line.me/R/ti/p/@ajgame" target="_blank" rel="noopener">${esc(en ? "Message AJ on LINE" : "ทักร้านทาง LINE")}</a></div>`);
+    const canChange = payResume.editorReady && !payResume.rental?.paid && !payResume.rental?.shopArranged;
+    const rentalCode = String(payResume.rental?.rentalCode || payResume.code || "").trim();
+    const chatText = en
+      ? `Hello AJ, the devices for rental ${rentalCode} are no longer available for my dates. Could you help me?`
+      : `สวัสดีครับ รายการ ${rentalCode} ระบบแจ้งว่าคิวเครื่องไม่ว่าง รบกวนช่วยเช็คให้หน่อยครับ`;
+    showModal(!queueFull ? (en ? "Payment not started" : "ยังชำระเงินไม่ได้") : en ? "Not available for these dates" : "คิวเครื่องไม่ว่าง",
+      `<p><b>${esc(lines[0])}</b></p>${lines[1] ? `<p>${esc(lines[1])}</p>` : ""}<p class="hint">${esc(canChange
+        ? (en ? "No money has been taken. You can also choose new dates below and pay for them straight away." : "ยังไม่มีการตัดเงิน หรือเลือกวันเช่าใหม่ได้เองเลย แล้วชำระเงินต่อได้ทันที")
+        : (en ? "No money has been taken." : "ยังไม่มีการตัดเงิน"))} ${esc(en ? `Rental ID: ${rentalCode}` : `รหัสการเช่า: ${rentalCode}`)}</p>`
+      + `<div class="queue-retry-actions">${canChange ? `<button class="btn" type="button" data-pay-resume-new-dates>${esc(en ? "Choose new dates" : "เลือกวันเช่าใหม่")}</button>` : ""}`
+      + (en ? `<a class="btn" href="${esc(whatsappShareUrl(chatText))}" target="_blank" rel="noopener">WhatsApp</a>` : "")
+      + `<a class="btn primary" href="${esc(`${CONFIG.lineOaMessageUrl}?${encodeURIComponent(chatText)}`)}" target="_blank" rel="noopener">${esc(en ? "Chat on LINE" : "ทักแชทร้านทาง LINE")}</a></div>`);
   }
   async function checkPayResumeQueue(requireFresh=false, {popup=true}={}){
     const r = payResume.rental;
     if(!r) return false;
     // The payment API checks and renews the campaign hold for this saved rental.
     if(r.specialRate?.campaignId) return true;
+    // Arranged or sent by the shop: the server counts every device when Pay opens.
+    if(r.serverQueue) return true;
     const {ctx} = await loadPayResumeContext(r);
     if(!ctx.consoleId || !ctx.start || !ctx.end){
       if(requireFresh) toast(state.lang === "en" ? "The rental details could not be checked. Please try again." : "ตรวจสอบข้อมูลการเช่าไม่สำเร็จ กรุณาลองอีกครั้ง", 4500);
@@ -11953,6 +11964,8 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       case "booking_hold_invalid":
       case "booking_availability_refresh_failed":
       case "queue_check_failed":
+      case "bundle_queue_unavailable":
+      case "accessories_unavailable_to_check":
         return t("เช็คคิวไม่สำเร็จ กรุณาลองอีกครั้ง", "The queue could not be checked. Please try again.");
       case "network":
         return t("การเชื่อมต่ออินเทอร์เน็ตไม่เสถียร กรุณาลองอีกครั้ง", "The connection dropped. Please try again.");
@@ -12153,9 +12166,9 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
           ${paidRows.length ? `<div class="demo-total-group">${paidRows.join("")}</div>` : ""}
         </div></section>
         ${individualRateNoticeHtml()}
-        ${canPay ? `<section class="demo-order-section" id="payResumePayment"><h3>${en ? "Choose payment method" : "เลือกช่องทางชำระเงิน"}</h3>${paymentPickerHtml({selected:payResume.method, amountHtml:payResumeAmountHtml, choiceAttr:"data-pay-resume-choice", inputName:"payResumeChoice", allowWise:en && !!r.plan?.methods?.wise, deliveryReady:true,reservation:r.plan?.methods?.cash?.payNow})}<div class="demo-payment-launch">${payResume.queueBlocked ? `<p class="field-error" role="alert">${esc(payResume.queueBlocked)} ${esc(payResume.editorReady && !r.shopArranged
-  ? (en ? "Use Edit details under Rental period to choose new dates." : "กด \"แก้ไขข้อมูล\" ที่หัวข้อช่วงเวลาเพื่อเลือกวันเช่าใหม่")
-  : (en ? "Please message AJ on LINE @ajgame." : "กรุณาทักร้านทาง LINE @ajgame"))}</p>` : ""}<button class="btn primary demo-pay-btn" id="payResumePay" type="button" ${payResume.queueBlocked ? "disabled" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5" fill="currentColor"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>${en ? "Pay now" : "ชำระเงิน"}</span></button></div></section>`
+        ${canPay ? `<section class="demo-order-section" id="payResumePayment"><h3>${en ? "Choose payment method" : "เลือกช่องทางชำระเงิน"}</h3>${paymentPickerHtml({selected:payResume.method, amountHtml:payResumeAmountHtml, choiceAttr:"data-pay-resume-choice", inputName:"payResumeChoice", allowWise:en && !!r.plan?.methods?.wise, deliveryReady:true,reservation:r.plan?.methods?.cash?.payNow})}<div class="demo-payment-launch">${payResume.queueBlocked ? `<p class="field-error" role="alert">${esc(payResume.queueBlocked)}${esc(payResume.editorReady && !r.shopArranged
+  ? (en ? " Or use Edit details under Rental period to choose new dates." : " หรือกด \"แก้ไขข้อมูล\" ที่หัวข้อช่วงเวลาเพื่อเลือกวันเช่าใหม่")
+  : "")}</p>` : ""}<button class="btn primary demo-pay-btn" id="payResumePay" type="button" ${payResume.queueBlocked ? "disabled" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5" fill="currentColor"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>${en ? "Pay now" : "ชำระเงิน"}</span></button></div></section>`
           : r.paid ? `<p class="hint">${esc(en ? "This rental has been paid. Thank you." : "รายการนี้ชำระเงินเรียบร้อยแล้ว ขอบคุณที่ใช้บริการ")}</p>` : ""}
       </div>
     </div>`;
@@ -12300,13 +12313,13 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     const r = payResume.rental;
     if(!r || r.paid || payResume.queueBlocked || payResumeOpeningCheckout) return;
     // Its start has gone by: offer the earliest start instead of paying for it.
-    if(showStartPassedPopup("resume", payResumeContext(r).ctx)) return;
+    if(!r.serverQueue && showStartPassedPopup("resume", payResumeContext(r).ctx)) return;
     payResumeOpeningCheckout = true;
     showDemoBusy(en ? "Checking the queue and the delivery fee, then opening the payment page…" : "กำลังตรวจคิว เช็คค่าส่ง และเปิดหน้าชำระเงิน…");
     try{
       // The queue may have filled since the rental was saved. Every resume
       // payment, including the LINE shortcut, must pass a fresh check.
-      if(!r.specialRate?.campaignId){
+      if(!r.specialRate?.campaignId && !r.serverQueue){
         const {ctx} = await loadPayResumeContext(r);
         if(!ctx.consoleId || !ctx.start || !ctx.end) throw new Error("queue_check_failed");
         const verifiedQueue = await fetchAvailability(true);
@@ -12357,8 +12370,13 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
         showPayResumeQueuePopup(error.message);
         return;
       }
+      // The server's own count of every device, just before the payment opens.
+      if(["queue_full", "device_suspended", "accessories_unavailable"].includes(error?.code)){
+        showPayResumeQueuePopup(error.code === "accessories_unavailable" ? tr("accessoryConflict") : "");
+        return;
+      }
       if(String(error?.code || "").startsWith("special_")){
-        showPayResumeQueuePopup(specialErrorText(error.code));
+        showPayResumeQueuePopup(specialErrorText(error.code), {queueFull:false});
         return;
       }
       if(error?.code === "already_paid" || error?.code === "payment_confirmed"){ openPayResume(payResume.code, payResume.token); return; }
