@@ -93,3 +93,19 @@ test('the payment page clears a place taken off, and loads the one on the rental
   assert.match(source, /payResume\.active \|\| demoReturnPlaceFields\(\)\.returnMaps\) \? demoReturnPlaceFields\(\) : \{\}/);
   assert.match(source, /returnDifferent:!!rental\.returnPlace,/);
 });
+
+test('ticked, the fee box sits under the return place and the note is for both trips; unticked, nothing moves', () => {
+  const card = source.slice(source.indexOf('id="demoMaps"') - 400, source.indexOf('id="demoDeliveryInstructions"') + 200);
+  assert.match(card, /\$\{demoProfile\.returnDifferent === true \? "" : demoDeliveryQuoteBoxHtml\(\)\}<div class="demo-locate-row" id="demoDeliveryLocate">/);
+  assert.ok(card.indexOf('id="demoReturnPlace"') < card.indexOf('id="demoDeliveryNoteLabel"'), 'the note follows both places');
+  for (const [lang, one, both] of [['th', 'โน็ตสำหรับจัดส่ง', 'โน็ตสำหรับจัดส่ง/รับคืน'], ['en', 'Delivery note', 'Delivery/return note']]) {
+    const ctx = page({ returnMapsText: '' }, { lang });
+    Object.assign(ctx, { demoMapsFoundHtml: () => '', demoMapsBoxText: () => '', demoLocateButtons: () => '', demoDeliveryQuoteBoxHtml: () => '<section id="demoDeliveryQuoteBox"></section>' });
+    vm.runInContext(['demoReturnPlaceHtml', 'demoDeliveryNoteLabel'].map(fn).join('\n'), ctx);
+    assert.deepEqual([ctx.demoDeliveryNoteLabel(false), ctx.demoDeliveryNoteLabel(true)], [one, both]);
+    assert.ok(!ctx.demoReturnPlaceHtml().includes('demoDeliveryQuoteBox'));
+    ctx.demoProfile.returnDifferent = true;
+    assert.match(ctx.demoReturnPlaceHtml(), /<section id="demoDeliveryQuoteBox"><\/section><\/div>$/, 'the last thing before the note');
+    assert.doesNotMatch(ctx.demoReturnPlaceHtml(), /fee above|ค่าจัดส่งด้านบน/);
+  }
+});

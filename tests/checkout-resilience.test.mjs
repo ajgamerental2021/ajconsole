@@ -66,7 +66,7 @@ test('the pay-later email uses the newest booking context', () => {
 
 test('the delivery fee shows in step 2 and step 3 cannot open without it (TH/EN)', () => {
   // Under the delivery place, quoted as soon as the place is known.
-  assert.match(source, /\$\{demoMapsFoundHtml\(\)\}\$\{demoDeliveryQuoteBoxHtml\(\)\}/);
+  assert.match(source, /\$\{demoMapsFoundHtml\(\)\}\$\{demoProfile\.returnDifferent === true \? "" : demoDeliveryQuoteBoxHtml\(\)\}/);
   assert.match(fn('renderDemoMapsFound'), /scheduleDemoDeliveryQuote\(\);/);
   // Only a new place, device or dates is quoted on its own (no retry loop).
   assert.match(fn('scheduleDemoDeliveryQuote'), /demoDelivery\.key === demoDeliveryQuoteKey\(\) && demoDelivery\.status !== "idle"/);
