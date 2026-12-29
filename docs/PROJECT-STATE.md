@@ -8642,3 +8642,7 @@ paused job shows slightly old numbers rather than an empty section.
 - Google Fonts no longer hold back the first paint. The four old demo addresses lead to the home page.
 - 25/12: the calendar shows similar free devices at once, and "tell me when it is free" (492aa2a, 8f4708f).
 - Open: Render has no cache rule for `assets/catalog/*`; pictures there are re-checked on every visit.
+
+## 2026-12-29 — A note for each trip once the shop moves a place
+
+- When the shop moves the delivery or return place of a request, the Bot keeps the return's own note as `returnInstructions` and sends it to the payment page as `returnPlace.note`. The page then labels the renter's note "Delivery note" and shows the pickup note under it. Details: the Delivery App's CHANGELOG.

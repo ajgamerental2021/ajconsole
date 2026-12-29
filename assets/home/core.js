@@ -4329,8 +4329,14 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     renderStepActions();
     if(on) byId("demoReturnMaps")?.focus({preventScroll:true});
   }
+  /** The return's own note, once the shop moved a place on this rental (null when it is the delivery's too). */
+  function demoReturnOwnNote(){
+    const own = demoProfile.returnNote;
+    return typeof own === "string" && own !== String(demoProfile.savedNote || "") ? own : null;
+  }
   /** One note for both trips when the consoles are collected somewhere else. */
   function demoDeliveryNoteLabel(both){
+    if(demoReturnOwnNote() !== null) both = false;
     if(state.lang === "en") return both ? "Delivery/return note" : "Delivery note";
     return both ? "โน็ตสำหรับจัดส่ง/รับคืน" : "โน็ตสำหรับจัดส่ง";
   }
@@ -6582,7 +6588,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       <div>
         <section class="demo-order-section">${demoSectionHeadHtml(en ? "Rental item" : "สินค้าที่เช่า", 1)}${demoRentalItemHtml(item, summary)}</section>
         <section class="demo-order-section"><h3>${en ? "Details" : "รายละเอียด"}</h3><div class="demo-order-box"><div class="demo-order-row"><span>${en?"Rental ID":"รหัสการเช่า"}</span><b>${esc(state.calc.rentalCode || "-")}</b></div><div class="demo-order-row"><span>${en?"Rental status":"สถานะการเช่า"}</span><b class="demo-status is-awaiting">${en?"Awaiting payment":"รอชำระเงิน"}</b></div></div></section>
-        <section class="demo-order-section">${demoSectionHeadHtml(en ? "Customer" : "ข้อมูลลูกค้า", 2)}<div class="demo-order-box"><div class="demo-order-row"><span>${en?"Name":"ชื่อ"}</span><b>${esc(demoProfile.fullName)}</b></div>${state.calc.noContract ? "" : `<div class="demo-order-row"><span>${esc(demoIdentityNumberLabel())}</span><b>${esc(demoIdentityDisplay())}</b></div>`}<div class="demo-order-row"><span>${en?"Phone":"เบอร์ติดต่อ"}</span><b>${esc(demoProfile.phone)}</b></div><div class="demo-order-row"><span>${en?"Delivery":"ที่อยู่จัดส่ง"}</span><b>${esc(demoAddressText() || (en ? "Google Maps pin only" : "ใช้หมุด Google Maps"))}</b></div>${demoReturnSeparate() && !demoReturnMissing() ? `<div class="demo-order-row"><span>${en?"Return place":"สถานที่รับคืน"}</span><b><a href="${esc(safeHref(demoProfile.returnMaps))}" target="_blank" rel="noopener">${esc(demoReturnPlaceFields().returnAddress)}</a></b></div>` : ""}<div class="demo-order-row"><span>${esc(demoDeliveryNoteLabel(demoReturnSeparate() && !demoReturnMissing()))}</span><b>${esc(demoProfile.deliveryInstructions || "-")}</b></div><div class="demo-order-row"><span>Google Maps</span><b>${demoProfile.mapsPlace ? `${esc(demoProfile.mapsPlace.name || demoProfile.mapsPlace.address)} · ` : ""}<a href="${esc(safeHref(demoProfile.maps))}" target="_blank" rel="noopener">${en?"Open map":"เปิดแผนที่"}</a></b></div></div></section>
+        <section class="demo-order-section">${demoSectionHeadHtml(en ? "Customer" : "ข้อมูลลูกค้า", 2)}<div class="demo-order-box"><div class="demo-order-row"><span>${en?"Name":"ชื่อ"}</span><b>${esc(demoProfile.fullName)}</b></div>${state.calc.noContract ? "" : `<div class="demo-order-row"><span>${esc(demoIdentityNumberLabel())}</span><b>${esc(demoIdentityDisplay())}</b></div>`}<div class="demo-order-row"><span>${en?"Phone":"เบอร์ติดต่อ"}</span><b>${esc(demoProfile.phone)}</b></div><div class="demo-order-row"><span>${en?"Delivery":"ที่อยู่จัดส่ง"}</span><b>${esc(demoAddressText() || (en ? "Google Maps pin only" : "ใช้หมุด Google Maps"))}</b></div>${demoReturnSeparate() && !demoReturnMissing() ? `<div class="demo-order-row"><span>${en?"Return place":"สถานที่รับคืน"}</span><b><a href="${esc(safeHref(demoProfile.returnMaps))}" target="_blank" rel="noopener">${esc(demoReturnPlaceFields().returnAddress)}</a></b></div>` : ""}<div class="demo-order-row"><span>${esc(demoDeliveryNoteLabel(demoReturnSeparate() && !demoReturnMissing()))}</span><b>${esc(demoProfile.deliveryInstructions || "-")}</b></div>${demoReturnOwnNote() ? `<div class="demo-order-row"><span>${en ? "Pickup note" : "โน็ตสำหรับรับคืน"}</span><b>${esc(demoReturnOwnNote())}</b></div>` : ""}<div class="demo-order-row"><span>Google Maps</span><b>${demoProfile.mapsPlace ? `${esc(demoProfile.mapsPlace.name || demoProfile.mapsPlace.address)} · ` : ""}<a href="${esc(safeHref(demoProfile.maps))}" target="_blank" rel="noopener">${en?"Open map":"เปิดแผนที่"}</a></b></div></div></section>
         <section class="demo-order-section">${demoSectionHeadHtml(en ? "Rental period" : "ช่วงเวลา", "dates")}<div class="demo-order-box"><div class="demo-order-row"><span>${en?"Duration":"ระยะเวลา"}</span><b>${summary.days} ${en?"days":"วัน"}</b></div><div class="demo-order-row"><span>${en?"Dates":"วันที่เช่า"}</span><b>${displayDate(state.calc.start)} – ${displayDate(state.calc.end)}</b></div></div></section>
       </div>
       <div>
@@ -11701,6 +11707,8 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       phone:String(rental.phone || ""),
       email:String(rental.email || ""),
       deliveryInstructions:String(rental.deliveryInstructions || ""),
+      savedNote:String(rental.deliveryInstructions || ""),
+      returnNote:rental.returnPlace?.note,
       addressLine:String(rental.addressLine || rental.deliveryAddress || ""),
       subdistrict:hasAddressParts ? String(rental.subdistrict || "") : "",
       district:hasAddressParts ? String(rental.district || "") : "",

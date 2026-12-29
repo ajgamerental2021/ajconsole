@@ -101,8 +101,14 @@ test('ticked, the fee box sits under the return place and the note is for both t
   for (const [lang, one, both] of [['th', 'โน็ตสำหรับจัดส่ง', 'โน็ตสำหรับจัดส่ง/รับคืน'], ['en', 'Delivery note', 'Delivery/return note']]) {
     const ctx = page({ returnMapsText: '' }, { lang });
     Object.assign(ctx, { demoMapsFoundHtml: () => '', demoMapsBoxText: () => '', demoLocateButtons: () => '', demoDeliveryQuoteBoxHtml: () => '<section id="demoDeliveryQuoteBox"></section>' });
-    vm.runInContext(['demoReturnPlaceHtml', 'demoDeliveryNoteLabel'].map(fn).join('\n'), ctx);
+    vm.runInContext(['demoReturnPlaceHtml', 'demoReturnOwnNote', 'demoDeliveryNoteLabel'].map(fn).join('\n'), ctx);
     assert.deepEqual([ctx.demoDeliveryNoteLabel(false), ctx.demoDeliveryNoteLabel(true)], [one, both]);
+    // The shop moved a place on this rental: the return has a note of its own, or shares the delivery's.
+    Object.assign(ctx.demoProfile, { savedNote: 'Gate', returnNote: 'Lobby' });
+    assert.deepEqual([ctx.demoDeliveryNoteLabel(true), ctx.demoReturnOwnNote()], [one, 'Lobby']);
+    ctx.demoProfile.returnNote = 'Gate';
+    assert.deepEqual([ctx.demoDeliveryNoteLabel(true), ctx.demoReturnOwnNote()], [both, null]);
+    ctx.demoProfile.returnNote = undefined;
     assert.ok(!ctx.demoReturnPlaceHtml().includes('demoDeliveryQuoteBox'));
     ctx.demoProfile.returnDifferent = true;
     assert.match(ctx.demoReturnPlaceHtml(), /<section id="demoDeliveryQuoteBox"><\/section><\/div>$/, 'the last thing before the note');
