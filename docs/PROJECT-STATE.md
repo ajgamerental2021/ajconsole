@@ -1,5 +1,7 @@
 ## PLANNED, not built: a separate return place on the booking page and calculator
 
+29/12/2026 (Claude): Rental Terms version 2026-12-29 (Bot `rental-terms-default.js`) adds "Game Save Retention"; the FAQ has the same rule as `GAME_SAVE_FAQ` in `assets/home/core.js`, right after "Can I update my game list?". Change both together.
+
 29/12/2026 (Claude): full recheck. English pages: tab titles, game ID page titles/notes and day counts read in English (`localizeGameText`, `dayCountEn`); rebuild the Switch page with `scripts/build-switch-id-page.mjs` after changing the PS5 one
 
 28/12/2026 (Claude): separate return place is on the website: a tick and a second place box in the booking page, the payment page edit and `/quote/`. Names: `returnMaps`, `returnAddress`, `deliveryQuote.outboundAmount/returnAmount`; `costs` keeps one delivery line; without the tick nothing changes. Tests: `tests/separate-return-place.test.mjs`. Needs Bot 3e192f1 and Delivery App 82bc364 or later. Plan: Bot repo, `docs/SEPARATE-RETURN-PLACE-PLAN.md` (change after booking is part 4: built in the Delivery App, switched off; details in its CHANGELOG). 29/12/2026: with the tick on, the fee box sits under the return place and the note reads "Delivery/return note"; one note then goes to both drivers (Delivery App CHANGELOG).

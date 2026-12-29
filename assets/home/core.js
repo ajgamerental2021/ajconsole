@@ -538,6 +538,15 @@ You may ask to access, correct, object to, restrict or delete your data, or with
     qEn:"Can I update my game list?",
     aEn:"Yes. You can change or add games before the rental starts, from the game card on LINE or My rental (games cannot be added or changed during the rental).\n\nIf you send or update your games after the shop closes (from 18:00 the evening before delivery) or on the delivery day before it opens (00:00–09:59):\n• We install the games when the shop opens at 10:00, which takes about 3 hours\n• A delivery booked before 13:00 (e.g. 10:00, 11:00, 12:00) moves to 13:00\n• You are told before you send the list, and we send a card to confirm the new time, or skip the updated games and keep the original time with your previous games (until 10:00 on the delivery day)\n• If you do not tell us you are skipping the updated games, we deliver at the new time with them\n\nIf you update on the delivery day while the shop is open, delivery is about 3 hours after you send the list."
   };
+  // Keeping the save for the next rental (29/12/2026, owner's wording). The
+  // same rule as "Game Save Retention" in the Rental Terms.
+  const GAME_SAVE_FAQ = {
+    kind:"game-save",
+    qTh:"หากคืนเครื่องแล้วกลับมาเช่าอีกครั้ง สามารถเล่นต่อจากเซฟเดิมได้ไหม?",
+    aTh:"ได้ครับ 😊 ทางร้านมีบริการเก็บเซฟเกมฟรีสูงสุด 30 วัน สำหรับลูกค้าที่จองการเช่าครั้งถัดไปและชำระค่าจองเรียบร้อยแล้วก่อนคืนเครื่อง โดยวันเริ่มเช่าครั้งถัดไปต้องอยู่ภายใน 30 วัน นับจากวันที่คืนเครื่องครั้งแรกที่แจ้งขอเก็บเซฟ\n\nทั้งนี้ ขึ้นอยู่กับความพร้อมของเครื่องและบัญชีเกมเดิม โดยการเช่าซ้ำจะไม่เริ่มนับระยะเวลา 30 วันใหม่โดยอัตโนมัติ\n\nหากไม่ได้จองล่วงหน้าหรือมีการยกเลิกการจอง ทางร้านจะไม่สามารถรับประกันได้ว่าเซฟเกมเดิมจะยังคงอยู่ในการเช่าครั้งถัดไปครับ",
+    qEn:"If I return the device and rent again later, can I continue from my old save?",
+    aEn:"Yes 😊 We keep your game saves free for up to 30 days if you book your next rental and pay the reservation fee before returning the device. The next rental must start within 30 days, counted from the first return date for which you asked us to keep the save.\n\nThis depends on the availability of the same device and game account. Renting again does not automatically restart the 30 days.\n\nIf you have not booked in advance, or the booking is cancelled, we cannot guarantee that your old save will still be there for your next rental."
+  };
   const NO_CONTRACT_FAQ = {
     kind:"noContractTerms",
     qTh:"เช่าโดยไม่ยืนยันตัวตนได้ไหม?",
@@ -2701,10 +2710,12 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     // "Can I update my game list?" right after the questions about games
     // (choosing them, games already installed), or at the end.
     const gamesCopy = editedCopy(GAMES_UPDATE_FAQ.kind);
-    normalized = normalized.filter(faq => faq.kind !== GAMES_UPDATE_FAQ.kind);
+    const saveQuestion = [/เล่นต่อจากเซฟเดิม/, /continue from my old save/i];
+    const saveCopy = editedCopy(GAME_SAVE_FAQ.kind, ...saveQuestion);
+    normalized = normalized.filter(faq => faq.kind !== GAMES_UPDATE_FAQ.kind && faq.kind !== GAME_SAVE_FAQ.kind && !matches(faq, ...saveQuestion));
     let gamesAt = -1;
     normalized.forEach((faq, index) => { if(matches(faq, /เกม/, /\bgames?\b/i)) gamesAt = index; });
-    normalized.splice(gamesAt >= 0 ? gamesAt + 1 : normalized.length, 0, builtIn(gamesCopy, GAMES_UPDATE_FAQ));
+    normalized.splice(gamesAt >= 0 ? gamesAt + 1 : normalized.length, 0, builtIn(gamesCopy, GAMES_UPDATE_FAQ), builtIn(saveCopy, GAME_SAVE_FAQ));
     // "How do I pay the balance?" right under "Do I need to pay to reserve?".
     const balanceCopy = editedCopy(BALANCE_PAYMENT_FAQ.kind);
     normalized = normalized.filter(faq => faq.kind !== BALANCE_PAYMENT_FAQ.kind);

@@ -142,7 +142,7 @@ test('the games pill reads "รวม 10 เกม" / "Incl. 10 games" and is ne
 
 test('FAQ "อัปเดตรายการเกมได้ไหม?": yes, and what a list sent after hours does to the delivery (TH/EN)', () => {
   const ctx = vm.createContext({});
-  vm.runInContext(['RENTAL_CHANGE_FAQ', 'TRAVEL_FAQ', 'DELIVERY_FAQS', 'COUNT_RENTAL_DAYS_FAQ', 'SAME_DAY_START_FAQ', 'DELIVERY_PROCESS_FAQ', 'RESERVATION_FAQ', 'BALANCE_PAYMENT_FAQ', 'PAYMENT_METHODS_FAQ', 'CASH_FAQ', 'GAMES_UPDATE_FAQ', 'DEPOSIT_RETURN_QUESTION', 'NO_CONTRACT_FAQ', 'IDENTITY_HOW_FAQ', 'AGE_FAQ'].map(constant).join('\n')
+  vm.runInContext(['RENTAL_CHANGE_FAQ', 'TRAVEL_FAQ', 'DELIVERY_FAQS', 'COUNT_RENTAL_DAYS_FAQ', 'SAME_DAY_START_FAQ', 'DELIVERY_PROCESS_FAQ', 'RESERVATION_FAQ', 'BALANCE_PAYMENT_FAQ', 'PAYMENT_METHODS_FAQ', 'CASH_FAQ', 'GAMES_UPDATE_FAQ', 'GAME_SAVE_FAQ', 'DEPOSIT_RETURN_QUESTION', 'NO_CONTRACT_FAQ', 'IDENTITY_HOW_FAQ', 'AGE_FAQ'].map(constant).join('\n')
     + constant('DEFAULT_FAQ') + fn('normalizeFaq') + ';this.normalizeFaq = normalizeFaq;', ctx);
   const list = ctx.normalizeFaq([
     {qTh: 'มีเกมติดตั้งมาในเครื่องเลยไหม', aTh: 'มี', qEn: 'Are games installed?', aEn: 'Yes'},
@@ -153,6 +153,12 @@ test('FAQ "อัปเดตรายการเกมได้ไหม?": ye
   const at = list.findIndex((f) => f.kind === 'games-update');
   assert.equal(list[at - 1].qTh, 'เลือกเกมเองได้ไหม', 'right after the last question about games');
   assert.equal(list.filter((f) => f.kind === 'games-update').length, 1, 'the saved copy is replaced, not repeated');
+  // 29/12/2026: keeping the save for the next rental, right after it, once.
+  const save = list[at + 1];
+  assert.equal(save.kind, 'game-save');
+  assert.match(save.aTh, /ฟรีสูงสุด 30 วัน[\s\S]*ชำระค่าจองเรียบร้อยแล้วก่อนคืนเครื่อง/);
+  assert.match(save.aEn, /free for up to 30 days[\s\S]*does not automatically restart the 30 days/);
+  assert.equal(ctx.normalizeFaq(list).filter((f) => f.kind === 'game-save').length, 1);
   const faq = list[at];
   assert.equal(faq.qTh, 'อัปเดตรายการเกมได้ไหม?');
   assert.match(faq.aTh, /^ได้ เปลี่ยนหรือเพิ่มเกมได้ก่อนเริ่มเช่า/);
