@@ -1,5 +1,7 @@
 ## PLANNED, not built: a separate return place on the booking page and calculator
 
+29/12/2026 (Claude): the game picker opened from a LINE card (`game_index.html?api=bot&t=…`): the Bot signs the token and looks the rental up in every store (Bot `src/services/game-selection-links.js`, Delivery App `game-selection/current`). The page asks again when a server does not answer and shows `showGameLinkNotice` (TH/EN) instead of a toast; `gamePickerVersion` 20261229-1.
+
 29/12/2026 (Claude): "receive it today instead" card (Delivery App `services/receiveToday.ts`, Bot `src/services/receive-today.js`, postback `aj_today:`): a rental starting tomorrow may move to today; dates, time and amount can change on that day. Nothing on the website changes.
 
 29/12/2026 (Claude): LINE card pay buttons open `?pay=…&checkout=selected`; the Bot counts every device before it makes a checkout. A rental with `serverQueue` skips the page's own queue check; `queue_full` opens `showPayResumeQueuePopup` ("คิวเครื่องไม่ว่าง รบกวนติดต่อร้านทางแชทครับ").

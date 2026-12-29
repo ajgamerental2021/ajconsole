@@ -5702,6 +5702,50 @@ function getSelectionToken() {
 
 function isTokenGamePicker() { return !!getSelectionToken(); }
 
+/**
+ * The booking behind the link. A server that is waking up or cannot read the
+ * booking just now (no answer, 5xx) is asked again before giving up; only a
+ * refusal means the link itself is no use (29/12/2026).
+ */
+async function resolveSelectionToken(token, waits = [0, 1500, 4000]) {
+  for (const wait of waits) {
+    if (wait) await new Promise(resolve => setTimeout(resolve, wait));
+    try {
+      const res = await fetch(`${GAME_API_BASE}/api/game-selection/resolve/${encodeURIComponent(token)}`);
+      if (res.status >= 500 || res.status === 429) continue;
+      const data = await res.json();
+      return res.ok && data.ok ? { data } : { temporary: false };
+    } catch (e) { /* no answer: ask again */ }
+  }
+  return { temporary: true };
+}
+
+/** The link could not be opened: said until it is read, with the next step, never a passing toast. */
+function showGameLinkNotice(temporary) {
+  const en = currentLang === 'en';
+  const overlay = document.createElement('div');
+  overlay.id = 'game-link-notice';
+  overlay.setAttribute('role', 'alertdialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-labelledby', 'game-link-notice-title');
+  overlay.style.cssText = 'position:fixed;inset:0;z-index:3000;background:rgba(10,8,6,.6);display:flex;align-items:center;justify-content:center;padding:16px';
+  const title = temporary
+    ? (en ? 'Your booking could not be opened right now' : 'เปิดรายการจองไม่ได้ชั่วคราว')
+    : (en ? 'This link can no longer be used' : 'ลิงก์นี้ใช้ไม่ได้แล้ว');
+  const text = temporary
+    ? (en ? 'Your booking is safe. Please try again.' : 'การจองของคุณยังอยู่ครบ กรุณากดลองใหม่อีกครั้ง')
+    : (en ? 'Your booking is safe. Message us on LINE and we will send you a new link.' : 'การจองของคุณยังอยู่ครบ ทักร้านทาง LINE ร้านจะส่งลิงก์ใหม่ให้');
+  const button = 'display:block;width:100%;box-sizing:border-box;border:0;border-radius:12px;padding:14px;margin-top:10px;font:inherit;font-weight:700;text-align:center;text-decoration:none;cursor:pointer;';
+  overlay.innerHTML = `<div style="background:#fff;color:#17212f;border-radius:18px;padding:24px;max-width:400px;width:100%;box-sizing:border-box;text-align:center">
+    <h2 id="game-link-notice-title" style="font-size:19px;margin:0 0 8px">${title}</h2>
+    <p style="margin:0 0 8px;line-height:1.6;color:#475569">${text}</p>
+    ${temporary ? `<button type="button" onclick="location.reload()" style="${button}background:#c90012;color:#fff">${en ? 'Try again' : 'ลองใหม่'}</button>` : ''}
+    <a href="https://line.me/R/ti/p/@ajgame" style="${button}${temporary ? 'background:#eef2f7;color:#17212f' : 'background:#067d3a;color:#fff'}">${en ? 'Message AJ on LINE' : 'ทักร้านทาง LINE'}</a>
+  </div>`;
+  document.body.appendChild(overlay);
+  overlay.querySelector('button, a').focus();
+}
+
 /** Resolve the token and lock the picker to the booking's platform. */
 async function initSelectionToken() {
   const token = getSelectionToken();
@@ -5709,15 +5753,13 @@ async function initSelectionToken() {
   if (selectionContext) return;   // already resolved
   selectionToken = token;
   try {
-    const res = await fetch(`${GAME_API_BASE}/api/game-selection/resolve/${encodeURIComponent(token)}`);
-    const data = await res.json();
-    if (!res.ok || !data.ok) {
-      showToast(currentLang === 'en'
-        ? 'This link has expired — please ask the shop for a new one.'
-        : 'ลิงก์นี้หมดอายุแล้ว รบกวนขอลิงก์ใหม่จากทางร้านครับ');
+    const answer = await resolveSelectionToken(token);
+    if (!answer.data) {
       selectionToken = null;
+      showGameLinkNotice(answer.temporary);
       return;
     }
+    const data = answer.data;
     selectionContext = data;
     // Judge every game against this booking's rental window, not against
     // today. The embedded picker gets the same range through openPickerFromParent;

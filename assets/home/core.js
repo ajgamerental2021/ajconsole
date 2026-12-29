@@ -97,7 +97,7 @@
 
   const CONFIG = {
     version: "index2-clean-1",
-    gamePickerVersion: "20261217-3",
+    gamePickerVersion: "20261229-1",
     defaultGistId: "4e8fb8c04f38df0538dc9172da99887a",
     gistFile: "aj_rental_data.json",
     defaultGistRawUrl: "https://gist.githubusercontent.com/ajgamerental2021/4e8fb8c04f38df0538dc9172da99887a/raw/aj_rental_data.json",
