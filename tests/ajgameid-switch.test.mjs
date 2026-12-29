@@ -84,3 +84,25 @@ test('Switch 2 shows one store price by default and Admin can restore extra offe
   assert.match(sw, /title: 'ไอดีร้านคืออะไร \?'/);
   assert.match(ps5, /function visibleOfferEntries\(item\)/);
 });
+
+test('the English ID pages and tab titles carry no fixed Thai wording', () => {
+  const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+  for (const file of ['ajgameid/index.html', 'ajgameid/switch/index.html']) {
+    const page = read(file);
+    const source = page.match(/function localizeGameText\(value\) \{[\s\S]*?\n    \}/)[0];
+    const say = (lang, text) => new Function('currentLang', `${source}; return localizeGameText;`)(lang)(text);
+    assert.equal(say('en', '☝️ ไอดีนี้ได้ทุกเกมในรูปด้านบนของลำดับที่ 8 ☝️'), '☝️ This ID includes every game pictured above for no. 8 ☝️');
+    assert.equal(say('en', 'Stellar Blade / + / Devil May Cry 5 / (มี 2 เกม)'), 'Stellar Blade / + / Devil May Cry 5 / (2 games)');
+    assert.equal(say('en', 'รวมหลายเกม: Astro Bot'), 'Several games: Astro Bot');
+    assert.equal(say('en', 'รวมหลายเกมจากภาพคอลลาจ'), 'Several games, as pictured');
+    assert.equal(say('th', 'รวมหลายเกม: Astro Bot'), 'รวมหลายเกม: Astro Bot');
+    assert.match(page, /document\.title = I18N\[currentLang\]\.siteTitle/);
+    assert.doesNotMatch(page.replace(/const SOURCE_DATA.*/, ''), /escapeHtml\(item\.(title|note)\)/);
+  }
+  assert.match(read('line-bind/index.html'), /lang === 'en'\) document\.title = 'Link LINE/);
+  const core = read('assets/home/core.js');
+  const count = new Function(`${core.match(/function dayCountEn\(days\)\{[^\n]*\}/)[0]}; return dayCountEn;`)();
+  assert.equal(count(1), '1 day');
+  assert.equal(count(3), '3 days');
+  assert.match(core, /📅 Duration: \$\{dayCountEn\(s\.days\)\}/);
+});

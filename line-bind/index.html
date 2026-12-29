@@ -14,6 +14,7 @@
   const rentalToken = params.get('r') || '';
   const lang = params.get('lang') === 'en' ? 'en' : 'th';
   document.documentElement.lang = lang;
+  if(lang === 'en') document.title = 'Link LINE · AJ Game Rental';
   const base = 'https://app.ajgamerental.com/c/my/';
   const target = /^[A-Za-z0-9_-]{16,256}$/.test(token)
     ? base + 'link?t=' + encodeURIComponent(token) + '&lang=' + lang

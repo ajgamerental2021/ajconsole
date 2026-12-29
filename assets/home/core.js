@@ -905,7 +905,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       availableTodayEmpty:"No consoles confirmed available today",
       availableDateFilter:"Check a date",
       availableDatePick:"Check availability — pick a start date",
-      altTitle:"Other devices free for the same dates",altPrice:"{days} days {total}",altFullDay:"{device} is full for rentals starting {date}.",altFullToday:"{device} is full today",altFreeThen:"similar devices free",altTapHint:"💡 Tap a full day to see your other options",waitButton:"🔔 Tell me when it is free",waitTitle:"Tell me when it is free",waitLead:"Leave your email. We will write to you when the device is free for these dates (10:00-20:00).",waitDevice:"Device",waitStart:"Start date",waitDays:"Rental length",waitDaysOf:"{days} days (return {date})",waitEmail:"Email",waitNote:"We tell you once by email, and on LINE too if your LINE account is linked with us. Nothing is reserved: the first customer to complete the booking and payment gets it. We use this email only for this message and delete it within 30 days after the start date.",waitSend:"Tell me when it is free",waitSending:"Saving...",waitDone:"Saved",waitDoneText:"When {device} is free for {dates}, we will email {email}.",waitDoneTip:"If you cannot find our email, please check your spam folder.",waitAlready:"You already asked us about these dates.",waitFree:"These dates are free now. Choose them and book.",waitTooMany:"This email already has 5 requests waiting. To change one, message us on LINE @ajgame.",waitBadDates:"These dates cannot be used. Please choose other dates.",waitFail:"We could not save your request. Please try again, or message us on LINE.",waitOk:"OK",waitLinkReady:"Your device and dates are filled in. Continue to book.",altNone:"Please try another date.",altChosen:"Switched to {device}. Your dates are kept.",rebookReady:"Your last device and add-ons are filled in. Just choose your dates.",rebookPartial:"Your last device is filled in. Some add-ons are not available now. Just choose your dates.",availableDateChip:"Free {date}",
+      altTitle:"Other devices free for the same dates",altPrice:"{days} {total}",altFullDay:"{device} is full for rentals starting {date}.",altFullToday:"{device} is full today",altFreeThen:"similar devices free",altTapHint:"💡 Tap a full day to see your other options",waitButton:"🔔 Tell me when it is free",waitTitle:"Tell me when it is free",waitLead:"Leave your email. We will write to you when the device is free for these dates (10:00-20:00).",waitDevice:"Device",waitStart:"Start date",waitDays:"Rental length",waitDaysOf:"{days} days (return {date})",waitEmail:"Email",waitNote:"We tell you once by email, and on LINE too if your LINE account is linked with us. Nothing is reserved: the first customer to complete the booking and payment gets it. We use this email only for this message and delete it within 30 days after the start date.",waitSend:"Tell me when it is free",waitSending:"Saving...",waitDone:"Saved",waitDoneText:"When {device} is free for {dates}, we will email {email}.",waitDoneTip:"If you cannot find our email, please check your spam folder.",waitAlready:"You already asked us about these dates.",waitFree:"These dates are free now. Choose them and book.",waitTooMany:"This email already has 5 requests waiting. To change one, message us on LINE @ajgame.",waitBadDates:"These dates cannot be used. Please choose other dates.",waitFail:"We could not save your request. Please try again, or message us on LINE.",waitOk:"OK",waitLinkReady:"Your device and dates are filled in. Continue to book.",altNone:"Please try another date.",altChosen:"Switched to {device}. Your dates are kept.",rebookReady:"Your last device and add-ons are filled in. Just choose your dates.",rebookPartial:"Your last device is filled in. Some add-ons are not available now. Just choose your dates.",availableDateChip:"Free {date}",
       availableDateEmpty:"No consoles free to rent from {date} (3 days or more)",
       availableDateClear:"Clear date",
       availableDateCalHint:"Tap a start date. Only consoles free for 3 days or more from that day are shown.",
@@ -3414,7 +3414,10 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     if(options.scrollTo === false) return;
     requestAnimationFrame(() => window.scrollTo({top:0, behavior:"smooth"}));
   }
+  /** English count with its noun: "1 day", "3 days". */
+  function dayCountEn(days){ return `${days} day${Number(days) === 1 ? "" : "s"}`; }
   function applyI18n(){
+    if(/^AJ Game Rental - /.test(document.title)) document.title = state.lang === "en" ? "AJ Game Rental - Game console and VR rental" : "AJ Game Rental - เช่าเครื่องเกม";
     byId("brandText").innerHTML = state.lang === "en" ? `<span class="brand-text-aj">AJ</span> Game Rental` : `<span class="brand-text-aj">AJ</span> เช่าเครื่องเกม`;
     setLangButton(byId("langBtn"), state.lang);
     $$("[data-i18n]").forEach(el => { el.textContent = tr(el.dataset.i18n); });
@@ -8482,7 +8485,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     const days = diffDays(parseDate(ctx.start), parseDate(ctx.end));
     return `<div class="free-alts" role="group" aria-label="${esc(title)}"><b>${esc(title)}</b>${today ? waitlistButtonHtml(ctx) : ""}<div class="free-alts-list">${items.map(item =>
       `<button type="button" class="free-alt" data-free-alt="${esc(String(item.id))}"><strong>${esc(cName(item))}</strong><span>${esc(tr("altPrice")
-        .replace("{days}", days).replace("{total}", money(rentalCost(days, item.rate, item.weekly))))}</span></button>`).join("")}</div></div>`;
+        .replace("{days}", state.lang === "en" ? dayCountEn(days) : days).replace("{total}", money(rentalCost(days, item.rate, item.weekly))))}</span></button>`).join("")}</div></div>`;
   }
   /**
    * "Tell me when it is free" (25/12/2026): offered where the device itself is
@@ -9225,7 +9228,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   }
   function calendarCellText(kind){
     const labels = state.lang === "en"
-      ? {available:"Free", unavailable:"Full", closed:"Closed", disabled:"Past", cutoff:tr("cutoffStartCell"), before:"Not selectable", min:`Min. ${calendarMinDays()} days`, max:`Max. ${calendarMaxDays()} days`, start:"Start", range:"Rental", end:"Return"}
+      ? {available:"Free", unavailable:"Full", closed:"Closed", disabled:"Past", cutoff:tr("cutoffStartCell"), before:"Not selectable", min:`Min. ${dayCountEn(calendarMinDays())}`, max:`Max. ${dayCountEn(calendarMaxDays())}`, start:"Start", range:"Rental", end:"Return"}
       : {available:"ว่าง", unavailable:"ไม่ว่าง", closed:"ปิดคิว", disabled:"ผ่านมาแล้ว", cutoff:tr("cutoffStartCell"), before:"เลือกไม่ได้", min:`ขั้นต่ำ ${calendarMinDays()} วัน`, max:`ไม่เกิน ${calendarMaxDays()} วัน`, start:"เริ่มเช่า", range:"ช่วงเช่า", end:"คืนเครื่อง"};
     return labels[kind] || "";
   }
@@ -10483,7 +10486,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       `🔥 Category: ${category}`,
       `📅 Start date: ${displayDate(state.calc.start)}`,
       `📅 Return date: ${displayDate(state.calc.end)}`,
-      `📅 Duration: ${s.days} days`,
+      `📅 Duration: ${dayCountEn(s.days)}`,
       ...(mapsLink ? ["", `📍 Google Maps delivery address for delivery quote: ${mapsLink}`] : []),
       ...(gameList.length || gameLaterEn.length ? ["", "🎮 Selected games:", ...gameList, ...gameLaterEn] : []),
       ...(boardgameList.length ? ["", "🎲 Board games:", ...boardgameList] : []),
