@@ -8660,3 +8660,4 @@ paused job shows slightly old numbers rather than an empty section.
 ## 2026-12-30 — Saved places are shared by every staff phone
 
 - `dispatch-place/` shows up to 200 saved places. It does not say the list is shared: phones on an older app build still send their own. The list itself, the shop place for every trip, the installed-games ticks and the remembered game accounts live in the Delivery App: see its CHANGELOG (30/12/2026).
+- Later the same day: the staff queue no longer asks for the balance payment method on a delivery card; it is picked in the driver popup only. Details: the Delivery App's CHANGELOG.
