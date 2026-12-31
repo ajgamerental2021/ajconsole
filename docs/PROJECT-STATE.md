@@ -8661,3 +8661,7 @@ paused job shows slightly old numbers rather than an empty section.
 
 - `dispatch-place/` shows up to 200 saved places. It does not say the list is shared: phones on an older app build still send their own. The list itself, the shop place for every trip, the installed-games ticks and the remembered game accounts live in the Delivery App: see its CHANGELOG (30/12/2026).
 - Later the same day: the staff queue no longer asks for the balance payment method on a delivery card; it is picked in the driver popup only. Details: the Delivery App's CHANGELOG.
+
+## 2026-12-31 — Staff app: waiting customers folded
+
+- "Today's to-do" in the staff app shows only how many customers wait for a free date; a tap shows them. Nothing changed on this website. Details: the Delivery App's CHANGELOG.
