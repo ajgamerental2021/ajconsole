@@ -8666,3 +8666,4 @@ paused job shows slightly old numbers rather than an empty section.
 
 - "Today's to-do" in the staff app shows only how many customers wait for a free date; a tap shows them. Nothing changed on this website. Details: the Delivery App's CHANGELOG.
 - Later the same day: Rental Terms 2026-12-31 (Bot, clause 3) say the bag is handed to the return driver in person, on the terms page and in both PDFs; the return reminder cards and the no-contract terms in the Delivery App say the same. Change all of them together.
+- Later the same day: the two review cards in the Delivery App ask for the proof before the deposit is refunded. Details: the Delivery App's CHANGELOG.
