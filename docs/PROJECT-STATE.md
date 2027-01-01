@@ -8670,3 +8670,5 @@ paused job shows slightly old numbers rather than an empty section.
 - Later the same day: every email about a change the customer made names the customer, device, start and return dates and rental days (Bot `src/services/my-rental-change.js`, filled by the Delivery App), and the admins get a LINE card for each one. A review sent after the deposit was refunded becomes a discount on the next rental. Details: the Delivery App's CHANGELOG.
 
 01/01/2027 | Claude | The "not paid yet" email no longer depends on the renter's page: the Bot queues finished unpaid requests itself (bd6ef63); the page asks even when its sheet write failed (`maybeSendPayLaterEmail`). Queue counts on the Bot's /healthz `payLater`.
+
+02/01/2027 | Claude | Deliveries outside Bangkok and the provinces around it: a yellow ⚠️ notice (allow 2–3 hours or more) on the customer's delivery cards (Bot 563a567 `src/services/delivery-area*.js`, Delivery App) and on the shop's cards, bookings and queue. Same area rule as the delivery price. Details: the Delivery App's CHANGELOG.
