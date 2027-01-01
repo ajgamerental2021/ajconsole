@@ -8672,3 +8672,5 @@ paused job shows slightly old numbers rather than an empty section.
 01/01/2027 | Claude | The "not paid yet" email no longer depends on the renter's page: the Bot queues finished unpaid requests itself (bd6ef63); the page asks even when its sheet write failed (`maybeSendPayLaterEmail`). Queue counts on the Bot's /healthz `payLater`.
 
 02/01/2027 | Claude | Deliveries outside Bangkok and the provinces around it: a yellow ⚠️ notice (allow 2–3 hours or more) on the customer's delivery cards (Bot 563a567 `src/services/delivery-area*.js`, Delivery App) and on the shop's cards, bookings and queue. Same area rule as the delivery price. Details: the Delivery App's CHANGELOG.
+
+02/01/2027 | Claude | The same outside-Greater-Bangkok notice in the customer's emails (unpaid summary, confirmation, correction, identity verified; Bot b163e08) and on My rental (Delivery App). Not shown once the device is delivered.
