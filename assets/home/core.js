@@ -11637,7 +11637,8 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     payLaterEmail.sending = true;
     // The token is read after the row is written: a Pay now in between can
     // replace the booking context, and the Bot only knows the newest one.
-    Promise.resolve(consolePendingWrites)
+    // A sheet write that failed is no reason to skip it: the Bot holds the rental itself.
+    Promise.resolve(consolePendingWrites).catch(() => {})
       .then(() => bookingFetch(`${CONFIG.apiBase}/api/rentals/pay-later`, {
         method:"POST",
         cache:"no-store",

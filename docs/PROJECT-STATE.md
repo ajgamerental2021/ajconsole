@@ -8668,3 +8668,5 @@ paused job shows slightly old numbers rather than an empty section.
 - Later the same day: Rental Terms 2026-12-31 (Bot, clause 3) say the bag is handed to the return driver in person, on the terms page and in both PDFs; the return reminder cards and the no-contract terms in the Delivery App say the same. Change all of them together.
 - Later the same day: the two review cards in the Delivery App ask for the proof before the deposit is refunded. Details: the Delivery App's CHANGELOG.
 - Later the same day: every email about a change the customer made names the customer, device, start and return dates and rental days (Bot `src/services/my-rental-change.js`, filled by the Delivery App), and the admins get a LINE card for each one. A review sent after the deposit was refunded becomes a discount on the next rental. Details: the Delivery App's CHANGELOG.
+
+01/01/2027 | Claude | The "not paid yet" email no longer depends on the renter's page: the Bot queues finished unpaid requests itself (bd6ef63); the page asks even when its sheet write failed (`maybeSendPayLaterEmail`). Queue counts on the Bot's /healthz `payLater`.
