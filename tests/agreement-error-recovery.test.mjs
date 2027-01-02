@@ -15,7 +15,7 @@ function extract(name){
 }
 
 function problemFor(error, lang = 'th', type = 'thai_id', separate = false){
-  const context = { state:{ lang }, demoIdentityType:() => type, demoReturnSeparate:() => separate };
+  const context = { state:{ lang }, demoIdentityType:() => type, demoReturnSeparate:() => separate, placesInStep1:() => false };
   vm.runInNewContext(`${extract('demoAgreementProblem')}; this.run = demoAgreementProblem;`, context);
   return context.run(error);
 }

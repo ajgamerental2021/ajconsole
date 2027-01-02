@@ -93,3 +93,12 @@ test('a rental from the shop’s card leaves the queue and dates to the server',
   const check = source.slice(source.indexOf('  async function checkPayResumeQueue('), source.indexOf('  async function loadPayResumeContext('));
   assert.match(check, /if\(r\.serverQueue\) return true;/);
 });
+
+test('a paid rental says so first, and a reservation still shows its balance', () => {
+  const full = html('th', rental({ paid: true, payment: { kind: 'full', amount: 17720 } }));
+  assert.match(full, /^<div class="pay-paid-banner"[^]*รายการนี้<\/span><span>ชำระเงินเรียบร้อยแล้ว<\/span><\/b><p>ขอบคุณที่ใช้บริการ<\/p><\/div><\/div>/);
+  const held = html('en', rental({ paid: true, payment: { kind: 'reservation', amount: 1000, balance: 2069 } }));
+  assert.match(held, /^<div class="pay-paid-banner"[^]*Your reservation has been paid<\/b><p>Thank you<\/p><p>Balance due <strong>฿2,069/);
+  assert.doesNotMatch(held, /This rental has been paid/);
+  assert.doesNotMatch(html('th', rental()), /pay-paid-banner/);
+});

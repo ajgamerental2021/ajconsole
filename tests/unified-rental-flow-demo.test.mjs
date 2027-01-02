@@ -73,7 +73,7 @@ test('demo Rental ID page does not reopen without the in-memory customer profile
 });
 
 test('step 2 uses the map and note; identity number follows the document upload in step 3', () => {
-  const customer = html.slice(html.indexOf('card.innerHTML = `<h3>${en ? "Customer and delivery details"'), html.indexOf('function demoAddressText'));
+  const customer = html.slice(html.indexOf('card.innerHTML = `<h3>${placesInStep1()'), html.indexOf('function demoAddressText'));
   assert.match(html, /id="demoNoContractOpt"/);
   assert.match(html, /id="demoDeliveryInstructions"/);
   assert.doesNotMatch(customer, /for="demoIdentityNumber"|for="demoAddressLine"|id="demoNoThaiAddress"/);
@@ -89,7 +89,7 @@ test('document type is chosen separately from the page language', () => {
 });
 
 test('step 2 no longer asks for postal code or street fields', () => {
-  const customer = html.slice(html.indexOf('card.innerHTML = `<h3>${en ? "Customer and delivery details"'), html.indexOf('function demoAddressText'));
+  const customer = html.slice(html.indexOf('card.innerHTML = `<h3>${placesInStep1()'), html.indexOf('function demoAddressText'));
   assert.doesNotMatch(customer, /id="demoPostalCode"|id="demoSubdistrict"|id="demoDistrict"|id="demoProvince"|id="demoAddressLine"/);
   assert.match(customer, /id="demoMaps"/);
 });
@@ -112,7 +112,7 @@ test('the delivery map is required and a delivery note is optional', () => {
   assert.match(html, /need\("demoMaps"/);
   assert.match(html, /deliveryInstructions: UNIFIED_FLOW_DEMO/);
   assert.match(html, /id="demoDeliveryInstructions"/);
-  assert.doesNotMatch(html.slice(html.indexOf('card.innerHTML = `<h3>${en ? "Customer and delivery details"'), html.indexOf('function demoAddressText')), /id="demoNoThaiAddress"/);
+  assert.doesNotMatch(html.slice(html.indexOf('card.innerHTML = `<h3>${placesInStep1()'), html.indexOf('function demoAddressText')), /id="demoNoThaiAddress"/);
 });
 
 test('the in-progress rental session expires after 24 hours on each device', () => {

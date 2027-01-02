@@ -92,3 +92,23 @@ test('demo: refund terms always shown, no guessed fare, and one button clears bo
   const fields = core.match(/const PLACE_POPUP_FIELDS = \[([^\]]+)\]/)[1].match(/\w+/g);
   for (const field of fields) assert.match(clear, new RegExp(`\\b${field}:`));
 });
+
+test('demo: step 1 asks for the places and the note, and step 2 no longer shows them', () => {
+  const code = cut('  function placesInStep1(){', '  /** Opens the pop-up when the places');
+  const problem = (profile, { demo = true, status = 'idle', lang = 'th', pay = false } = {}) => new Function('DEMO_BOOKING', 'payResume', 'demoProfile', 'state', 'demoDelivery', 'validDemoMapsLink', 'demoReturnMissing', 'demoDeliveryQuoteKey', 'deliveryQuoteStatusText', `${code};return step1PlaceProblem();`)(
+    demo, { active: pay }, profile, { lang }, { status, key: 'k' }, v => /^https/.test(v || ''), () => !!profile.returnDifferent && !profile.returnMaps, () => 'k', () => 'pin');
+  assert.match(problem({}), /เพิ่มที่อยู่จัดส่งก่อน/);
+  assert.match(problem({}, { lang: 'en' }), /Add your delivery address/);
+  assert.match(problem({ maps: 'https://a', returnDifferent: true }), /สถานที่รับคืนก่อน/);
+  assert.equal(problem({ maps: 'https://a' }), '');
+  assert.equal(problem({ maps: 'https://a' }, { status: 'out_of_area' }), 'pin');
+  assert.equal(problem({ maps: 'https://a' }, { status: 'unavailable' }), '', 'Lalamove being down does not hold step 1');
+  // The real page and the payment page keep their fields where they were.
+  assert.equal(problem({}, { demo: false }), ''); assert.equal(problem({}, { pay: true }), '');
+  const step = cut('  function stepReadiness(step){', '  function renderStepReadiness(');
+  assert.match(step, /stepNeedGames[^]*step1PlaceProblem\(\)[^]*stepReadyDates/);
+  assert.match(cut('  function mountPlacePopup(){', '  /** Close keeps'), /replaceChildren\(field, back, note\)/);
+  const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(index, /body\[data-demo-booking\] #pane2 \.place-field\{display:none\}/);
+  assert.equal(core.match(/class="field wide place-field"/g).length, 3);
+});
