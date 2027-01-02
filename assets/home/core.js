@@ -1329,7 +1329,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     // fields for the second box, kept while the tick is off but never sent.
     returnDifferent:false, returnMaps:"", returnMapsText:"", returnMapsPlace:null,
     lineDisplayName:"", lineUserId:"", preferredContactChannel:"", idDocument:null, selfieWithId:null,
-    termsAccepted:false, termsAcceptedVersion:"", identitySkipped:false, noThaiAddress:true, addressFromProfile:false, refundBankId:"", refundAccountName:"", refundDeferred:false, noThaiBankAccount:false, wiseEmail:"", agreementConsent:false,
+    termsAccepted:false, termsAcceptedVersion:"", identitySkipped:false, noThaiAddress:true, addressFromProfile:false, refundBankId:"", refundAccountName:"", refundDeferred:true, refundDeferredChosen:false, noThaiBankAccount:false, wiseEmail:"", agreementConsent:false,
     // "qr": a PromptPay QR picture in place of the typed account (19/12/2026), when the switch is on.
     refundMethod:"bank",
     // "" follows the page language (Thai → Thai ID, English → passport) until
@@ -1344,7 +1344,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   // the page keeps only that draft's id and last four characters.
   const DEMO_PROFILE_KEY = "aj_demo_profile_v1";
   const DEMO_PROFILE_TTL_MS = 24 * 60 * 60 * 1000;
-  const DEMO_PROFILE_FIELDS = ["preferredContactChannel","refundBankId","refundAccountName","refundDeferred","refundMethod","noThaiBankAccount","wiseEmail","fullName","phone","email","deliveryInstructions","deliveryNoteLocation","deliveryNotes","addressLine","subdistrict","district","province","postalCode","maps","mapsText","mapsPlace","returnDifferent","returnMaps","returnMapsText","returnMapsPlace","termsAccepted","termsAcceptedVersion","identitySkipped","noThaiAddress","identityType","identityUploaded","identityExpiry","identityDraftId","identityDraftLast4","identityOnFileLast4","addressFromProfile","identityForeignConfirmed"];
+  const DEMO_PROFILE_FIELDS = ["preferredContactChannel","refundBankId","refundAccountName","refundDeferred","refundDeferredChosen","refundMethod","noThaiBankAccount","wiseEmail","fullName","phone","email","deliveryInstructions","deliveryNoteLocation","deliveryNotes","addressLine","subdistrict","district","province","postalCode","maps","mapsText","mapsPlace","returnDifferent","returnMaps","returnMapsText","returnMapsPlace","termsAccepted","termsAcceptedVersion","identitySkipped","noThaiAddress","identityType","identityUploaded","identityExpiry","identityDraftId","identityDraftLast4","identityOnFileLast4","addressFromProfile","identityForeignConfirmed"];
   let demoProfileSaveTimer = 0;
   // The delivery place priced in the calculator, carried into step 2's
   // Google Maps box so the customer does not paste it again. Only a Google
@@ -1398,6 +1398,8 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       for(const key of DEMO_PROFILE_FIELDS){
         if(saved.profile && key in saved.profile) demoProfile[key] = saved.profile[key];
       }
+      // Kept from before "later" came ticked (02/01/2027), with no account started: ticked as for everyone.
+      if(!demoProfile.refundDeferredChosen && !demoProfile.refundBankId && !demoProfile.refundAccountName && !demoProfile.noThaiBankAccount && demoProfile.refundMethod !== "qr") demoProfile.refundDeferred = true;
       demoProfile.noThaiAddress = true;
       demoProfile.mapsText = String(demoProfile.mapsText || "");
       demoProfile.mapsPlace = demoMapsPlace(demoProfile.mapsPlace);
@@ -4422,7 +4424,9 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     if(profile.refundAccountName) demoProfile.refundAccountName = String(profile.refundAccountName).trim();
     if(profile.refundAccountNumber && !demoAgreement.account && !bankIsQr) demoAgreement.account = String(profile.refundAccountNumber).replace(/\D/g, "");
     if(profile.noThaiBankAccount === true) demoProfile.noThaiBankAccount = true;
-    if(profile.refundDeferred === true) demoProfile.refundDeferred = true;
+    // "Later" comes ticked; an account already on file is used instead, unless the customer set the tick.
+    if(!demoProfile.refundDeferredChosen) demoProfile.refundDeferred = profile.refundDeferred === true
+      || !(qrOnFile && demoRefundQrOffered() || profile.refundAccountNumber && !bankIsQr || profile.noThaiBankAccount === true);
     for(const key of ["wiseEmail","wiseFullName","wiseCountry","wiseCurrency","wiseBankName","wiseAccountNumber","wiseSwift"]){
       if(profile[key] && !demoAgreement.wise[key]) demoAgreement.wise[key] = String(profile[key]).trim();
     }
@@ -5559,7 +5563,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     const payout = demoAgreement.wise.payout;
     const payoutOption = (value, label, help) => `<label class="demo-wise-payout"><input type="radio" name="demoWisePayout" value="${value}" ${payout === value ? "checked" : ""}><span>${esc(label)}</span>${help ? `<a class="btn demo-wise-help" href="${help}" target="_blank" rel="noopener noreferrer">${en ? "Read more" : "อ่านรายละเอียด"}</a>` : ""}</label>`;
     return `<h3>${en ? "Security Deposit Refund Account" : "บัญชีรับเงินค่าประกันคืน"}</h3>
-      <label class="option-row"><input type="checkbox" id="demoRefundDeferred" ${demoProfile.refundDeferred ? "checked" : ""}><div><b>${en ? "I will provide my refund account later" : "แจ้งบัญชีรับเงินค่าประกันคืนภายหลัง"}</b><div class="hint">${en ? "You can continue booking now. Send your refund account to AJ in chat before the deposit is returned." : "ดำเนินการจองต่อได้ แล้วแจ้งบัญชีทางแชทก่อนรับเงินค่าประกันคืน"}</div></div></label>
+      <label class="option-row"><input type="checkbox" id="demoRefundDeferred" ${demoProfile.refundDeferred ? "checked" : ""}><div><b>${en ? "I will provide my refund account later" : "แจ้งบัญชีรับเงินค่าประกันคืนภายหลัง"}</b><div class="hint">${en ? "You can continue booking now.<br>Send your refund account to AJ in chat before the deposit is returned." : "ดำเนินการจองต่อได้<br>แจ้งบัญชีทางแชทก่อนรับเงินค่าประกันคืน"}</div></div></label>
       <div data-refund-fields ${demoProfile.refundDeferred ? "hidden" : ""}>
       <div class="demo-refund-policy" role="note">
         <b>${en ? "Security deposit refund terms" : "เงื่อนไขการคืนเงินประกัน"}</b>
@@ -6688,6 +6692,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     guideLastScrollStage = "";
     saveLocal();
     renderCalc();
+    renewBookingQueue();
     window.requestAnimationFrame(() => {
       if(options.scrollTabs) byId("calcTabs")?.scrollIntoView({behavior:"smooth", block:"start"});
       else focusCurrentGuideTarget();
@@ -6788,6 +6793,59 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     actions.querySelector(":scope > span")?.remove();
     if(stepReadiness(1).tone === "ready") actions.querySelector(".step-readiness")?.remove();
     actions.querySelector("[data-step-go]")?.insertAdjacentHTML("beforebegin", `<div class="s1-amount"><b>${money(sum.total)}</b><small>${quote ? (en ? "delivery included" : "รวมค่าจัดส่งแล้ว") : loading ? (en ? "working out delivery" : "กำลังคำนวณค่าจัดส่ง") : (en ? "delivery not included" : "ไม่รวมค่าจัดส่ง")}</small></div>`);
+    paintStep1Choices();
+  }
+  // The floating amount covered Bundle, accessories and games, and its button
+  // led straight past them (owner, 02/01/2027). It names what is still further
+  // down, and its button goes there; once each has been on screen it is Next.
+  const step1Seen = {consoleId:"", ids:new Set()};
+  function step1Choices(){
+    const c = consoleById(state.calc.consoleId), en = state.lang === "en";
+    if(!c) return [];
+    return [
+      ["ps5BundleBlock", "Bundle"],
+      ["accessoryBlock", en ? "Accessories" : "อุปกรณ์เสริม"],
+      ...(gameUrl(c) && c.showGameButton !== false ? [["demoGameCard", en ? "Games" : "เกม"]] : [])
+    ].map(([id, label]) => ({id, label, el:byId(id)})).filter(item => item.el);
+  }
+  function step1Unseen(){
+    if(step1Seen.consoleId !== String(state.calc.consoleId)) Object.assign(step1Seen, {consoleId:String(state.calc.consoleId), ids:new Set()});
+    return step1Choices().filter(item => !step1Seen.ids.has(item.id));
+  }
+  /** Seen: its heading and first choice are above the floating amount. */
+  function noteStep1Seen(){
+    const bar = byId("stepActions1");
+    if(!DEMO_BOOKING || state.calc.step !== 1 || !bar.offsetParent || !bar.classList.contains("step1-bar")) return false;
+    const edge = bar.getBoundingClientRect().top, unseen = step1Unseen();
+    for(const item of unseen){
+      const box = item.el.getBoundingClientRect();
+      if(box.height && box.top + Math.min(box.height, 110) <= edge) step1Seen.ids.add(item.id);
+    }
+    return unseen.some(item => step1Seen.ids.has(item.id));
+  }
+  function paintStep1Choices(){
+    const actions = byId("stepActions1"), next = actions.querySelector("[data-step-go]"), en = state.lang === "en";
+    actions.querySelectorAll(".s1-more, [data-step1-more]").forEach(el => el.remove());
+    if(!next) return;
+    const unseen = step1Unseen(), tone = stepReadiness(1).tone;
+    next.hidden = unseen.length > 0;
+    if(!unseen.length) return;
+    next.insertAdjacentHTML("beforebegin", `<button class="btn primary" type="button" data-step1-more>${en ? "See options ↓" : "ดูตัวเลือก ↓"}</button>`);
+    // A queue problem keeps its own line.
+    if(!["ready", "checking"].includes(tone)) return;
+    actions.querySelector(".step-readiness")?.remove();
+    actions.insertAdjacentHTML("afterbegin", `<p class="s1-more"><b>${en ? "You can add" : "เลือกเพิ่มได้"}</b> ${unseen.map(item => esc(item.label)).join(" · ")}</p>`);
+  }
+  function showStep1More(){
+    const target = step1Unseen()[0]?.el;
+    if(!target) return;
+    target.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"});
+  }
+  if(DEMO_BOOKING){
+    let frame = 0;
+    const look = () => { frame ||= requestAnimationFrame(() => { frame = 0; if(noteStep1Seen()) renderStepActions(); }); };
+    window.addEventListener("scroll", look, {passive:true});
+    window.addEventListener("resize", look);
   }
   function openPlacePopup(){
     if(!DEMO_BOOKING || placePopup) return;
@@ -6867,7 +6925,9 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       const days = selectedDays();
       if(!Number.isFinite(days) || days < 3) return {tone:"error", text:tr("stepNeedMinDays")};
       if(state.availability.loading && !hasRecentAvailabilitySnapshot()) return {tone:"checking", text:tr("stepQueueChecking")};
-      if(state.availability.error || !hasRecentAvailabilitySnapshot()) return {tone:"error", text:tr("queueError"), retry:true};
+      if(state.availability.error) return {tone:"error", text:tr("queueError"), retry:true};
+      // Not failed, only older than five minutes: renewBookingQueue() is asking again.
+      if(!hasRecentAvailabilitySnapshot()) return {tone:"checking", text:tr("stepQueueChecking")};
       if(state.availability.gate.pass === false) return {tone:"error", text:state.availability.gate.message || tr("stepQueueUnavailable")};
       if(UNIFIED_FLOW_DEMO && !gameSelectionReady()) return {tone:"info", text:tr("stepNeedGames")};
       return {tone:"ready", text:tr("stepReadyDates")};
@@ -9310,11 +9370,21 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
         showRetrying();
         availabilityPayload = await fetchAvailabilityPayload(Date.now(), showRetrying, requireFresh);
       }
+      // The Bot may hand over an answer up to 15 minutes old while it reads a
+      // new one. Older than this page accepts: ask for the new one, rather than
+      // tell the customer the check failed (02/01/2027).
+      let readNow = requireFresh;
+      const tooOld = payload => Date.now() - (Number(payload?._ajFetchedAt) || Date.now()) > AVAILABILITY_VERIFIED_TTL_MS;
+      if(!requireFresh && tooOld(availabilityPayload)){
+        availabilityPayload = await fetchAvailabilityPayload(Date.now(), showRetrying, true);
+        readNow = true;
+      }
       state.availability.rows = normalizeAvailabilityRows(availabilityPayload);
       if(!state.availability.rows.length) throw new Error("Availability response is empty");
       state.availability.error = "";
       state.availability.stale = false;
-      state.availability.lastSync = Number(availabilityPayload?._ajFetchedAt) || Date.now();
+      // Read just now is just now, also on a phone whose clock is wrong.
+      state.availability.lastSync = readNow ? Date.now() : Math.min(Date.now(), Number(availabilityPayload?._ajFetchedAt) || Date.now());
       // The sheet answered: directly (the Bot was slow) or through the Bot
       // (the delivery app was slow).
       const fromSheet = ["sheet","apps-script"].includes(availabilityPayload?._ajSource);
@@ -9356,13 +9426,28 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     })();
     return availabilityRequest;
   }
+  /**
+   * A checked queue holds for five minutes. Step 1 left open longer said the
+   * check had failed when nothing had (owner, 02/01/2027), so it is asked again
+   * by itself: a little before it runs out, and when the customer comes back.
+   * Never while something is being typed or chosen; the page is drawn again.
+   */
+  let bookingQueueRenewedAt = 0;
+  function renewBookingQueue(){
+    if(document.hidden || state.calc.step !== 1 || !state.calc.consoleId || payResume.active || state.availability.loading) return;
+    if(!state.availability.error && Date.now() - Number(state.availability.lastSync || 0) < AVAILABILITY_VERIFIED_TTL_MS - 60000) return;
+    if(Date.now() - bookingQueueRenewedAt < 30000) return;
+    if(!byId("pane1")?.offsetParent || document.querySelector(".modal-overlay.open") || /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.nodeName || "")) return;
+    bookingQueueRenewedAt = Date.now();
+    fetchAvailability().catch(() => {});
+  }
   function renderAvailabilityHint(){
     const host = byId("availabilityHint");
     if(!host) return;
     state.availability.gate = evaluateAvailability();
     trackAvailabilityLoss(state.availability.gate);
-    if(state.availability.loading && !hasRecentAvailabilitySnapshot()) host.textContent = tr(state.availability.retrying ? "checkingAgain" : "checking");
-    else if(state.availability.error || (state.calc.consoleId && !hasRecentAvailabilitySnapshot())) host.innerHTML = `<div class="availability-feedback"><span>${esc(tr("queueError"))}</span><button class="btn availability-retry" type="button" data-availability-retry>${tr("retryQueue")}</button></div>`;
+    if(!hasRecentAvailabilitySnapshot() && (state.availability.loading || state.calc.consoleId && !state.availability.error)) host.textContent = tr(state.availability.retrying ? "checkingAgain" : "checking");
+    else if(state.availability.error) host.innerHTML = `<div class="availability-feedback"><span>${esc(tr("queueError"))}</span><button class="btn availability-retry" type="button" data-availability-retry>${tr("retryQueue")}</button></div>`;
     else if(state.availability.gate.message && !["ok","fallback","idle"].includes(state.availability.gate.mode)){
       host.innerHTML = `<span>${esc(state.availability.gate.message)}</span>${["busy","closed","hold"].includes(state.availability.gate.mode) ? waitlistButtonHtml(calcRentalContext()) + freeAlternativesHtml(calcRentalContext()) : ""}`;
     }
@@ -15056,11 +15141,11 @@ We apologize for the inconvenience and hope everyone stays safe.`
     if(selectedOnly){
       const selected = consoleById(state.calc.consoleId);
       if(!selected) return "";
-      const {normal,noId} = demoDepositChoices();
+      const {normal,noId} = demoDepositChoices(), en = lang === "en";
       const {bundleName} = selectedConsoleRentalTerms(selected);
       const name = bundleName ? `Bundle ${cName(selected)} · ${bundleName}` : cName(selected);
       const displayName = pricingKey(name) === "nintendoswitch1" ? `<span class="pricing-tier-device-name">${esc(name)}</span>` : esc(name);
-      return `<div class="pricing-tiers pricing-tiers-compact"><div class="pricing-tier pricing-tier-${tone(noId)}"><span class="pricing-tier-name">${displayName}</span><span class="pricing-tier-amount">${esc(money(normal))} → ${esc(money(noId))}</span></div></div>`;
+      return `<div class="pricing-tiers pricing-tiers-compact"><div class="pricing-tier pricing-tier-${tone(noId)}"><span class="pricing-tier-name">${en ? `${displayName} deposit` : `ค่าประกัน ${displayName}`}</span><span class="pricing-tier-pair"><span>${en ? "ID verified" : "ยืนยันตัวตน"} = ${esc(money(normal))}</span><span>${en ? "Not verified" : "ไม่ยืนยันตัวตน"} = ${esc(money(noId))}</span></span></div></div>`;
     }
     policy.devices.forEach(device => {
       const key = `${device.securityDeposit}:${device.noIdentityDeposit}:${specialModels.has(pricingKey(device.name)) ? "special" : "other"}`;
@@ -15757,6 +15842,7 @@ We apologize for the inconvenience and hope everyone stays safe.`
       }
       if(DEMO_BOOKING){
         if(event.target.closest("[data-place-popup]")){ openPlacePopup(); return; }
+        if(event.target.closest("[data-step1-more]")){ showStep1More(); return; }
         if(event.target.closest("[data-step1-quote]")){ openQuotePopup("step1", state.calc.consoleId); return; }
         if(event.target.closest("[data-place-close]")){ closePlacePopup(); return; }
         if(event.target.closest("[data-place-confirm]")){ confirmPlacePopup(); return; }
@@ -16281,7 +16367,7 @@ We apologize for the inconvenience and hope everyone stays safe.`
       if(event.target.id === "demoNoContractOpt"){
         setDemoNoContract(event.target.checked);
       }
-      if(event.target.id === "demoRefundDeferred"){ demoProfile.refundDeferred = event.target.checked; saveDemoProfile({now:true}); renderDemoRefundSection(); renderStepActions(); }
+      if(event.target.id === "demoRefundDeferred"){ demoProfile.refundDeferred = event.target.checked; demoProfile.refundDeferredChosen = true; saveDemoProfile({now:true}); renderDemoRefundSection(); renderStepActions(); }
       if(event.target.name === "demoRefundMethod"){ demoProfile.refundMethod = event.target.value === "qr" ? "qr" : "bank"; saveDemoProfile(); renderDemoRefundSection(); renderStepActions(); }
       if(event.target.id === "demoRefundQrFile"){
         const file = event.target.files?.[0];
@@ -17215,12 +17301,14 @@ We apologize for the inconvenience and hope everyone stays safe.`
         loadReservationAmounts().catch(() => {});
         loadRentalPromotions().catch(error => console.warn("Rental promotions unavailable",error));
         refreshBrowseAvailability();
+        renewBookingQueue();
       }
     });
     window.setInterval(() => {
       if(!document.hidden) loadRentalPromotions().catch(error => console.warn("Rental promotions unavailable",error));
     }, 60000);
     window.setInterval(refreshBrowseAvailability, 60000);
+    window.setInterval(renewBookingQueue, 15000);
     syncBoardGameCatalog().catch(() => {});
     window.addEventListener("pageshow", event => {
       resetShareUi();
@@ -17228,6 +17316,7 @@ We apologize for the inconvenience and hope everyone stays safe.`
       // The browser's back button restores this page as it was when the
       // payment page opened, cover and all.
       if(event.persisted) window.setTimeout(handleReturnFromPayment, 150);
+      if(event.persisted) renewBookingQueue();
     });
     // Or reloads it, when the browser did not keep it.
     window.setTimeout(handleReturnFromPayment, 600);
