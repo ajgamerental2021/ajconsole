@@ -132,6 +132,9 @@ test('migrated website pages introduce no hardcoded colors', t => {
     const baseline = execFileSync('git', ['show', `${revision}:${path}`], { cwd: root, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 });
     const current = path === 'index.html' ? homeSource() : readFileSync(new URL(path, root), 'utf8');
     const colors = source => (source.match(/#[\da-f]{3,8}\b|rgba?\(\s*\d[^)]+\)/gi) ?? []).sort();
-    assert.deepEqual(colors(current), colors(baseline), path);
+    // A colour may go away with the text it was on; none may be added.
+    const left = colors(baseline);
+    const added = colors(current).filter(color => { const at = left.indexOf(color); if(at < 0) return true; left.splice(at, 1); return false; });
+    assert.deepEqual(added, [], path);
   }
 });

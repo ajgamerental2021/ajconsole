@@ -678,7 +678,7 @@ test('editing the rental period on the Rental ID page opens only the queue calen
 
 test('connecting LINE opens the phone app directly and restores the booking step', () => {
   assert.match(html, /const LINE_CONNECT_HANDOFF_KEY = "aj_line_connect_handoff_v1"/);
-  assert.match(html, /new URL\(`line:\/\/app\/\$\{CONFIG\.lineLiffId\}`\)/);
+  assert.match(html, /`line:\/\/app\/\$\{CONFIG\.lineLiffId\}\?/);
   assert.match(html, /id="lineConnectBtn" href="#"/);
   assert.match(html, /pending = await ensureLineConnectHandoff\(draft\)/);
   assert.doesNotMatch(html, /window\.open\("about:blank"/);
@@ -705,21 +705,22 @@ test('connecting LINE opens the phone app directly and restores the booking step
   assert.match(html, /if\(!result\.draftSaved\) await saveLineBookingDraft\(pending, draft\)/);
   assert.doesNotMatch(html, /contactLineReady:/);
   assert.doesNotMatch(html, /contactEmailSelected:/);
-  assert.match(html, /contactLineBrowserNote:"หมายเหตุ:.*Chrome และ Safari เท่านั้น"/);
-  assert.match(html, /contactLineBrowserNote:"Note:.*Chrome and Safari only\."/);
+  // Every browser works now (02/01/2027): nothing says Chrome and Safari only.
+  assert.doesNotMatch(html, /Chrome และ Safari เท่านั้น|Chrome and Safari only/);
   assert.match(html, /id="lineConnectBtn" href="#"/);
   assert.doesNotMatch(html, /id="lineConnectBtn"[^>]*aria-disabled=/);
   assert.match(html, /lineConnectErrorKey = "contactLineExpired"/);
-  assert.match(html, /lineConnectErrorKey = code === "line_draft_too_large"/);
+  assert.match(html, /sheet\.error = code === "line_draft_too_large"/);
   assert.match(html, /contactLineConsentHelp:"หลังแตะเชื่อม LINE.*อนุญาต \(Allow\)/);
   assert.match(html, /contactLineConsentHelp:"After tapping Connect LINE.*tap Allow/);
   // The Allow advice is a pop-up on both LINE buttons now, not text under them (05/11/2026).
   assert.doesNotMatch(html, /<p class="demo-line-consent-help">/);
-  assert.match(html, /contactLinePopupBody:"หาก LINE แสดงหน้าขออนุญาต ให้กด อนุญาต \(Allow\) แล้วรอจนกลับมาหน้าจอง หากกดยกเลิกจะเชื่อมไม่สำเร็จ"/);
-  assert.match(html, /contactLinePopupBody:"If LINE asks for permission, tap Allow and wait until you are back on this booking page\. Tapping Cancel will not connect your account\."/);
+  assert.match(html, /contactLinePopupBody:"หาก LINE แสดงหน้าขออนุญาต\\nให้กด อนุญาต \(Allow\)\\nแล้วรอจนกลับมาหน้าจอง\\nหากกดยกเลิกจะเชื่อมไม่สำเร็จ"/);
+  assert.match(html, /contactLinePopupBody:"If LINE asks for permission, tap Allow\.\\nWait until you are back on this booking page\.\\nTapping Cancel will not connect your account\."/);
   assert.match(html, /contactLinePopupGo:"รับทราบและเชื่อม LINE"/);
   assert.match(html, /contactLinePopupGo:"OK, connect LINE"/);
-  assert.match(html, /byId\("lineConnectPopupGo"\)\?\.addEventListener\("click", \(\) => \{ closeModal\(\); startLineConnect\(fallback\); \}\);/);
+  // The green button is a real link, never code that opens LINE after a wait.
+  assert.match(html, /<a class="btn primary line-connect-go" id="lineConnectPopupGo" href="\$\{esc\(links\.main\)\}">/);
   assert.match(html, /contactLineTrouble:"เชื่อม LINE ไม่ได้\? ลองกดปุ่มนี้แทน"/);
   assert.match(html, /contactLineTrouble:"Can't connect LINE\? Try this button instead\."/);
   assert.doesNotMatch(html, /LINE did not open\?\s*"\s*:\s*"LINE ไม่เปิด\?/);

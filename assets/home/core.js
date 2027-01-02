@@ -613,14 +613,23 @@ You may ask to access, correct, object to, restrict or delete your data, or with
       contactLineConnect:"เชื่อม LINE เพื่อรับข้อมูลการจอง",
       contactLineConnected:"เชื่อม LINE แล้ว",
       contactLinePopupTitle:"ก่อนเชื่อม LINE",
-      contactLinePopupBody:"หาก LINE แสดงหน้าขออนุญาต ให้กด อนุญาต (Allow) แล้วรอจนกลับมาหน้าจอง หากกดยกเลิกจะเชื่อมไม่สำเร็จ",
+      contactLinePopupBody:"หาก LINE แสดงหน้าขออนุญาต\nให้กด อนุญาต (Allow)\nแล้วรอจนกลับมาหน้าจอง\nหากกดยกเลิกจะเชื่อมไม่สำเร็จ",
       contactLinePopupGo:"รับทราบและเชื่อม LINE",
       contactLinePopupCancel:"ยกเลิก",
       contactLineConsentHelp:"หลังแตะเชื่อม LINE หาก LINE แสดงหน้าขออนุญาต ให้กด อนุญาต (Allow) แล้วรอจนกลับมาหน้าจอง หากกดยกเลิกจะเชื่อมไม่สำเร็จ",
       contactLineTrouble:"เชื่อม LINE ไม่ได้? ลองกดปุ่มนี้แทน",
       contactLineTryAlternative:"ลองเชื่อม LINE อีกวิธี",
       contactLineStartFailed:"ยังเตรียมการเชื่อม LINE ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วกดเชื่อม LINE อีกครั้ง",
-      contactLineBrowserNote:"หมายเหตุ: การกลับหน้าจองอัตโนมัติหลังเชื่อม LINE รองรับ Chrome และ Safari เท่านั้น",
+      contactLineBrowserNote:"เชื่อมเสร็จแล้ว กลับมาที่หน้านี้ได้เลย\nระบบจะอัปเดตให้เอง ข้อมูลที่กรอกไว้ยังอยู่ครบ",
+      contactLineWaiting:"กำลังรอการยืนยันจาก LINE\nกดอนุญาตแล้ว หน้านี้จะอัปเดตให้เอง",
+      contactLineOtherWays:"LINE ไม่เปิดใช่ไหม ลองวิธีนี้",
+      contactLineOpenOther:"เปิดแอป LINE อีกแบบ",
+      contactLineWebLogin:"เข้าสู่ระบบ LINE ในเบราว์เซอร์นี้",
+      contactLineScan:"สแกน QR นี้ด้วยมือถือที่มี LINE\nแล้วกดอนุญาต หน้านี้จะอัปเดตให้เอง",
+      contactLineScanBody:"สแกนแล้ว LINE จะขออนุญาต ให้กด อนุญาต (Allow)",
+      contactLineInApp:"ตอนนี้เปิดเว็บอยู่ในแอปอื่น\nถ้า LINE ไม่เปิด ให้คัดลอกลิงก์ไปเปิดใน Safari หรือ Chrome",
+      contactLineCopyLink:"คัดลอกลิงก์หน้าจอง",
+      contactLineTryAgain:"ลองอีกครั้ง",
       contactLinePreparing:"กำลังเตรียม LINE…",
       contactLineExpired:"การเชื่อม LINE ใช้เวลานานเกินไป กรุณากดเชื่อมอีกครั้ง",
       contactLineRetry:"เปิด LINE อีกครั้ง",
@@ -820,14 +829,23 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       contactLineConnect:"Connect LINE",
       contactLineConnected:"LINE connected",
       contactLinePopupTitle:"Before connecting LINE",
-      contactLinePopupBody:"If LINE asks for permission, tap Allow and wait until you are back on this booking page. Tapping Cancel will not connect your account.",
+      contactLinePopupBody:"If LINE asks for permission, tap Allow.\nWait until you are back on this booking page.\nTapping Cancel will not connect your account.",
       contactLinePopupGo:"OK, connect LINE",
       contactLinePopupCancel:"Cancel",
       contactLineConsentHelp:"After tapping Connect LINE, if LINE asks for permission, tap Allow and wait to return to this booking. Cancelling will not connect your account.",
       contactLineTrouble:"Can't connect LINE? Try this button instead.",
       contactLineTryAlternative:"Try another way to connect LINE",
       contactLineStartFailed:"Could not prepare the LINE connection. Check your internet connection, then tap Connect LINE again.",
-      contactLineBrowserNote:"Note: Automatic return after connecting LINE supports Chrome and Safari only.",
+      contactLineBrowserNote:"Once connected, just come back to this page.\nIt updates by itself, and your details are still here.",
+      contactLineWaiting:"Waiting for LINE.\nOnce you tap Allow, this page updates by itself.",
+      contactLineOtherWays:"LINE did not open? Try one of these",
+      contactLineOpenOther:"Open the LINE app another way",
+      contactLineWebLogin:"Log in to LINE in this browser",
+      contactLineScan:"Scan this QR with the phone that has LINE.\nTap Allow there, and this page updates by itself.",
+      contactLineScanBody:"After you scan, LINE asks for permission. Tap Allow.",
+      contactLineInApp:"This page is open inside another app.\nIf LINE does not open, copy the link into Safari or Chrome.",
+      contactLineCopyLink:"Copy the booking link",
+      contactLineTryAgain:"Try again",
       contactLinePreparing:"Preparing LINE…",
       contactLineExpired:"The LINE connection timed out. Please tap Connect LINE again.",
       contactLineRetry:"Open LINE again",
@@ -3685,7 +3703,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     if(["Bangkok","กรุงเทพมหานคร"].includes(demoProfile.province)) demoProfile.province = demoAddressAutofilled.province = en ? "Bangkok" : "กรุงเทพมหานคร";
     localizeDemoAddress();
     card.innerHTML = `<h3>${en ? "Customer and delivery details" : "ข้อมูลลูกค้าและที่อยู่จัดส่ง"}</h3>
-      ${payResume.active ? "" : `<section class="demo-contact-channel"><b>${esc(tr("contactChannelTitle"))}</b><p>${esc(tr(en ? "contactChannelEnglishHelp" : "contactChannelThaiHelp"))}</p><div class="demo-contact-channel-actions${en ? " demo-contact-channel-actions-en" : ""}">${bookingLineConnection() ? `<span class="demo-contact-connected">${esc(tr("contactLineConnected"))}${demoProfile.lineDisplayName ? ` · ${esc(demoProfile.lineDisplayName)}` : ""}</span>` : `<a class="btn demo-line-btn" id="lineConnectBtn" href="#">${contactBrandIcon("line")}${esc(tr("contactLineConnect"))}</a>`}${en ? `<button class="btn demo-wa-btn" id="demoWhatsAppConnectBtn" type="button" aria-pressed="${demoProfile.preferredContactChannel === "whatsapp"}">${contactBrandIcon("whatsapp")}${esc(tr("contactWhatsApp"))}</button>` : ""}</div>${bookingLineConnection() && !lineFriendExempt() ? lineFriendStepHtml() : ""}${!bookingLineConnection() ? `<p class="demo-line-app-help">${esc(tr("contactLineTrouble"))} <a id="lineConnectFallback" href="#">${esc(tr("contactLineTryAlternative"))}</a></p>${lineConnectErrorKey ? `<p class="demo-line-error" role="alert">${esc(tr(lineConnectErrorKey))}</p>` : ""}<p class="demo-line-browser-note">${esc(tr("contactLineBrowserNote"))}</p>` : ""}</section>`}
+      ${payResume.active ? "" : `<section class="demo-contact-channel"><b>${esc(tr("contactChannelTitle"))}</b><p>${esc(tr(en ? "contactChannelEnglishHelp" : "contactChannelThaiHelp"))}</p><div class="demo-contact-channel-actions${en ? " demo-contact-channel-actions-en" : ""}">${bookingLineConnection() ? `<span class="demo-contact-connected">${esc(tr("contactLineConnected"))}${demoProfile.lineDisplayName ? ` · ${esc(demoProfile.lineDisplayName)}` : ""}</span>` : `<a class="btn demo-line-btn" id="lineConnectBtn" href="#">${contactBrandIcon("line")}${esc(tr("contactLineConnect"))}</a>`}${en ? `<button class="btn demo-wa-btn" id="demoWhatsAppConnectBtn" type="button" aria-pressed="${demoProfile.preferredContactChannel === "whatsapp"}">${contactBrandIcon("whatsapp")}${esc(tr("contactWhatsApp"))}</button>` : ""}</div>${bookingLineConnection() && !lineFriendExempt() ? lineFriendStepHtml() : ""}${!bookingLineConnection() ? `<p class="demo-line-app-help">${esc(tr("contactLineTrouble"))} <a id="lineConnectFallback" href="#">${esc(tr("contactLineTryAlternative"))}</a></p>${lineConnectErrorKey ? `<p class="demo-line-error" role="alert">${esc(tr(lineConnectErrorKey))}</p>` : ""}<p class="demo-line-browser-note">${esc(tr("contactLineBrowserNote")).replace(/\n/g, "<br>")}</p>` : ""}</section>`}
       ${state.calc.retVerified && hasVerifiedAgreementRecord() && demoIdentityExpired() ? `<div class="demo-choice-warning">${en ? "The ID card or passport on your agreement has expired, or expires before the return date, so a new Master Agreement and renewed identity verification are required before this rental. Please upload your current document in step 3." : "บัตรประชาชนหรือ Passport ในสัญญาเดิมหมดอายุแล้ว หรือหมดอายุก่อนวันคืนเครื่อง ต้องทำข้อตกลงหลักใหม่โดยยืนยันตัวตนใหม่อีกครั้งก่อนเช่าครั้งนี้ กรุณาอัปโหลดรูปเอกสารฉบับปัจจุบันในขั้นตอนที่ 3"}</div>` : ""}
       ${demoIdentityCoveredByAgreement() ? `<div class="demo-contract-status">${esc(demoAgreementCoverText())}</div>` : ""}
       ${coveredExpiryFieldHtml()}
@@ -5783,7 +5801,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     if(has("signatureDataUrl")) return {step:3, field:"demoSignaturePad", message: en ? "Please sign inside the box again." : "กรุณาเซ็นลายเซ็นในกรอบอีกครั้ง"};
     if(has("consentAccepted", "privacyAccepted", "termsAccepted")) return {step:3, field:"demoAgreementConsent", message: en ? "Please tick to confirm and agree to the agreement." : "กรุณาติ๊กยืนยันและยอมรับสัญญา"};
     if(code === "booking_context_not_found" || code === "agreement_context_unavailable") return {step:3, message: en ? "The booking session timed out. Please press confirm again." : "ข้อมูลการจองหมดเวลา กรุณากดยืนยันอีกครั้ง"};
-    return {step:3, message: en ? "The agreement could not be saved right now. Please try again in a moment." : "บันทึกสัญญาไม่สำเร็จในขณะนี้ กรุณาลองใหม่อีกครั้ง"};
+    return {step:3, retry:true, message: en ? "We could not reach the shop's system just now. Your details and signature are still here. Please press Send again." : "ติดต่อระบบของร้านไม่ได้ชั่วคราว ข้อมูลและลายเซ็นของคุณยังอยู่ครบ กรุณากดส่งอีกครั้ง"};
   }
   // Takes the renter to the field to fix and says what is wrong with it.
   function showDemoAgreementProblem(error){
@@ -5804,9 +5822,25 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
         field.scrollIntoView({behavior:"smooth", block:"center"});
       }
     }
-    showDemoProgressProblem(problem.message, problem.step, {field: problem.field || ""});
+    showDemoProgressProblem(problem.message, problem.step, {field: problem.field || "", retryConfirm: !!problem.retry});
+  }
+  // Nothing the renter typed is wrong: the line dropped, the answer came too
+  // late or the shop's system was restarting. Sending the same thing again is safe.
+  function agreementSendInterrupted(error){
+    const code = String(error?.message || "");
+    return error instanceof TypeError || error?.name === "AbortError" || error?.status >= 500 || error?.status === 429 || /^HTTP 5\d\d$/.test(code);
   }
   async function submitDemoAgreement(contextToken){
+    for(let attempt = 1; ; attempt++){
+      try{ return await sendDemoAgreement(contextToken); }
+      catch(error){
+        if(attempt >= 3 || !agreementSendInterrupted(error)) throw error;
+        console.warn("Sending the agreement again", error);
+        await new Promise(resolve => setTimeout(resolve, attempt * 2000));
+      }
+    }
+  }
+  async function sendDemoAgreement(contextToken){
     if(!demoAgreementNeeded()) return;
     if(state.calc.rentalCode && (demoAgreement.submittedFor === state.calc.rentalCode || state.calc.demoAgreementFor === state.calc.rentalCode)) return;
     if(!contextToken) throw new Error("agreement_context_unavailable");
@@ -5833,13 +5867,14 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
         refundAccountName: String(demoProfile.refundAccountName || "").trim(),
         ...demoRefundQrFields()
       })
-    }, 60000);
+    }, 45000);
     const result = await response.json().catch(() => ({}));
     // The signature and details are kept until payment; the contract is made
     // only once the rental is paid.
     if(!response.ok || !(result.pending || result.signed)){
       const error = new Error(result.error || `HTTP ${response.status}`);
       error.fields = result.fields || [];
+      error.status = response.status;
       throw error;
     }
     demoAgreement.submittedFor = state.calc.rentalCode;
@@ -13974,17 +14009,6 @@ We apologize for the inconvenience and hope everyone stays safe.`
     }
     return saved;
   }
-  function updateLineConnectLinks(pending){
-    const origin = isInsideLineClient() ? "line" : "browser";
-    const main = byId("lineConnectBtn");
-    const fallback = byId("lineConnectFallback");
-    if(main){
-      main.href = lineConnectionAppUrl(state.lang, origin, pending.id, lineBookingSelection());
-      main.removeAttribute("aria-busy");
-      main.innerHTML = `${contactBrandIcon("line")}${esc(tr("contactLineConnect"))}`;
-    }
-    if(fallback) fallback.href = lineConnectionWebAppUrl(state.lang, origin, pending.id, lineBookingSelection());
-  }
   async function ensureLineConnectHandoff(draft){
     const response = await bookingFetch(new URL("/api/customers/line-connection/start", CONFIG.contractWebUrl), {
       method:"POST", cache:"no-store", headers:{"Content-Type":"application/json"}, body:JSON.stringify({draft})
@@ -14002,13 +14026,40 @@ We apologize for the inconvenience and hope everyone stays safe.`
     if(!result.draftSaved) await saveLineBookingDraft(pending, draft);
     return pending;
   }
+  function finishLineConnect(step){
+    rememberLineConnectHandoff(null);
+    if(lineConnectSheetOpen()) closeModal();
+    lineConnectSheet = null;
+    lineConnectErrorKey = "";
+    state.calc.step = step;
+    state.beforeRentActive = false;
+    saveLocal();
+    render();
+    toast(tr("contactLineConnected"));
+    byId("demoCustomerCard")?.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  function endLineConnectUnfinished(step){
+    rememberLineConnectHandoff(null);
+    // LINE may have brought the customer back in another tab of this browser.
+    if(activeLineConnection()){
+      demoProfile.lineUserId = activeLineConnection().userId;
+      demoProfile.lineDisplayName = activeLineConnection().displayName || "";
+      finishLineConnect(step || state.calc.step);
+      return;
+    }
+    lineConnectErrorKey = "contactLineExpired";
+    if(lineConnectSheetOpen()){
+      Object.assign(lineConnectSheet, {status:"failed", error:"contactLineExpired", pending:null});
+      drawLineConnectSheet();
+    }
+    render();
+    toast(tr("contactLineExpired"));
+  }
   async function pollLineConnectHandoff(){
     clearTimeout(lineConnectPollTimer);
     const pending = pendingLineConnectHandoff();
     if(!pending){
-      lineConnectErrorKey = "contactLineExpired";
-      render();
-      toast(tr("contactLineExpired"));
+      endLineConnectUnfinished(state.calc.step);
       return;
     }
     if(!pending.launchedAt || lineConnectPollInFlight) return;
@@ -14021,18 +14072,12 @@ We apologize for the inconvenience and hope everyone stays safe.`
       if(response.ok && result.status === "connected"){
         rememberLineConnectHandoff(null);
         if(saveVerifiedLineConnection(result)){
-          state.calc.step = pending.step;
-          state.beforeRentActive = false;
-          saveLocal();
-          render();
-          toast(tr("contactLineConnected"));
-          byId("demoCustomerCard")?.scrollIntoView({behavior:"smooth",block:"start"});
+          finishLineConnect(pending.step);
           return;
         }
       }
       if(response.status === 404){
-        rememberLineConnectHandoff(null);
-        toast(tr("contactLineExpired"));
+        endLineConnectUnfinished(pending.step);
         return;
       }
       if(result.status === "connected") return;
@@ -14070,23 +14115,74 @@ We apologize for the inconvenience and hope everyone stays safe.`
       return true;
     }catch{ return false; }
   }
-  function lineConnectionAppUrl(language, origin="browser", id="", selection=""){
-    const url = new URL(`line://app/${CONFIG.lineLiffId}`);
-    url.searchParams.set("lineConnect", "1");
-    if(/^[A-Za-z0-9_-]{32,64}$/.test(id)) url.searchParams.set("id", id);
-    url.searchParams.set("lang", language === "en" ? "en" : "th");
-    url.searchParams.set("origin", origin === "line" ? "line" : "browser");
-    if(selection && selection.length <= 350) url.searchParams.set("lineSelection", selection);
-    return url.href;
+  function lineConnectionQuery(language, origin="browser", id="", selection=""){
+    const query = new URLSearchParams({lineConnect:"1"});
+    if(/^[A-Za-z0-9_-]{32,64}$/.test(id)) query.set("id", id);
+    query.set("lang", language === "en" ? "en" : "th");
+    query.set("origin", ["line", "qr"].includes(origin) ? origin : "browser");
+    if(selection && selection.length <= 350) query.set("lineSelection", selection);
+    return query.toString();
   }
+  // The same LINE page, reached four ways. Which one works depends on the
+  // phone and the browser, so the pop-up offers the best first and keeps the
+  // others one tap away (02/01/2027).
+  // line:// asks the phone directly. A browser with no LINE app shows nothing.
+  function lineConnectionAppUrl(language, origin="browser", id="", selection=""){
+    return `line://app/${CONFIG.lineLiffId}?${lineConnectionQuery(language, origin, id, selection)}`;
+  }
+  // LINE's own address: opens the app, or this site's LINE page without it.
   function lineConnectionWebAppUrl(language, origin="browser", id="", selection=""){
-    const url = new URL(`https://line.me/R/app/${CONFIG.lineLiffId}`);
-    url.searchParams.set("lineConnect", "1");
-    if(/^[A-Za-z0-9_-]{32,64}$/.test(id)) url.searchParams.set("id", id);
-    url.searchParams.set("lang", language === "en" ? "en" : "th");
-    url.searchParams.set("origin", origin === "line" ? "line" : "browser");
-    if(selection && selection.length <= 350) url.searchParams.set("lineSelection", selection);
-    return url.href;
+    return `https://liff.line.me/${CONFIG.lineLiffId}/?${lineConnectionQuery(language, origin, id, selection)}`;
+  }
+  // Android browsers open the named app, and go to the second address when it
+  // is not installed instead of leaving an empty tab.
+  function lineConnectionAndroidUrl(language, origin="browser", id="", selection=""){
+    const instead = lineConnectionWebAppUrl(language, origin, id, selection);
+    return `intent://app/${CONFIG.lineLiffId}?${lineConnectionQuery(language, origin, id, selection)}#Intent;scheme=line;package=jp.naver.line.android;S.browser_fallback_url=${encodeURIComponent(instead)};end`;
+  }
+  // LINE's login page in this browser: needs no LINE app on this device.
+  function lineConnectionLoginUrl(language, origin="browser", id="", selection=""){
+    return `${location.origin}/?${lineConnectionQuery(language, origin, id, selection)}&lineWeb=1`;
+  }
+  function lineConnectDevice(){
+    const ua = String(navigator.userAgent || "");
+    const android = /Android/i.test(ua);
+    const ios = !android && (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && Number(navigator.maxTouchPoints) > 1));
+    return {
+      android, ios, desktop:!android && !ios,
+      // Facebook, Instagram, TikTok and others show sites inside their own app.
+      inApp:!isInsideLineClient() && /FBAN|FBAV|FB_IAB|Instagram|Messenger|musical_ly|TikTok|Bytedance|Twitter|MicroMessenger|Snapchat|Pinterest/i.test(ua)
+    };
+  }
+  function lineConnectionLinks(id){
+    const device = lineConnectDevice();
+    const origin = isInsideLineClient() ? "line" : "browser";
+    const make = builder => builder(state.lang, origin, id, lineBookingSelection());
+    const direct = make(device.android ? lineConnectionAndroidUrl : lineConnectionAppUrl);
+    const official = make(lineConnectionWebAppUrl);
+    return device.android && !device.inApp && origin !== "line"
+      ? {main:direct, other:official, login:make(lineConnectionLoginUrl)}
+      : {main:official, other:direct, login:make(lineConnectionLoginUrl)};
+  }
+  let qrMakerPromise = null;
+  function loadQrMaker(){
+    if(typeof window.qrcode === "function") return Promise.resolve(window.qrcode);
+    qrMakerPromise ||= new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "/assets/vendor/qrcode-generator-1.4.4.js";
+      script.onload = () => resolve(window.qrcode);
+      script.onerror = error => { qrMakerPromise = null; script.remove(); reject(error); };
+      document.head.appendChild(script);
+    });
+    return qrMakerPromise;
+  }
+  // Black on white whatever the page's colours: phones must be able to read it.
+  async function lineConnectQrHtml(id, language){
+    const make = await bookingWait(loadQrMaker(), 10000);
+    const qr = make(0, "M");
+    qr.addData(lineConnectionWebAppUrl(language, "qr", id));
+    qr.make();
+    return `<img src="${qr.createDataURL(6, 24)}" alt="QR LINE" width="230" height="230" style="display:block;width:230px;height:230px;margin:0 auto;border-radius:14px;image-rendering:pixelated">`;
   }
   const LINE_DRAFT_CALC_FIELDS = ["step","type","consoleId","start","end","datesTouched","bundleId","extras","boardgames","bundleOpen","bgOpen","ret","retVerified","identityEvidenceChecked","retVerificationMethod","retVerifiedLineUserId","retVerificationToken","vip","masterAgreement","masterAgreementAccepted","masterAgreementAcceptedAt","reviewGoogle","reviewFacebook","noContract","rentalTermsAccepted","rentalTermsAcceptedAt","rentalTermsVersion","rentalTermsLanguage","maps","games","later","guideDone","guideConsoleId"];
   function lineBookingDraft(){
@@ -14154,34 +14250,73 @@ We apologize for the inconvenience and hope everyone stays safe.`
   function launchLineConnection(pending){
     pending.launchedAt = Date.now();
     rememberLineConnectHandoff(pending);
-    updateLineConnectLinks(pending);
     void pollLineConnectHandoff();
   }
-  let lineConnectLaunchPromise = null;
-  // Both LINE buttons ask first (owner, 05/11/2026): what to do on LINE's
-  // permission screen is read at the moment it matters, not as small print
-  // under the button that most customers scroll past.
+  // One pop-up for connecting LINE, on both buttons (owner, 05/11/2026: what to
+  // do on LINE's permission screen is read at the moment it matters).
+  // The LINE session is made while the customer reads, so the green button is a
+  // real link by the time it is tapped. It used to open LINE from code after
+  // waiting for the server; many browsers refuse that, or leave an empty tab
+  // (02/01/2027).
+  let lineConnectSheet = null;
+  function lineConnectSheetOpen(){
+    return !!lineConnectSheet && !!byId("lineConnectSheet") && !!byId("simpleModal")?.classList.contains("open");
+  }
   function connectLine(event){
     event.preventDefault();
-    if(lineConnectLaunchPromise) return;
-    const fallback = !!event.target.closest("#lineConnectFallback");
-    const draw = () => {
-      showModal(tr("contactLinePopupTitle"), `<p>${esc(tr("contactLinePopupBody"))}</p><div class="start-passed-actions"><button class="btn" type="button" id="lineConnectPopupCancel">${esc(tr("contactLinePopupCancel"))}</button><button class="btn primary line-connect-go" type="button" id="lineConnectPopupGo">${contactBrandIcon("line")}${esc(tr("contactLinePopupGo"))}</button></div>`, {relocalize:draw});
-      byId("lineConnectPopupCancel")?.addEventListener("click", closeModal);
-      byId("lineConnectPopupGo")?.addEventListener("click", () => { closeModal(); startLineConnect(fallback); });
-    };
-    draw();
-  }
-  function startLineConnect(fallback){
-    if(lineConnectLaunchPromise) return;
-    const button = byId(fallback ? "lineConnectFallback" : "lineConnectBtn");
-    if(button){
-      button.setAttribute("aria-busy", "true");
-      button.textContent = tr("contactLinePreparing");
-    }
+    lineConnectSheet = {status:"preparing", pending:null, error:"", opened:false, other:!!event.target.closest("#lineConnectFallback"), qr:""};
     lineConnectErrorKey = "";
-    byId("demoCustomerCard")?.querySelector(".demo-line-error")?.remove();
-    lineConnectLaunchPromise = (async () => {
+    drawLineConnectSheet();
+    void prepareLineConnect(lineConnectSheet);
+  }
+  function drawLineConnectSheet(){
+    const sheet = lineConnectSheet;
+    if(!sheet) return;
+    const lines = key => esc(tr(key)).replace(/\n/g, "<br>");
+    const device = lineConnectDevice();
+    const links = sheet.pending ? lineConnectionLinks(sheet.pending.id) : null;
+    const row = (html) => `<div class="line-connect-row">${html}</div>`;
+    const action = (id, key, href) => row(`<a class="btn line-connect-other" id="${id}" href="${esc(href)}">${esc(tr(key))}</a>`);
+    const cancel = `<button class="btn" type="button" id="lineConnectPopupCancel">${esc(tr("contactLinePopupCancel"))}</button>`;
+    const go = `${contactBrandIcon("line")}${esc(tr("contactLinePopupGo"))}`;
+    let body = "";
+    if(sheet.status === "failed"){
+      body = `<p class="demo-line-error" role="alert">${lines(sheet.error)}</p><div class="start-passed-actions">${cancel}<button class="btn primary" type="button" id="lineConnectPopupAgain">${esc(tr("contactLineTryAgain"))}</button></div>`;
+    }else if(device.desktop){
+      body = `<p>${lines("contactLineScan")}</p><div class="line-connect-qr" aria-live="polite">${sheet.qr || `<span class="line-connect-wait">${esc(tr("contactLinePreparing"))}</span>`}</div><p class="hint">${lines("contactLineScanBody")}</p>
+        ${links ? action("lineConnectPopupLogin", "contactLineWebLogin", links.login) : ""}<div class="start-passed-actions">${cancel}</div>`;
+    }else{
+      const showOthers = links && (sheet.other || sheet.opened);
+      body = `${sheet.opened ? `<p class="line-connect-wait" role="status">${lines("contactLineWaiting")}</p>` : `<p>${lines("contactLinePopupBody")}</p>`}
+        <div class="start-passed-actions">${cancel}${links
+          ? `<a class="btn primary line-connect-go" id="lineConnectPopupGo" href="${esc(links.main)}">${sheet.opened ? `${contactBrandIcon("line")}${esc(tr("contactLineRetry"))}` : go}</a>`
+          : `<button class="btn primary line-connect-go" type="button" id="lineConnectPopupPreparing" disabled aria-busy="true">${esc(tr("contactLinePreparing"))}</button>`}</div>
+        ${showOthers ? `<div class="line-connect-others"><b>${esc(tr("contactLineOtherWays"))}</b>${action("lineConnectPopupOther", "contactLineOpenOther", links.other)}${action("lineConnectPopupLogin", "contactLineWebLogin", links.login)}</div>` : ""}
+        ${device.inApp ? `<div class="line-connect-others"><p>${lines("contactLineInApp")}</p>${row(`<button class="btn line-connect-other" type="button" id="lineConnectPopupCopy">${esc(tr("contactLineCopyLink"))}</button>`)}</div>` : ""}`;
+    }
+    showModal(tr("contactLinePopupTitle"), `<div id="lineConnectSheet">${body}</div>`, {relocalize:drawLineConnectSheet});
+    byId("lineConnectPopupCancel")?.addEventListener("click", closeModal);
+    byId("lineConnectPopupAgain")?.addEventListener("click", () => {
+      Object.assign(sheet, {status:"preparing", pending:null, error:"", opened:false, qr:""});
+      drawLineConnectSheet();
+      void prepareLineConnect(sheet);
+    });
+    // The link itself opens LINE; this only starts listening for the answer.
+    for(const id of ["lineConnectPopupGo", "lineConnectPopupOther", "lineConnectPopupLogin"]) byId(id)?.addEventListener("click", () => {
+      launchLineConnection(sheet.pending);
+      sheet.opened = true;
+      window.setTimeout(() => { if(lineConnectSheet === sheet && lineConnectSheetOpen()) drawLineConnectSheet(); }, 1200);
+    });
+    byId("lineConnectPopupCopy")?.addEventListener("click", async () => {
+      const url = new URL(`https://ajgamerental.com/?booking=1&lang=${state.lang === "en" ? "en" : "th"}`);
+      const selection = lineBookingSelection();
+      if(selection){ url.searchParams.set("lineReturn", "1"); url.searchParams.set("lineSelection", selection); }
+      await writeBookingClipboard(url.href);
+      toast(state.lang === "en" ? "Link copied" : "คัดลอกลิงก์แล้ว");
+    });
+  }
+  async function prepareLineConnect(sheet){
+    try{
       const draft = lineBookingDraft();
       try{ saveLocal(); }catch{}
       saveDemoProfile({now:true});
@@ -14191,25 +14326,23 @@ We apologize for the inconvenience and hope everyone stays safe.`
         if(!error?.retryable && !(error instanceof TypeError) && error?.name !== "AbortError") throw error;
         pending = await ensureLineConnectHandoff(draft);
       }
-      launchLineConnection(pending);
-      lineConnectErrorKey = "";
-      location.assign(fallback
-        ? lineConnectionWebAppUrl(state.lang, isInsideLineClient() ? "line" : "browser", pending.id, lineBookingSelection())
-        : lineConnectionAppUrl(state.lang, isInsideLineClient() ? "line" : "browser", pending.id, lineBookingSelection()));
-    })().catch(error => {
-      console.warn("LINE connection failed before opening the app", error);
+      if(lineConnectSheet !== sheet) return;
+      sheet.pending = pending;
+      sheet.status = "ready";
+      if(lineConnectDevice().desktop){
+        launchLineConnection(pending);
+        // Without the picture the login button below still works.
+        sheet.qr = await lineConnectQrHtml(pending.id, state.lang).catch(error => { console.warn("LINE QR could not be drawn", error); return " "; });
+      }
+    }catch(error){
+      console.warn("LINE connection could not be prepared", error);
       const code = String(error?.message || "");
-      lineConnectErrorKey = code === "line_draft_too_large" ? "contactDraftTooLarge"
+      sheet.status = "failed";
+      sheet.error = code === "line_draft_too_large" ? "contactDraftTooLarge"
         : code === "line_handoff_busy" ? "contactLineBusy"
         : /^line_handoff_/.test(code) || error instanceof TypeError || error?.name === "AbortError" ? "contactLineStartFailed" : "contactDraftSaveFailed";
-      render();
-      toast(tr(lineConnectErrorKey));
-    }).finally(() => {
-      lineConnectLaunchPromise = null;
-      const current = byId(fallback ? "lineConnectFallback" : "lineConnectBtn");
-      current?.removeAttribute("aria-busy");
-      if(current) current.innerHTML = fallback ? esc(tr("contactLineTryAlternative")) : `${contactBrandIcon("line")}${esc(tr("contactLineConnect"))}`;
-    });
+    }
+    if(lineConnectSheet === sheet && lineConnectSheetOpen()) drawLineConnectSheet();
   }
   async function completeLineConnectionHandoff(){
     const params = lineBookingHandoffParams();
@@ -14223,11 +14356,27 @@ We apologize for the inconvenience and hope everyone stays safe.`
     if(selection && selection.length <= 350) returnUrl.searchParams.set("lineSelection", selection);
     document.body.innerHTML = `<main style="min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--aj-surface, #f5f7fb)"><section style="max-width:520px;text-align:center;background:var(--aj-surface, #fff);border:1px solid var(--aj-border, #d9dee8);border-radius:22px;padding:30px;box-shadow:var(--aj-shadow, 0 12px 35px rgba(15,23,42,.12))"><div style="width:38px;height:38px;margin:0 auto 15px;border:4px solid var(--aj-border, #d2f2dc);border-top-color:var(--aj-border, #16883f);border-radius:50%;animation:lineConnectSpin .8s linear infinite"></div><h1 style="font-size:22px;margin:0 0 12px">${en ? "Connecting LINE" : "กำลังเชื่อม LINE"}</h1><p style="color:var(--aj-primary, #667085)">${en ? "Please keep this page open while we verify your account." : "กรุณาเปิดหน้านี้ไว้ระหว่างยืนยันบัญชี"}</p></section></main>`;
     const panel = document.body.querySelector("section");
-    const showLineAppPrompt = () => {
-      const origin = params.get("origin") === "line" ? "line" : "browser";
-      const appUrl = lineConnectionAppUrl(en ? "en" : "th", origin, id, selection);
-      const official = lineConnectionWebAppUrl(en ? "en" : "th", origin, id, selection);
-      panel.innerHTML = `<h1>${en ? "Open the LINE app" : "เปิดแอป LINE"}</h1><p style="color:var(--aj-primary, #667085);margin-bottom:12px">${en ? "Connect using the LINE account already signed in on this phone." : "เชื่อมด้วยบัญชี LINE ที่ล็อกอินอยู่ในโทรศัพท์เครื่องนี้"}</p><p style="color:var(--aj-primary, #344054);margin-bottom:20px">${esc(I18N[en ? "en" : "th"].contactLineConsentHelp)}</p><a class="btn line-share" href="${esc(appUrl)}" style="background:var(--aj-ok-solid, #06c755);color:var(--aj-on-solid, #fff);display:flex;margin-bottom:10px">${en ? "Open LINE app" : "เปิดแอป LINE"}</a><a href="${esc(official)}" style="font-size:13px;color:var(--aj-primary, #475467)">${en ? "If LINE did not open, try this link" : "ถ้า LINE ไม่เปิด ให้ลองลิงก์นี้"}</a>`;
+    const origin = ["line", "qr"].includes(params.get("origin")) ? params.get("origin") : "browser";
+    const lang = en ? "en" : "th";
+    const words = key => esc(I18N[lang][key]).replace(/\n/g, "<br>");
+    const loginHere = () => {
+      try{ sessionStorage.setItem("aj_line_web_login", id || "direct"); }catch{}
+      liff.login({redirectUri:lineConnectionLoginUrl(lang, origin, id, selection)});
+    };
+    // Outside the LINE app: on a phone without it, or a browser that kept the link.
+    const showLineAppPrompt = (failed=false) => {
+      const device = lineConnectDevice();
+      const direct = (device.android ? lineConnectionAndroidUrl : lineConnectionAppUrl)(lang, origin, id, selection);
+      panel.innerHTML = `<h1 style="font-size:22px;margin:0 0 12px">${en ? "Connect LINE" : "เชื่อม LINE"}</h1>
+        ${failed ? `<p role="alert" style="color:var(--aj-danger);margin:0 0 12px">${words("contactLineFailed")}</p>` : ""}
+        <p style="color:var(--aj-primary, #344054);margin:0 0 20px">${words("contactLinePopupBody")}</p>
+        ${device.desktop ? "" : `<a class="btn line-share" id="lineConnectOpenApp" href="${esc(direct)}" style="background:var(--aj-ok-solid, #06c755);color:var(--aj-on-solid, #fff);display:flex;justify-content:center;min-height:48px;margin-bottom:12px">${en ? "Open the LINE app" : "เปิดแอป LINE"}</a>`}
+        <button class="btn" id="lineConnectWebLogin" type="button" style="display:flex;justify-content:center;width:100%;min-height:48px;margin-bottom:14px">${words("contactLineWebLogin")}</button>
+        <a href="${esc(returnUrl.href)}" style="font-size:14px;color:var(--aj-primary, #475467)">${en ? "Back to my booking" : "กลับไปหน้าจอง"}</a>`;
+      panel.querySelector("#lineConnectWebLogin").addEventListener("click", () => {
+        if(liff?.login) loginHere();
+        else location.reload();
+      });
     };
     let liff;
     const tryConnect = async () => {
@@ -14240,9 +14389,13 @@ We apologize for the inconvenience and hope everyone stays safe.`
       if(id){
         const response = await bookingFetch(new URL("/api/customers/line-connection/complete", CONFIG.contractWebUrl), {method:"POST",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,id})}, 8500);
         result = await response.json().catch(() => ({}));
-        if(!response.ok || !result.ok) throw new Error(result.error || `line_handoff_${response.status}`);
-      }else{
-        // Older direct LIFF links have no original browser session.
+        if(response.status === 404) result = null;
+        else if(!response.ok || !result.ok) throw new Error(result.error || `line_handoff_${response.status}`);
+      }
+      if(!result){
+        // Older direct LIFF links have no original browser session, and the
+        // shop's system forgets sessions when it restarts. LINE has still
+        // proved who this is, so the customer goes on instead of starting over.
         const direct = await bookingFetch(new URL("/api/customers/line-connection", CONFIG.contractWebUrl), {method:"POST",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}, 10000);
         result = await direct.json().catch(() => ({}));
         if(!direct.ok || !result.ok) throw new Error(`line_verify_${direct.status}`);
@@ -14252,6 +14405,11 @@ We apologize for the inconvenience and hope everyone stays safe.`
       if(id && result.resumeKey) { proof.set("lineResumeId", id); proof.set("lineResumeKey", result.resumeKey); }
       returnUrl.hash = proof.toString();
       panel.innerHTML = `<div style="width:54px;height:54px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:var(--aj-surface2, #e8f8ee);color:var(--aj-ok, #16883f);font-size:30px;font-weight:900">✓</div><h1 style="font-size:22px;margin:0 0 12px">${en ? "LINE connected" : "เชื่อม LINE แล้ว"}</h1><p style="color:var(--aj-primary, #667085);margin:0">${en ? "Returning to your booking automatically…" : "กำลังพากลับหน้าจองอัตโนมัติ…"}</p>`;
+      if(origin === "qr"){
+        // Scanned from a computer: that page already has the answer.
+        panel.querySelector("p").innerHTML = en ? "Go back to your computer.<br>The booking page there has updated by itself." : "กลับไปที่หน้าจองบนคอมพิวเตอร์ได้เลย<br>หน้านั้นอัปเดตให้เองแล้ว";
+        return;
+      }
       const navigateHere = () => location.replace(returnUrl.href);
       if(params.get("origin") === "browser" && liff.isInClient?.() && liff.openWindow){
         try{
@@ -14271,10 +14429,23 @@ We apologize for the inconvenience and hope everyone stays safe.`
     try{
       liff = await bookingWait(loadLineSdk(), 10000);
       await bookingWait(liff.init({liffId:CONFIG.lineLiffId}), 12000);
-      // Never start web OAuth in Safari: customers already signed in to the
-      // LINE app should not be asked for an email and password here.
       if(!liff.isInClient?.()){
-        showLineAppPrompt();
+        // LINE's login page opens only when the customer chose it: the app is
+        // quicker and asks for no email or password. One automatic try, so a
+        // cancelled login does not come round again.
+        if(liff.isLoggedIn()){
+          try{ await tryConnect(); }
+          catch(error){
+            console.warn("LINE login in this browser was not accepted", error);
+            try{ liff.logout(); }catch{}
+            showLineAppPrompt(true);
+          }
+          return true;
+        }
+        let tried = "";
+        try{ tried = sessionStorage.getItem("aj_line_web_login") || ""; }catch{}
+        if(params.get("lineWeb") === "1" && !params.has("error") && tried !== (id || "direct")) loginHere();
+        else showLineAppPrompt(params.has("error"));
         return true;
       }
       if(!liff.isLoggedIn()){
@@ -14284,10 +14455,6 @@ We apologize for the inconvenience and hope everyone stays safe.`
       await tryConnect();
     }catch(error){
       console.warn("LINE connection needs retry", error);
-      if(id && /line_connection_expired|line_handoff_404/.test(String(error?.message || ""))){
-        panel.innerHTML = `<h1 style="font-size:22px;margin:0 0 12px">${en ? "Connection time expired" : "หมดเวลาเชื่อม LINE"}</h1><p style="color:var(--aj-primary, #667085);margin:0">${en ? "Return to your original booking browser and tap Connect LINE again. Your booking details are still there." : "กลับไปที่เบราว์เซอร์เดิมที่เริ่มจอง แล้วกดเชื่อม LINE อีกครั้ง ข้อมูลการจองยังอยู่"}</p>`;
-        return true;
-      }
       if(!liff?.isInClient?.()){
         showLineAppPrompt();
         return true;

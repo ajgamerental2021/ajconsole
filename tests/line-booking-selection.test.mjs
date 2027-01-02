@@ -11,7 +11,7 @@ for (const lang of ['th', 'en']) {
   test(`LINE return restores the console and dates in a fresh ${lang} browser`, () => {
     const original = {calc:{consoleId:'switch-1',type:'console',start:'2026-11-25',end:'2026-11-28',datesTouched:true}};
     const context = {
-      state:original, URL, CONFIG:{lineLiffId:'test-liff'},
+      state:original, URL, URLSearchParams, CONFIG:{lineLiffId:'test-liff'},
       location:{href:'https://ajgamerental.com/'}, history:{replaceState(_a,_b,url){ context.cleanedUrl=url; }},
       parseDate:value => /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T00:00:00Z`) : null,
       diffDays:(start,end) => (new Date(end)-new Date(start))/86400000,

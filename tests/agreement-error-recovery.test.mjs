@@ -130,3 +130,28 @@ test('a VIP rate is the list price plus its own discount row, and the booking ca
   assert.match(html, /deliveryQuote: demoDelivery\.status === "ready" && demoDelivery\.quote \? \{subtotal:/);
   assert.match(html, /vipDeposit:terms\.vipDepositApplied \? deposit : 0,/);
 });
+
+test('an interrupted agreement is sent again by itself; a refused one is not', async () => {
+  const run = async (answers) => {
+    let calls = 0;
+    const context = { setTimeout: fn => fn(), console: { warn() {} }, TypeError,
+      sendDemoAgreement: async () => { const error = answers[calls++]; if (error) throw error; } };
+    vm.runInNewContext(`${extract('agreementSendInterrupted')};${extract('submitDemoAgreement')}; this.run = submitDemoAgreement;`, context);
+    const failed = await context.run('ctx').then(() => null, error => error);
+    return { calls, failed };
+  };
+  const late = Object.assign(new Error('aborted'), { name: 'AbortError' });
+  const down = Object.assign(new Error('agreement_save_failed'), { status: 503 });
+  assert.deepEqual(await run([late, down, null]), { calls: 3, failed: null });
+  assert.equal((await run([down, down, down, null])).calls, 3);
+  assert.equal((await run([refused(['phone'])])).calls, 1);
+});
+
+test('when the shop cannot be reached the renter gets a Send again button and is told nothing is lost', () => {
+  for (const lang of ['th', 'en']) {
+    const problem = problemFor(new Error('HTTP 502'), lang);
+    assert.equal(problem.retry, true);
+    assert.match(problem.message, lang === 'th' ? /ข้อมูลและลายเซ็นของคุณยังอยู่ครบ/ : /details and signature are still here/);
+  }
+  assert.match(html, /retryConfirm: !!problem\.retry/);
+});
