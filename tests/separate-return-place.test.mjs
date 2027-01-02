@@ -98,7 +98,7 @@ test('ticked, the fee box sits under the return place and the note is for both t
   const card = source.slice(source.indexOf('id="demoMaps"') - 400, source.indexOf('id="demoDeliveryInstructions"') + 200);
   assert.match(card, /\$\{demoProfile\.returnDifferent === true \? "" : demoDeliveryQuoteBoxHtml\(\)\}<div class="demo-locate-row" id="demoDeliveryLocate">/);
   assert.ok(card.indexOf('id="demoReturnPlace"') < card.indexOf('id="demoDeliveryNoteLabel"'), 'the note follows both places');
-  for (const [lang, one, both] of [['th', 'โน็ตสำหรับจัดส่ง', 'โน็ตสำหรับจัดส่ง/รับคืน'], ['en', 'Delivery note', 'Delivery/return note']]) {
+  for (const [lang, one, both] of [['th', 'โน้ตสำหรับจัดส่ง', 'โน้ตสำหรับจัดส่ง/รับคืน'], ['en', 'Delivery note', 'Delivery/return note']]) {
     const ctx = page({ returnMapsText: '' }, { lang });
     Object.assign(ctx, { demoMapsFoundHtml: () => '', demoMapsBoxText: () => '', demoLocateButtons: () => '', demoDeliveryQuoteBoxHtml: () => '<section id="demoDeliveryQuoteBox"></section>' });
     vm.runInContext(['demoReturnPlaceHtml', 'demoReturnOwnNote', 'demoDeliveryNoteLabel'].map(fn).join('\n'), ctx);

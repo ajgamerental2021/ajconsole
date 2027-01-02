@@ -84,7 +84,7 @@ export function page(model, lang) {
 <meta property="og:image" content="${SITE}/assets/aj-share-logo.jpg">
 <meta property="og:url" content="${SITE}${path}">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
-<style>
+<style>/* AJ text standard (AGENTS.md): no word alone on a line, no word past the edge. */:where(h1,h2,h3,h4){text-wrap-style:balance}:where(p,li,dd,dt,td,small,label,summary){text-wrap-style:pretty;overflow-wrap:break-word}:where(p,li){line-height:1.65}
 :root{--ink:var(--aj-text, #14213d);--muted:var(--aj-text2, #5b6472);--accent:var(--aj-accent-solid, #e63946);--card:var(--aj-surface, #fff);--bg:var(--aj-bg, #f6f7fb)}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Sarabun",sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
 main{max-width:720px;margin:0 auto;padding:24px 16px 48px}h1{font-size:28px;line-height:1.25;margin:8px 0 12px}
@@ -161,7 +161,7 @@ export function hub(lang) {
 <link rel="alternate" hreflang="${lang}" href="${SITE}${path}">
 <link rel="alternate" hreflang="${en ? 'th' : 'en'}" href="${SITE}${en ? '/rent/' : '/en/rent/'}">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
-<style>body{margin:0;font-family:system-ui,-apple-system,"Sarabun",sans-serif;color:var(--aj-text, #14213d);background:var(--aj-bg, #f6f7fb);line-height:1.6}main{max-width:720px;margin:0 auto;padding:24px 16px 48px}h1{font-size:28px}ul{padding-left:20px}li{margin:6px 0}a{color:var(--aj-text, #14213d)}nav a{color:var(--aj-text2, #5b6472);font-size:14px}</style>
+<style>/* AJ text standard (AGENTS.md): no word alone on a line, no word past the edge. */:where(h1,h2,h3,h4){text-wrap-style:balance}:where(p,li,dd,dt,td,small,label,summary){text-wrap-style:pretty;overflow-wrap:break-word}:where(p,li){line-height:1.65}body{margin:0;font-family:system-ui,-apple-system,"Sarabun",sans-serif;color:var(--aj-text, #14213d);background:var(--aj-bg, #f6f7fb);line-height:1.6}main{max-width:720px;margin:0 auto;padding:24px 16px 48px}h1{font-size:28px}ul{padding-left:20px}li{margin:6px 0}a{color:var(--aj-text, #14213d)}nav a{color:var(--aj-text2, #5b6472);font-size:14px}</style>
 <link rel="stylesheet" href="/assets/appearance.css">
 </head>
 <body>

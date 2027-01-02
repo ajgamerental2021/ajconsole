@@ -10,8 +10,8 @@ import { homeSource } from './helpers/home-source.mjs';
 // after you edit game_index.html: bump gamePickerVersion, then put the new
 // version and the new sha256 of game_index.html below.
 const PICKER = {
-  version: '20261229-1',
-  sha256: 'c8e8a72432e6cd8444a0fc872dc1840dc8af3c98f3bca709221de00d535cf277',
+  version: '20270102-1',
+  sha256: '79284a52ce1d07a5fd29ea593e17fac90c4a66d0e4e301600a2d21ca8306e653',
 };
 
 test('game_index.html changes come with a gamePickerVersion bump', () => {

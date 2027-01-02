@@ -40,7 +40,7 @@
 <noscript><link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700;800&family=Sarabun:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet"></noscript>
 <link rel="preload" href="/assets/home/core.js" as="script">
 <link rel="preload" href="/assets/catalog/catalog.json" as="fetch" crossorigin>
-<style>
+<style>/* AJ text standard (AGENTS.md): no word alone on a line, no word past the edge. */:where(h1,h2,h3,h4){text-wrap-style:balance}:where(p,li,dd,dt,td,small,label,summary){text-wrap-style:pretty;overflow-wrap:break-word}:where(p,li){line-height:1.65}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 :root{
   --bg:#f6f6f6;--surface:#fff;--surface2:#f0f0f0;--text:#101010;--text2:#555;--text3:#888;
@@ -90,7 +90,7 @@ h1 em{color:var(--accent);font-style:normal}
 .calc-head-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,420px);align-items:center;gap:24px;margin-bottom:24px}
 #calcHeading{scroll-margin-top:calc(var(--nav-h) + 8px)}
 .calc-head-wrap .section-head{margin-bottom:0}
-.prep-time-brief{margin:-10px 0 18px;padding:10px 14px;border:1px solid var(--aj-border, #f0cf86);border-radius:12px;background:var(--aj-surface, #fff9e9);color:var(--aj-warn, #704900);font-size:13px;font-weight:800;line-height:1.55}
+.prep-time-brief{white-space:pre-line;margin:-10px 0 18px;padding:10px 14px;border:1px solid var(--aj-border, #f0cf86);border-radius:12px;background:var(--aj-surface, #fff9e9);color:var(--aj-warn, #704900);font-size:13px;font-weight:800;line-height:1.55}
 .prep-time-detail{margin-top:14px;padding:0;border:1px solid var(--aj-border, #f0cf86);border-radius:12px;background:var(--aj-surface, #fff9e9);color:var(--aj-warn, #60420a);font-size:13px;line-height:1.6;overflow:hidden}
 .prep-time-detail summary{padding:11px 14px;color:var(--aj-warn, #513500);font-weight:900;cursor:pointer;list-style-position:inside}
 .prep-time-detail>div{padding:0 14px 13px}
@@ -500,7 +500,7 @@ body.unified-flow-demo .demo-deposit-note{margin:2px 0 0;color:var(--aj-danger, 
 .all-consoles-filter-summary{display:grid;grid-template-columns:70px minmax(0,1fr) 14px;align-items:center;gap:8px;width:100%;padding:8px 10px;border:0;background:var(--aj-surface, #fff);color:var(--text);text-align:left;cursor:pointer}
 .all-consoles-filter-summary:hover{background:var(--aj-surface, #fff8f8)}
 .all-consoles-filter-summary strong{color:var(--text3);font-size:12px;text-transform:uppercase}
-.all-consoles-filter-current{min-width:0;font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.all-consoles-filter-current{min-width:0;font-size:13px;font-weight:900;line-height:1.35;overflow-wrap:break-word}
 .all-consoles-filter-summary:after{content:"";width:8px;height:8px;border-right:2px solid var(--aj-border, #667085);border-bottom:2px solid var(--aj-border, #667085);transform:rotate(45deg) translate(-2px,-2px);transition:transform .18s}
 .all-consoles-filter-summary[aria-expanded="true"]:after{transform:rotate(225deg) translate(-2px,-2px)}
 .all-consoles-filter-options{padding:9px 10px 10px;border-top:1px solid var(--border)}
@@ -542,7 +542,7 @@ body.unified-flow-demo .demo-deposit-note{margin:2px 0 0;color:var(--aj-danger, 
 .avail-cal-day:focus-visible,.avail-cal-move:focus-visible,.avail-cal-foot button:focus-visible{outline:3px solid var(--aj-border, #86efac);outline-offset:1px}
 .all-consoles-date-clear{width:32px;height:32px;border:1px solid var(--aj-border, #d0d5dd);border-radius:999px;background:var(--aj-surface, #fff);color:var(--aj-primary, #344054);font-size:18px;font-weight:800;line-height:1;cursor:pointer}
 .console-name-row{min-width:0}
-.console-name-row .con-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.console-name-row .con-name{min-width:0;overflow-wrap:break-word}
 .availability-badge{position:absolute;top:6px;right:6px;z-index:1;display:inline-block;max-width:calc(100% - 12px);padding:3px 5px;border-radius:7px;font-size:10px;font-weight:900;line-height:1.2;text-align:center;white-space:nowrap;box-shadow:var(--aj-shadow, 0 1px 4px rgba(16,24,40,.12))}
 .availability-badge.is-today{background:var(--aj-surface2, #e9f9ef);color:var(--aj-ok, #087139);border:1px solid var(--aj-border, #8bd4a7)}
 .availability-badge.is-later{background:var(--aj-surface, #fff1f2);color:var(--aj-danger, #b42318);border:1px solid var(--aj-border, #fecaca)}
@@ -906,8 +906,7 @@ body.unified-flow-demo .demo-deposit-note{margin:2px 0 0;color:var(--aj-danger, 
 .game-pick-link-spinner{width:26px;height:26px;border:3px solid var(--aj-border, #abefc6);border-top-color:var(--aj-border, #067647);border-radius:50%;animation:gamePickLinkSpin .8s linear infinite}
 @keyframes gamePickLinkSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){.game-pick-link-spinner{animation-duration:2.4s}}
-.game-picker-attention{justify-self:start;max-width:100%;border:1px solid var(--aj-border, #f0a000);border-radius:9px;background:var(--aj-warn-soft, #fff8dd);color:var(--aj-warn, #6b3900);padding:7px 10px;font-size:12px;font-weight:900;line-height:1.25;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
-.game-picker-attention::-webkit-scrollbar{display:none}
+.game-picker-attention{justify-self:start;max-width:100%;border:1px solid var(--aj-border, #f0a000);border-radius:9px;background:var(--aj-warn-soft, #fff8dd);color:var(--aj-warn, #6b3900);padding:7px 10px;font-size:12px;font-weight:900;line-height:1.25}
 /* Two notices take turns in one badge. The first sets the badge's size; the
    others lie over it and shrink their text to fit (fitAttentionNotice), so the
    header is never taller than with one notice and the game grid keeps its room. */
@@ -933,7 +932,7 @@ body.unified-flow-demo .demo-deposit-note{margin:2px 0 0;color:var(--aj-danger, 
   .nav-inner{width:100%;min-width:0;gap:6px}
   .brand{min-width:0;gap:6px}
   .brand-mark{flex:0 0 34px;width:34px;height:34px}
-  #brandText{min-width:0;max-width:90px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #brandText{min-width:0;max-width:90px;font-size:12px;line-height:1.15;text-wrap-style:balance}
   .nav-actions{min-width:0;flex:0 1 auto;gap:4px}
   .nav-actions .btn{padding:7px;font-size:11px}
   .step1-head{flex-direction:column;align-items:stretch}
@@ -964,15 +963,19 @@ body.unified-flow-demo .demo-deposit-note{margin:2px 0 0;color:var(--aj-danger, 
   .step-text-grid,.step-images.split{grid-template-columns:1fr}
   #stepsModal .calendar-body{padding-bottom:12px}
       .calc-selection-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  /* A console's full name and price need the whole row. */
+  .calc-selection-grid>.field:nth-child(-n+2){grid-column:1/-1}
   .cal-top-picks{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}
   .cal-arrow-big{display:block;font-size:22px}
   .boardgame-tools{grid-template-columns:1fr}
   .calc-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px;background:var(--aj-surface, #fff);border-bottom:1px solid var(--border);box-shadow:var(--aj-shadow, 0 4px 14px rgba(0,0,0,.06))}
-  .step-tab{position:relative;display:flex;align-items:center;min-height:46px;border:1px solid var(--aj-border, #bfe5c9);border-radius:14px;background:var(--aj-surface, #effbf2);color:var(--aj-ok, #184d2a);padding:9px 34px 9px 10px}
-  .step-tab:after{content:"→";position:absolute;right:11px;color:var(--aj-ok, #39a35b);font-size:18px;font-weight:900}
+  /* The number and the arrow on top, the words below on the full width: whole words, never under the arrow. */
+  .step-tab{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;min-height:46px;border:1px solid var(--aj-border, #bfe5c9);border-radius:14px;background:var(--aj-surface, #effbf2);color:var(--aj-ok, #184d2a);padding:9px 5px}
+  .step-tab b{font-size:12.5px;line-height:1.4;text-wrap-style:balance}
+  .step-tab:after{content:"→";position:absolute;right:9px;top:8px;line-height:24px;color:var(--aj-ok, #39a35b);font-size:18px;font-weight:900}
   .step-tab.active{border-color:var(--aj-border, #e10000);background:var(--aj-surface, #fff7f7);color:var(--aj-danger, #8b0000)}
   .step-tab.active .num{background:var(--aj-danger-solid, #d60000)}
-  .step-tab .num{flex:0 0 auto;margin-right:7px;background:var(--aj-ok-solid, #14883d)}
+  .step-tab .num{flex:0 0 auto;margin-right:0;background:var(--aj-ok-solid, #14883d)}
   .calc-body{padding:14px}
   .modal-overlay,.picker-overlay,.admin-overlay{padding:0}
   .calendar-modal{padding:8px;align-items:stretch}
@@ -1027,10 +1030,10 @@ body.unified-flow-demo .demo-deposit-note{margin:2px 0 0;color:var(--aj-danger, 
   .game-picker-platform-rail .game-picker-platform-label{font-size:11px}
   .game-picker-platform-rail .game-picker-platform-btn,
   .game-picker-platform-rail .game-picker-platform-more{padding:3px 8px;font-size:11px;font-weight:700;line-height:1.3}
-  /* The storage warning gets its own one-line row under the title instead of
+  /* The storage warning gets its own row under the title, in full, instead of
      a four-line box squeezed between the title and the buttons. */
   .game-picker-head{grid-template-columns:minmax(0,1fr) auto;row-gap:6px;padding:8px 12px}
-  .game-picker-head .game-picker-attention{grid-column:1 / -1;grid-row:2;justify-self:stretch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 8px}
+  .game-picker-head .game-picker-attention{grid-column:1 / -1;grid-row:2;justify-self:stretch;text-wrap-style:balance;padding:4px 8px}
   .calendar-modal .modal-card{height:calc(100vh - 16px);height:calc(100dvh - 16px);border-radius:18px}
   .calendar-modal .modal-head{padding:12px 14px}
   .calendar-modal .modal-head h3{font-size:17px;line-height:1.25}
@@ -1467,7 +1470,7 @@ body.unified-flow-demo .demo-notify-actions{display:flex;flex-wrap:wrap;gap:10px
   .before-rent-terms b{color:var(--aj-danger, #c90012)}
   .before-rent-copy{display:grid;min-width:0;gap:5px;overflow-wrap:anywhere}
   .before-rent-copy strong{font-size:18px}
-  .before-rent-copy span{color:var(--aj-primary, #667085);font-size:14px;line-height:1.5;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+  .before-rent-copy span{color:var(--aj-primary, #667085);font-size:14px;line-height:1.5;text-wrap-style:pretty}
   .before-rent-discovery{margin-top:18px;padding-top:18px;border-top:1px solid var(--aj-border, #e5e7eb)}
   .before-rent-discovery-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;text-align:left}
   .before-rent-discovery-head h2{margin:4px 0 0;font-size:24px}
@@ -1536,7 +1539,7 @@ body.unified-flow-demo .demo-notify-actions{display:flex;flex-wrap:wrap;gap:10px
   /* A "ready on" flag moves up to sit above the pill. */
   .before-rent-device-flag.with-games-tag{inset:auto 0 11px}
   .before-rent-device-flag{position:absolute;inset:auto 0 0;padding:3px 6px;background:rgba(201,0,18,.9);color:var(--aj-on-solid, #fff);font-size:10px;font-weight:800;text-align:center}
-  .before-rent-device-name{display:block;font-size:13px;font-weight:900;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .before-rent-device-name{display:block;font-size:13px;font-weight:900;line-height:1.25;overflow-wrap:break-word;text-wrap-style:balance}
   .before-rent-device-name-row{display:block;min-width:0;margin-top:4px}
   .before-rent-device-media.has-games-tag + .before-rent-device-name-row{margin-top:14px}
   .before-rent-device-name-row .before-rent-device-name{min-width:0}
@@ -1861,7 +1864,9 @@ if(k.some(function(x){return q.has(x);}))return;if(location.hash&&location.hash!
         </div>
         <div class="calc-line-host" id="calcLineCardHost"></div>
       </div>
-      <div class="prep-time-brief" data-i18n="preparationBrief">กรุณาเผื่อเวลาเตรียมเครื่องประมาณ 30–60 นาที หรือ 2–3 ชั่วโมงหากต้องดาวน์โหลดหรือติดตั้งเกมเพิ่มเติม</div>
+      <div class="prep-time-brief" data-i18n="preparationBrief">กรุณาเผื่อเวลาเตรียมเครื่องประมาณ 30–60 นาที
+หรือ 2–3 ชั่วโมง
+หากต้องดาวน์โหลดหรือติดตั้งเกมเพิ่มเติม</div>
       <div id="specialRateBanner" hidden></div>
       <div class="calc-shell">
         <div class="demo-banner demo-only" id="unifiedDemoBanner"></div>

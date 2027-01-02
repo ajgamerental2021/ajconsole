@@ -4,6 +4,27 @@ Two assistants work on this project: Codex reads this file, Claude Code reads
 `CLAUDE.md`, which points here. Whichever one picks up the work reads this file
 first and needs nothing else explained.
 
+## มาตรฐานข้อความที่ลูกค้าเห็น / Customer text standard (เจ้าของร้านสั่ง 02/01/2027)
+
+ใช้กับ **ทุกข้อความ ทุกการ์ด (LINE, WhatsApp) ทุกอีเมล และทุกหน้าเว็บ** ที่ลูกค้าเห็น ทั้งไทยและอังกฤษ ทุก AI และทุกคนที่แก้โค้ดต้องทำตาม
+Applies to every message, card, email and web page a customer reads, in Thai and English.
+
+1. **หนึ่งบรรทัด หนึ่งความคิด** แบ่งบรรทัดตรงที่จบความหมาย และเว้นช่องระหว่างย่อหน้า ห้ามเขียนยาวติดกันเป็นก้อน
+   One short thought a line, with a gap between thoughts. Never one solid block.
+   - ไทย: ไม่เกินประมาณ 36 ตัวอักษรที่มองเห็นต่อบรรทัด ในกรอบของการ์ด · English: about 40 characters.
+   - ใช้ `\n` แบ่งบรรทัด อย่าให้เหลือคำเดียวค้างบรรทัดสุดท้าย เช่น "หรือมากกว่า / นั้น"
+2. **คำต้องครบ** ห้ามมี `…` ห้ามตัดคำ ห้าม `maxLines`, `text-overflow: ellipsis`, `line-clamp` และห้ามย่อข้อความด้วย `slice`
+   Full words always: nothing is cut or shortened with "…". (ข้อความ "กำลังโหลด…" ใช้ได้ / "Loading…" is fine.)
+3. ป้ายหน้าค่า (label) สั้นพอให้อยู่บรรทัดเดียว เช่น "📝 โน้ตจัดส่ง", "📍 Delivery place" สะกด **โน้ต** ไม่ใช่ "โน็ต"
+4. กล่องเตือน: หัวข้อสั้นตัวหนา ตามด้วยบรรทัดสั้น ๆ เว้นช่อง ตัวอย่างที่ถูกคือ `OUTSIDE_METRO_NOTICE`
+   ("⚠️ จัดส่งนอกพื้นที่กรุงเทพฯ" ไม่มีคำว่า "และปริมณฑล" · "Delivery outside Bangkok")
+5. แก้ไทยต้องแก้อังกฤษด้วยเสมอ การ์ดหนึ่งใบใช้ภาษาเดียว / Change both languages together; one language per card.
+6. ดูภาพจริงที่ความกว้างมือถือทั้งสองภาษาก่อนบอกว่าเสร็จ / Look at it at phone width in both languages before calling it done.
+
+**In this repo:** the CSS line marked "AJ text standard" stands in the first `<style>` of every customer page
+(the model pages get it from `scripts/build-rent-pages.mjs`); `tests/text-standard.test.mjs` fails when a page lacks it
+or cuts words off. Only the Admin window may shorten text.
+
 ## What this repo is
 
 Static pages for AJ, a game console rental shop in Bangkok. No build step: every
