@@ -8698,3 +8698,5 @@ paused job shows slightly old numbers rather than an empty section.
 02/01/2027 (Claude): **Calendar: the "full today / tell me / other devices" card is one short strip** (owner: it hid the days). `#calendarAlternatives` styles in `index.html`; the bell reads "แจ้งเตือนเมื่อว่าง" / "Tell me when free" (`waitButtonShort`), the devices show the 3-day price and the heading says so. One or two rows on a computer, one sideways row on a phone. The full bell card stays in the other places it is shown. The yellow preparation-time note above the booking steps is removed (owner); the fuller text after choosing games stays.
 
 02/01/2027 (Claude): **Every demo page is closed to the public** (owner). `/demo-booking` now only leads to the home page, like the older demo pages; what it showed is on the real booking page. The Bot's ฿1 demo checkout route is removed, and the Delivery App's sample customer pages open for staff only (Profile → the sign-in checker). `DEMO_BOOKING` in `core.js` stays but nothing turns it on.
+
+02/01/2027 (Claude): Booking step 1 total row now reads "รวมทั้งหมด" / "Total amount" (was "รวมที่ต้องเตรียม" / "Amount to prepare"; owner).

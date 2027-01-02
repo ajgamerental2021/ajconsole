@@ -6852,7 +6852,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       <h4>${title}</h4><p class="s1-note">${en ? "Estimated price (returning-customer and review discounts apply when you confirm)" : "ราคาโดยประมาณ (ส่วนลดลูกค้าเก่า/รีวิว ใช้ได้ตอนยืนยัน)"}</p>
       ${sum.lines.map(item => line(`${esc(item.label)}${item.tone === "deposit" ? ` <small>(${en ? "refunded after return" : "คืนเมื่อคืนเครื่อง"})</small>` : ""}`, `${item.amount < 0 ? "-" : ""}${money(Math.abs(item.amount))}`, item.tone ? `is-${item.tone}` : "")).join("")}
       ${quote ? deliveryFareRows(quote, en).map(item => line(esc(item.label), item.value, item.tone === "discount" ? "is-off" : item.tone === "total" ? "is-sub" : "")).join("") : ""}
-      ${line(en ? "Amount to prepare" : "รวมที่ต้องเตรียม", money(sum.total), "is-total")}
+      ${line(en ? "Total amount" : "รวมทั้งหมด", money(sum.total), "is-total")}
       ${delivery}${places}
       ${sum.cardFee ? `<p class="s1-note">${en ? "Card and e-wallet fees are not included" : "ยังไม่รวมค่าธรรมเนียมบัตรเครดิต / e-Wallet"}</p>` : ""}
       <button class="btn s1-place-btn" type="button" data-place-popup>${step1PlaceButton(en)}</button>
