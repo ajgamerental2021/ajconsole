@@ -47,7 +47,7 @@ The booking flow also has a server in a separate repo,
 `~/Documents/AJ LINE OA Bot` (LINE bot, contract LIFF page, PDF, notifications).
 Contract and payment work usually touches both repos.
 
-The old demo pages (`index-demo.html`, `index-depth-demo.html`, `rental-flow-demo.html`,
+The old demo pages (`demo-booking.html` since 02/01/2027, `index-demo.html`, `index-depth-demo.html`, `rental-flow-demo.html`,
 `demo-game-selection.html`) were taken down on 25/12/2026 and only lead to the home page;
 git history has them.
 
