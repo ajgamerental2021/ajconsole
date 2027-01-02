@@ -8674,3 +8674,5 @@ paused job shows slightly old numbers rather than an empty section.
 02/01/2027 | Claude | Deliveries outside Bangkok and the provinces around it: a yellow ⚠️ notice (allow 2–3 hours or more) on the customer's delivery cards (Bot 563a567 `src/services/delivery-area*.js`, Delivery App) and on the shop's cards, bookings and queue. Same area rule as the delivery price. Details: the Delivery App's CHANGELOG.
 
 02/01/2027 | Claude | The same outside-Greater-Bangkok notice in the customer's emails (unpaid summary, confirmation, correction, identity verified; Bot b163e08) and on My rental (Delivery App). Not shown once the device is delivered.
+
+02/01/2027 | Claude | An extension that is paid now moves the return date even when the rental before it, back on the same day this one began, is not ticked done: the save check looks at the days added only. One that still cannot move is tried again by itself and the shop is told. The shop payment notice (Bot 05ed8c2) gives the day the extension starts and the new return date. Details: the Delivery App CHANGELOG.
