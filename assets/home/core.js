@@ -1329,7 +1329,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     // fields for the second box, kept while the tick is off but never sent.
     returnDifferent:false, returnMaps:"", returnMapsText:"", returnMapsPlace:null,
     lineDisplayName:"", lineUserId:"", preferredContactChannel:"", idDocument:null, selfieWithId:null,
-    termsAccepted:false, termsAcceptedVersion:"", identitySkipped:false, noThaiAddress:true, addressFromProfile:false, refundBankId:"", refundAccountName:"", refundDeferred:true, refundDeferredChosen:false, noThaiBankAccount:false, wiseEmail:"", agreementConsent:false,
+    termsAccepted:false, termsAcceptedVersion:"", identitySkipped:false, noThaiAddress:true, addressFromProfile:false, refundBankId:"", refundAccountName:"", refundDeferred:DEMO_BOOKING, refundDeferredChosen:false, noThaiBankAccount:false, wiseEmail:"", agreementConsent:false,
     // "qr": a PromptPay QR picture in place of the typed account (19/12/2026), when the switch is on.
     refundMethod:"bank",
     // "" follows the page language (Thai → Thai ID, English → passport) until
@@ -1399,7 +1399,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
         if(saved.profile && key in saved.profile) demoProfile[key] = saved.profile[key];
       }
       // Kept from before "later" came ticked (02/01/2027), with no account started: ticked as for everyone.
-      if(!demoProfile.refundDeferredChosen && !demoProfile.refundBankId && !demoProfile.refundAccountName && !demoProfile.noThaiBankAccount && demoProfile.refundMethod !== "qr") demoProfile.refundDeferred = true;
+      if(DEMO_BOOKING && !demoProfile.refundDeferredChosen && !demoProfile.refundBankId && !demoProfile.refundAccountName && !demoProfile.noThaiBankAccount && demoProfile.refundMethod !== "qr") demoProfile.refundDeferred = true;
       demoProfile.noThaiAddress = true;
       demoProfile.mapsText = String(demoProfile.mapsText || "");
       demoProfile.mapsPlace = demoMapsPlace(demoProfile.mapsPlace);
@@ -4425,7 +4425,8 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     if(profile.refundAccountNumber && !demoAgreement.account && !bankIsQr) demoAgreement.account = String(profile.refundAccountNumber).replace(/\D/g, "");
     if(profile.noThaiBankAccount === true) demoProfile.noThaiBankAccount = true;
     // "Later" comes ticked; an account already on file is used instead, unless the customer set the tick.
-    if(!demoProfile.refundDeferredChosen) demoProfile.refundDeferred = profile.refundDeferred === true
+    if(!DEMO_BOOKING){ if(profile.refundDeferred === true) demoProfile.refundDeferred = true; }
+    else if(!demoProfile.refundDeferredChosen) demoProfile.refundDeferred = profile.refundDeferred === true
       || !(qrOnFile && demoRefundQrOffered() || profile.refundAccountNumber && !bankIsQr || profile.noThaiBankAccount === true);
     for(const key of ["wiseEmail","wiseFullName","wiseCountry","wiseCurrency","wiseBankName","wiseAccountNumber","wiseSwift"]){
       if(profile[key] && !demoAgreement.wise[key]) demoAgreement.wise[key] = String(profile[key]).trim();
@@ -5546,16 +5547,24 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   }
   function demoRefundSectionHtml(){
     const en = state.lang === "en";
+    const policy = `<div class="demo-refund-policy" role="note">
+        <b>${en ? "Security deposit refund terms" : "เงื่อนไขการคืนเงินประกัน"}</b>
+        <ul>
+          <li class="is-strong">${en ? "No cash refunds under any circumstances." : "ไม่มีการคืนเงินสดทุกกรณี"}</li>
+          <li>${en ? "Thai bank transfer: refunded immediately after AJ receives and completes inspection of the items, within the return date." : "โอนคืนเข้าบัญชีธนาคารไทยทันทีหลังร้านได้รับและตรวจสินค้าเรียบร้อย ภายในวันที่คืนเครื่อง"}</li>
+          <li>${en ? "Deposit refund: Wise (1–3 business days) or Thai bank transfer, if available." : "คืนผ่าน Wise ใช้เวลา 1–3 วันทำการ หรือโอนเข้าบัญชีธนาคารไทยหากมี"} ${demoWiseLinksHtml()}</li>
+        </ul>
+      </div>`;
     if(state.calc.ret && state.calc.retVerified && demoRefundFromProfile && !demoRefundEditing && demoRefundReady() && demoUsesRefundQr()){
       const qr = demoAgreement.qr;
-      return `<div class="demo-line-summary"><div class="demo-line-summary-head"><b>${en ? "PromptPay QR from your last rental" : "QR PromptPay จากการเช่าครั้งก่อน"}</b><button class="btn" type="button" id="demoRefundEdit">${en ? "Change" : "เปลี่ยน"}</button></div><div class="demo-refund-qr-row">${qr.preview ? `<img class="demo-refund-qr-thumb" id="demoRefundQrThumb" src="${esc(qr.preview)}" alt="${en ? "Your PromptPay QR" : "รูป QR PromptPay ของคุณ"}">` : ""}<p>${qr.promptpayLabel ? `${en ? "PromptPay" : "พร้อมเพย์"} ${esc(qr.promptpayLabel)}` : (en ? "QR on file" : "มีรูป QR ในระบบแล้ว")}</p></div></div>`;
+      return `<div class="demo-line-summary"><div class="demo-line-summary-head"><b>${en ? "PromptPay QR from your last rental" : "QR PromptPay จากการเช่าครั้งก่อน"}</b><button class="btn" type="button" id="demoRefundEdit">${en ? "Change" : "เปลี่ยน"}</button></div><div class="demo-refund-qr-row">${qr.preview ? `<img class="demo-refund-qr-thumb" id="demoRefundQrThumb" src="${esc(qr.preview)}" alt="${en ? "Your PromptPay QR" : "รูป QR PromptPay ของคุณ"}">` : ""}<p>${qr.promptpayLabel ? `${en ? "PromptPay" : "พร้อมเพย์"} ${esc(qr.promptpayLabel)}` : (en ? "QR on file" : "มีรูป QR ในระบบแล้ว")}</p></div></div>${DEMO_BOOKING ? policy : ""}`;
     }
     if(state.calc.ret && state.calc.retVerified && demoRefundFromProfile && !demoRefundEditing && demoRefundReady()){
       const bank = demoAgreement.banks.find(item => item.id === demoProfile.refundBankId);
       const title = demoUsesWise() ? "Wise" : (en ? bank?.en : bank?.th) || demoReturningBankName || demoProfile.refundBankId;
       const number = demoUsesWise() ? (demoAgreement.wise.wiseAccountNumber || demoAgreement.wise.wiseEmail) : demoAgreement.account;
       const masked = number.length > 4 ? `${"•".repeat(Math.min(8, number.length-4))}${number.slice(-4)}` : number;
-      return `<div class="demo-line-summary"><div class="demo-line-summary-head"><b>${en ? "Security deposit refund account from your last rental" : "บัญชีคืนค่าประกันจากการเช่าครั้งก่อน"}</b><button class="btn" type="button" id="demoRefundEdit">${en ? "Edit account" : "แก้ไขบัญชี"}</button></div><p>${esc(title)} · ${esc(masked)} · ${esc(demoUsesWise() ? demoAgreement.wise.wiseFullName : demoProfile.refundAccountName)}</p></div>`;
+      return `<div class="demo-line-summary"><div class="demo-line-summary-head"><b>${en ? "Security deposit refund account from your last rental" : "บัญชีคืนค่าประกันจากการเช่าครั้งก่อน"}</b><button class="btn" type="button" id="demoRefundEdit">${en ? "Edit account" : "แก้ไขบัญชี"}</button></div><p>${esc(title)} · ${esc(masked)} · ${esc(demoUsesWise() ? demoAgreement.wise.wiseFullName : demoProfile.refundAccountName)}</p></div>${DEMO_BOOKING ? policy : ""}`;
     }
     const wiseField = (key, label, {required = true, type = "text", wide = false, select = false} = {}) => `<div class="field${wide ? " wide" : ""}"><label class="label" for="demoWise_${key}">${esc(label)}${required ? '<span class="req">*</span>' : ""}</label>${select
       ? `<select class="input" id="demoWise_${key}" data-wise-field="${key}">${demoCurrencyOptionsHtml()}</select>`
@@ -5563,16 +5572,12 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     const payout = demoAgreement.wise.payout;
     const payoutOption = (value, label, help) => `<label class="demo-wise-payout"><input type="radio" name="demoWisePayout" value="${value}" ${payout === value ? "checked" : ""}><span>${esc(label)}</span>${help ? `<a class="btn demo-wise-help" href="${help}" target="_blank" rel="noopener noreferrer">${en ? "Read more" : "อ่านรายละเอียด"}</a>` : ""}</label>`;
     return `<h3>${en ? "Security Deposit Refund Account" : "บัญชีรับเงินค่าประกันคืน"}</h3>
-      <label class="option-row"><input type="checkbox" id="demoRefundDeferred" ${demoProfile.refundDeferred ? "checked" : ""}><div><b>${en ? "I will provide my refund account later" : "แจ้งบัญชีรับเงินค่าประกันคืนภายหลัง"}</b><div class="hint">${en ? "You can continue booking now.<br>Send your refund account to AJ in chat before the deposit is returned." : "ดำเนินการจองต่อได้<br>แจ้งบัญชีทางแชทก่อนรับเงินค่าประกันคืน"}</div></div></label>
+      <label class="option-row"><input type="checkbox" id="demoRefundDeferred" ${demoProfile.refundDeferred ? "checked" : ""}><div><b>${en ? "I will provide my refund account later" : "แจ้งบัญชีรับเงินค่าประกันคืนภายหลัง"}</b><div class="hint">${!DEMO_BOOKING ? (en ? "You can continue booking now. Send your refund account to AJ in chat before the deposit is returned." : "ดำเนินการจองต่อได้ แล้วแจ้งบัญชีทางแชทก่อนรับเงินค่าประกันคืน")
+        : en ? "You can continue booking now.<br>Send your refund account to AJ in chat before the deposit is returned.<br>Or add or edit your refund account in the <span class='nowrap'>My rental</span> menu."
+        : "ดำเนินการจองต่อได้<br>แจ้งบัญชีทางแชทก่อนรับเงินค่าประกันคืน<br>หรือ เพิ่ม/แก้ไขบัญชีคืนค่าประกันทางเมนู <span class='nowrap'>คิวเช่าของฉัน</span>"}</div></div></label>
+      ${DEMO_BOOKING ? policy : ""}
       <div data-refund-fields ${demoProfile.refundDeferred ? "hidden" : ""}>
-      <div class="demo-refund-policy" role="note">
-        <b>${en ? "Security deposit refund terms" : "เงื่อนไขการคืนเงินประกัน"}</b>
-        <ul>
-          <li class="is-strong">${en ? "No cash refunds under any circumstances." : "ไม่มีการคืนเงินสดทุกกรณี"}</li>
-          <li>${en ? "Thai bank transfer: refunded immediately after AJ receives and completes inspection of the items, within the return date." : "โอนคืนเข้าบัญชีธนาคารไทยทันทีหลังร้านได้รับและตรวจสินค้าเรียบร้อย ภายในวันที่คืนเครื่อง"}</li>
-          <li>${en ? "Deposit refund: Wise (1–3 business days) or Thai bank transfer, if available." : "คืนผ่าน Wise ใช้เวลา 1–3 วันทำการ หรือโอนเข้าบัญชีธนาคารไทยหากมี"} ${demoWiseLinksHtml()}</li>
-        </ul>
-      </div>
+      ${DEMO_BOOKING ? "" : policy}
       <label class="option-row" data-refund-wise-choice><input type="checkbox" id="demoNoThaiBank" ${demoProfile.noThaiBankAccount ? "checked" : ""}><div><b>${en ? "I do not have a Thai bank account and would like to receive the security deposit refund through Wise" : "ไม่มีบัญชีธนาคารไทย และต้องการรับเงินค่าประกันคืนผ่าน Wise"}</b></div></label>
       ${demoRefundQrOffered() ? `<div data-refund-thai>
         <div class="demo-refund-method" role="radiogroup" aria-label="${en ? "How to receive the deposit refund" : "วิธีรับเงินค่าประกันคืน"}">
@@ -6776,7 +6781,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     const delivery = quote ? ""
       : loading ? `${note(en ? "Working out the delivery fee with Lalamove" : "กำลังคำนวณค่าจัดส่งกับ Lalamove")}</div>`
       : placed ? `<div class="s1-delivery is-problem"><span>⚠️ ${esc(deliveryQuoteStatusText())}</span></div>`
-      : `${note(en ? "Delivery about ฿230 · worked out from your address" : "ค่าจัดส่ง ประมาณ ฿230 · คำนวณหลังใส่ที่อยู่")}<button class="s1-link" type="button" data-step1-quote>${en ? "Details" : "ดูรายละเอียด"}</button></div>`;
+      : "";
     const place = (label, box) => `<p class="s1-place"><b>${label}</b><a href="${esc(safeHref(demoProfile[demoPlaceBox(box).link]))}" target="_blank" rel="noopener">${esc(placeName(box))}</a></p>`;
     const places = !validDemoMapsLink(demoProfile.maps) ? "" : `<div class="s1-places">${place(en ? "📍 Deliver to" : "📍 สถานที่จัดส่ง", "delivery")}${
       demoReturnSeparate() && !demoReturnMissing() ? place(en ? "📍 Collect from" : "📍 สถานที่รับคืน", "return") : `<p class="s1-place"><b>${en ? "📍 Collect from" : "📍 สถานที่รับคืน"}</b><span>${en ? "Same as the delivery place" : "ที่เดียวกับสถานที่จัดส่ง"}</span></p>`}</div>`;
@@ -6788,6 +6793,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       ${delivery}${places}
       ${sum.cardFee ? `<p class="s1-note">${en ? "Card and e-wallet fees are not included" : "ยังไม่รวมค่าธรรมเนียมบัตรเครดิต / e-Wallet"}</p>` : ""}
       <button class="btn s1-place-btn" type="button" data-place-popup>${placed ? (en ? "📍 Change the delivery address" : "📍 แก้ไขที่อยู่จัดส่ง") : (en ? "📍 Add your delivery address" : "📍 เพิ่มที่อยู่จัดส่ง")}</button>
+      ${placed ? `<button class="s1-clear-btn" type="button" data-place-clear>${en ? "🗑️ Clear address" : "🗑️ ล้างที่อยู่"}</button>` : ""}
     </section>`;
     // The amount stays in view with the button while the page scrolls.
     actions.querySelector(":scope > span")?.remove();
@@ -6893,6 +6899,23 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     byId("placeModal").classList.remove("open");
     renderCalc();
     saveLocal();
+  }
+  /** Both places, their note and the fare go; "add" then starts from nothing. */
+  function clearStep1Places(){
+    Object.assign(demoProfile, {maps:"", mapsText:"", mapsPlace:null, returnDifferent:false, returnMaps:"", returnMapsText:"", returnMapsPlace:null, deliveryInstructions:"", deliveryNoteLocation:""});
+    state.calc.maps = "";
+    // An answer still on its way is for the place just cleared.
+    clearTimeout(demoDelivery.slowTimer);
+    clearTimeout(demoDeliveryQuoteTimer);
+    Object.assign(demoDelivery, {status:"idle", key:"", quote:null, error:"", requestId:(demoDelivery.requestId || 0) + 1});
+    saveDemoProfile({now:true});
+    renderCalc();
+    saveLocal();
+    // The box is much shorter now: keep it, and the button to add a place, on screen.
+    const add = byId("step1Sum")?.querySelector("[data-place-popup]");
+    add?.scrollIntoView({block:"center", behavior:"instant"});
+    add?.focus({preventScroll:true});
+    toast(state.lang === "en" ? "Address cleared" : "ล้างที่อยู่แล้ว");
   }
   function confirmPlacePopup(){
     const en = state.lang === "en";
@@ -15145,6 +15168,7 @@ We apologize for the inconvenience and hope everyone stays safe.`
       const {bundleName} = selectedConsoleRentalTerms(selected);
       const name = bundleName ? `Bundle ${cName(selected)} · ${bundleName}` : cName(selected);
       const displayName = pricingKey(name) === "nintendoswitch1" ? `<span class="pricing-tier-device-name">${esc(name)}</span>` : esc(name);
+      if(!DEMO_BOOKING) return `<div class="pricing-tiers pricing-tiers-compact"><div class="pricing-tier pricing-tier-${tone(noId)}"><span class="pricing-tier-name">${displayName}</span><span class="pricing-tier-amount">${esc(money(normal))} → ${esc(money(noId))}</span></div></div>`;
       return `<div class="pricing-tiers pricing-tiers-compact"><div class="pricing-tier pricing-tier-${tone(noId)}"><span class="pricing-tier-name">${en ? `${displayName} deposit` : `ค่าประกัน ${displayName}`}</span><span class="pricing-tier-pair"><span>${en ? "ID verified" : "ยืนยันตัวตน"} = ${esc(money(normal))}</span><span>${en ? "Not verified" : "ไม่ยืนยันตัวตน"} = ${esc(money(noId))}</span></span></div></div>`;
     }
     policy.devices.forEach(device => {
@@ -15843,7 +15867,7 @@ We apologize for the inconvenience and hope everyone stays safe.`
       if(DEMO_BOOKING){
         if(event.target.closest("[data-place-popup]")){ openPlacePopup(); return; }
         if(event.target.closest("[data-step1-more]")){ showStep1More(); return; }
-        if(event.target.closest("[data-step1-quote]")){ openQuotePopup("step1", state.calc.consoleId); return; }
+        if(event.target.closest("[data-place-clear]")){ clearStep1Places(); return; }
         if(event.target.closest("[data-place-close]")){ closePlacePopup(); return; }
         if(event.target.closest("[data-place-confirm]")){ confirmPlacePopup(); return; }
         if(event.target.closest("[data-place-lang]")){ state.lang = state.lang === "en" ? "th" : "en"; render(); return; }

@@ -8,13 +8,13 @@ import { readFileSync } from 'node:fs';
 const core = readFileSync(new URL('../assets/home/core.js', import.meta.url), 'utf8');
 const cut = (from, to) => core.slice(core.indexOf(from), core.indexOf(to, core.indexOf(from)));
 
-function returning(profile, before = {}) {
-  const demoProfile = { refundDeferred: true, refundDeferredChosen: false, refundMethod: 'bank', refundBankId: '', refundAccountName: '', noThaiBankAccount: false, ...before };
+function returning(profile, before = {}, demo = true) {
+  const demoProfile = { refundDeferred: demo, refundDeferredChosen: false, refundMethod: 'bank', refundBankId: '', refundAccountName: '', noThaiBankAccount: false, ...before };
   const scope = {
     demoProfile, UNIFIED_FLOW_DEMO: true, demoAgreement: { account: '', wise: {}, qr: { ref: '' } }, REFUND_QR_REF: /^qr-/, demoRefundQrOffered: () => true,
     applyDemoSavedAddress() {}, validDemoMapsLink: () => false, restoreDeliveryNoteForPlace() {}, demoNoteMatchesPlace: () => false,
     demoUsesRefundQr: () => !demoProfile.refundDeferred && demoProfile.refundMethod === 'qr', demoRefundQrReady: () => true,
-    demoReturningEditableProfile: () => ({}), saveDemoProfile() {}, state: { calc: {} },
+    demoReturningEditableProfile: () => ({}), saveDemoProfile() {}, state: { calc: {} }, DEMO_BOOKING: demo,
   };
   const names = Object.keys(scope);
   const run = new Function(...names, `let demoReturningBankName="",demoContactFromLine,demoRefundFromProfile,demoReturningBaseline;${cut('  function applyDemoReturningProfile(', '  // A pin from the phone')};applyDemoReturningProfile(arguments[${names.length}]);return demoRefundFromProfile;`);
@@ -22,7 +22,7 @@ function returning(profile, before = {}) {
 }
 
 test('"refund account later" comes ticked', () => {
-  assert.match(core, /refundDeferred:true, refundDeferredChosen:false/);
+  assert.match(core, /refundDeferred:DEMO_BOOKING, refundDeferredChosen:false/);
   assert.match(core, /demoProfile\.refundDeferredChosen = true;/);
 });
 
@@ -36,6 +36,9 @@ test('a returning customer whose account is on file keeps using it', () => {
   assert.equal(returning({ refundDeferred: true }).refundDeferred, true);
   const own = returning({ refundBankId: 'kbank', refundAccountNumber: '1112223334', refundAccountName: 'Sample' }, { refundDeferredChosen: true });
   assert.equal(own.refundDeferred, true, 'the customer ticked it themselves');
+  // The real page stays as it was until the owner says so.
+  assert.equal(returning({ fullName: 'Sample' }, {}, false).refundDeferred, false);
+  assert.equal(returning({ refundDeferred: true }, {}, false).refundDeferred, true);
 });
 
 test('the two deposits read as two lines, not an arrow', () => {
@@ -43,7 +46,8 @@ test('the two deposits read as two lines, not an arrow', () => {
   assert.match(box, /"ยืนยันตัวตน"\} = \$\{esc\(money\(normal\)\)\}/);
   assert.match(box, /"ไม่ยืนยันตัวตน"\} = \$\{esc\(money\(noId\)\)\}/);
   assert.match(box, /"ID verified"/); assert.match(box, /"Not verified"/);
-  assert.doesNotMatch(box, /→/);
+  assert.match(box, /if\(!DEMO_BOOKING\) return [^\n]*→/);
+  assert.doesNotMatch(box.slice(box.indexOf('pricing-tier-pair')), /→/);
 });
 
 function renew({ age = 0, error = '', typing = '', step = 1, hidden = false, popup = false, tries = 1 } = {}) {
@@ -74,4 +78,17 @@ test('the floating amount leads to Bundle, accessories and games on the demo onl
   assert.match(code, /if\(DEMO_BOOKING\)\{\n    let frame = 0;/);
   assert.match(code, /"ดูตัวเลือก ↓"/); assert.match(code, /"See options ↓"/);
   assert.equal(core.split('paintStep1Choices();').length, 2, 'drawn only with the demo total');
+});
+
+test('demo: refund terms always shown, no guessed fare, and one button clears both places', () => {
+  const box = cut('  function demoRefundSectionHtml(){', '  function renderDemoRefundSection(){');
+  assert.equal(box.split('${DEMO_BOOKING ? policy : ""}').length, 4, 'the form and both saved accounts');
+  assert.match(box, /\$\{DEMO_BOOKING \? "" : policy\}/);
+  assert.match(box, /คิวเช่าของฉัน/); assert.match(box, /My rental<\/span> menu/);
+  const total = cut('  function renderStep1Total(){', '  // The floating amount covered');
+  assert.doesNotMatch(total, /230|data-step1-quote/);
+  assert.match(total, /"🗑️ Clear address" : "🗑️ ล้างที่อยู่"/);
+  const clear = cut('  function clearStep1Places(){', '  function confirmPlacePopup(){');
+  const fields = core.match(/const PLACE_POPUP_FIELDS = \[([^\]]+)\]/)[1].match(/\w+/g);
+  for (const field of fields) assert.match(clear, new RegExp(`\\b${field}:`));
 });
