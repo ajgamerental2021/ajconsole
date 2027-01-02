@@ -20,8 +20,8 @@ test('step 2 advances through payment before review', () => {
   assert.doesNotMatch(stepTwo, /guideStageForStep\(3\)/);
 });
 
-test('preparation timing is shown above the calculator and after game selection in both languages', () => {
-  assert.match(source, /class="prep-time-brief" data-i18n="preparationBrief"/);
+test('preparation timing is shown after game selection in both languages, not above the calculator (owner, 02/01/2027)', () => {
+  assert.doesNotMatch(source, /prep-time-brief|preparationBrief/);
   assert.match(source, /<details class="prep-time-detail" data-i18n-html="preparationDetail"><\/details>/);
   assert.match(source, /กรณีต้องดาวน์โหลดหรือติดตั้งเกมเพิ่มเติม: ประมาณ 2–3 ชั่วโมง/);
   assert.match(source, /If additional games need to be downloaded or installed: approximately 2–3 hours/);

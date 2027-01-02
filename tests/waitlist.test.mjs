@@ -38,7 +38,10 @@ test('the "tell me" button comes before the other devices, wherever both are sho
   assert.ok(strip.indexOf('waitlistButtonHtml(ctx)') < strip.indexOf('items.map(item =>') && strip.includes('waitlistButtonHtml(ctx)'));
   assert.match(html, /waitlistButtonHtml\(ctx\) \+ freeAlternativesHtml\(ctx\)/);
   assert.match(html, /waitlistButtonHtml\(calcRentalContext\(\)\) \+ freeAlternativesHtml/);
-  assert.match(html, /\$\{waitlistButtonHtml\(fullCtx\)\}\$\{alternatives\}/);
+  // In the calendar both are one short strip, so the days stay in view (owner, 02/01/2027).
+  assert.match(html, /freeAlternativesHtml\(fullCtx, `\$\{head\} · \$\{tr\("altFreeThen"\)\.replace\("\{days\}", MIN_RENTAL_DAYS\)\}`\)\n\s+\|\| `<div class="free-alts"><b>[^\n]*\$\{waitlistButtonHtml\(fullCtx\)\}<\/div>`/);
+  assert.match(html, /#calendarAlternatives \.wait-words,#calendarAlternatives \.wait-bell\{display:none\}/);
+  assert.equal(html.match(/[,{]waitButtonShort:"/g)?.length, 2);
 });
 
 test('every word in TH and EN', () => {

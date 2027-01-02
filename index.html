@@ -90,7 +90,6 @@ h1 em{color:var(--accent);font-style:normal}
 .calc-head-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,420px);align-items:center;gap:24px;margin-bottom:24px}
 #calcHeading{scroll-margin-top:calc(var(--nav-h) + 8px)}
 .calc-head-wrap .section-head{margin-bottom:0}
-.prep-time-brief{white-space:pre-line;margin:-10px 0 18px;padding:10px 14px;border:1px solid var(--aj-border, #f0cf86);border-radius:12px;background:var(--aj-surface, #fff9e9);color:var(--aj-warn, #704900);font-size:13px;font-weight:800;line-height:1.55}
 .prep-time-detail{margin-top:14px;padding:0;border:1px solid var(--aj-border, #f0cf86);border-radius:12px;background:var(--aj-surface, #fff9e9);color:var(--aj-warn, #60420a);font-size:13px;line-height:1.6;overflow:hidden}
 .prep-time-detail summary{padding:11px 14px;color:var(--aj-warn, #513500);font-weight:900;cursor:pointer;list-style-position:inside}
 .prep-time-detail>div{padding:0 14px 13px}
@@ -759,11 +758,22 @@ body.unified-flow-demo .calc-shell{overflow:clip}
 .wait-on button,.wait-other{min-height:32px;padding:4px 2px;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
 .wait-other{display:block;min-height:40px;margin:2px auto 0;color:var(--text2);font-size:14px}
 @media(max-width:430px){.wait-card{flex-wrap:wrap}.wait-words{flex:1 1 180px}.wait-open{width:100%}.wait-on b{display:block}.wait-on i{display:none}}
-.offered .free-alts{display:flex;flex-wrap:wrap;gap:8px;margin-top:0;padding:10px 12px}
-.offered .free-alts>b{flex:1 0 100%}
-.offered .free-alts-list{display:flex;flex:1 1 0;min-width:0;margin:0;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
-.offered .free-alt{flex:0 0 auto;min-width:128px}
-.offered .free-alts .wait-box{flex:1 0 100%;margin-top:0}
+/* In the calendar: one short strip, so the days stay in view. */
+#calendarAlternatives{margin-bottom:8px}#calendarAlternatives .cal-alt-day{margin:6px 0 0;font-size:12px}
+#calendarAlternatives .free-alts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0;padding:8px 10px}
+#calendarAlternatives .free-alts>b{flex:0 1 auto;font-size:13px;line-height:1.4}
+#calendarAlternatives .free-alts-list{display:flex;flex:1 1 0;min-width:0;margin:0;gap:6px;overflow-x:auto;scrollbar-width:none}
+#calendarAlternatives .free-alts-list::-webkit-scrollbar{display:none}
+#calendarAlternatives .free-alt{flex:0 0 auto;flex-direction:row;align-items:center;gap:6px;min-height:36px;padding:4px 10px;border-radius:999px;white-space:nowrap}
+#calendarAlternatives .free-alt strong{font-size:13px}#calendarAlternatives .free-alt span{font-size:12px}
+#calendarAlternatives .wait-box{display:flex;flex:0 0 auto;flex-wrap:wrap;align-items:center;gap:2px 8px;max-width:100%;margin:0}
+#calendarAlternatives .wait-card{display:block;padding:0;border:0;background:none}#calendarAlternatives .wait-card:not(:has(.wait-open)),#calendarAlternatives .wait-words,#calendarAlternatives .wait-bell{display:none}
+#calendarAlternatives .wait-open{width:auto;min-height:36px;padding:4px 12px;border-width:1px;font-size:13px;white-space:nowrap}
+#calendarAlternatives .wait-other{display:inline;min-height:36px;margin:0;padding:0;font-size:12px}
+#calendarAlternatives .wait-on{margin:0;padding:6px 10px;gap:6px;font-size:12.5px;line-height:1.4}#calendarAlternatives .wait-on button{min-height:24px;padding:0 2px}
+.wait-short{display:none}#calendarAlternatives .wait-short{display:inline}#calendarAlternatives .wait-short::before{content:"🔔 "}#calendarAlternatives .wait-full{display:none}
+@media(min-width:701px){#calendarAlternatives .free-alts-list{flex:0 1 auto;flex-wrap:wrap;justify-content:flex-start;overflow:visible}}
+@media(max-width:700px){#calendarAlternatives .free-alts>b{flex:1 0 100%}#calendarAlternatives .wait-open,#calendarAlternatives .free-alt{min-height:40px;padding:4px 9px;gap:5px}}
 .wait-line{justify-content:center;min-height:48px}.wait-email{margin-top:4px;padding-top:14px;border-top:1px solid var(--border)}
 .wait-form{display:grid;gap:12px}.wait-form p{margin:0}
 .wait-facts{display:grid;gap:6px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface2);color:var(--text)}
@@ -1924,9 +1934,6 @@ if(k.some(function(x){return q.has(x);}))return;if(location.hash&&location.hash!
         </div>
         <div class="calc-line-host" id="calcLineCardHost"></div>
       </div>
-      <div class="prep-time-brief" data-i18n="preparationBrief">กรุณาเผื่อเวลาเตรียมเครื่องประมาณ 30–60 นาที
-หรือ 2–3 ชั่วโมง
-หากต้องดาวน์โหลดหรือติดตั้งเกมเพิ่มเติม</div>
       <div id="specialRateBanner" hidden></div>
       <div class="calc-shell">
         <div class="demo-banner demo-only" id="unifiedDemoBanner"></div>

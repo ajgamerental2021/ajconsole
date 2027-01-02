@@ -375,9 +375,9 @@ test('the order page asks for a fresh delivery quote after a refresh or an edit'
   assert.match(html, /const quoteKey = demoDeliveryQuoteKey\(\);[\s\S]*?demoDelivery\.key = quoteKey;/);
 });
 
-test('the Rental ID page opens at the preparation notice', () => {
+test('the Rental ID page opens just under the header', () => {
   assert.match(html, /function scrollToDemoOrderTop\(\)/);
-  assert.match(html, /document\.querySelector\("\.prep-time-brief"\)/);
+  assert.match(html, /const target = byId\("demoOrderPage"\);/);
   assert.doesNotMatch(html, /byId\("demoOrderPage"\)\?\.scrollIntoView/);
 });
 
