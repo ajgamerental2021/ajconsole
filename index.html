@@ -722,7 +722,9 @@ body.unified-flow-demo .demo-deposit-note{margin:2px 0 0;color:var(--aj-danger, 
 .s1-delivery{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:4px 0;color:var(--text2);font-size:13.5px;line-height:1.55}
 .s1-delivery.is-problem{color:var(--danger)}
 .option-row .hint .nowrap{white-space:nowrap}
-body[data-demo-booking] #pane2 .place-field{display:none}
+body:not(.pay-resume-open) #pane2 .place-field{display:none}
+/* Editing the devices from the order page: the dialog has its own buttons. */
+#demoEditBody :is(#step1Sum,#stepActions1){display:none}
 .s1-clear-btn{display:block;width:100%;min-height:44px;margin-top:6px;border:0;background:none;color:var(--text2);font:inherit;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .s1-places{margin-top:8px;padding-top:10px;border-top:1px solid var(--border)}
 .s1-place{margin:0 0 8px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
@@ -735,12 +737,12 @@ body[data-demo-booking] #pane2 .place-field{display:none}
 .s1-more{flex:1 0 100%;margin:0;color:var(--text2);font-size:13.5px;line-height:1.5}
 .s1-more b{color:var(--text)}
 .step1-bar [data-step-go][hidden]{display:none}
-body[data-demo-booking] :is(#ps5BundleBlock,#accessoryBlock,#demoGameCard){scroll-margin-top:calc(var(--nav-h) + 14px)}
+body.unified-flow-demo :is(#ps5BundleBlock,#accessoryBlock,#demoGameCard){scroll-margin-top:calc(var(--nav-h) + 14px)}
 .s1-amount{margin-right:auto;line-height:1.35}
 .s1-amount b{display:block;font-size:20px}
 .s1-amount small{color:var(--text2);font-size:12.5px}
-body[data-demo-booking]{overflow-x:clip}
-body[data-demo-booking] .calc-shell{overflow:clip}
+body.unified-flow-demo{overflow-x:clip}
+body.unified-flow-demo .calc-shell{overflow:clip}
 .place-modal .modal-card{display:flex;flex-direction:column;overflow:hidden;width:min(620px,100%)}
 .place-modal .calendar-body{overflow:auto}
 .place-foot{display:flex;gap:10px;padding:14px 18px;border-top:1px solid var(--border)}

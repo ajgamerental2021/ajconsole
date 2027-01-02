@@ -46,10 +46,8 @@ test("what is typed in the demo stays apart from the real booking page", () => {
   assert.equal(storage.getItem("aj_profile"), "x");
 });
 
-test("the real booking page does not change: every demo part waits for the flag", () => {
+test("the demo is the real page with its writes refused, and only the demo ends before payment", () => {
   assert.match(core, /const DEMO_BOOKING = window\.AJ_DEMO_BOOKING === true;/);
-  assert.match(core, /function renderStep1Total\(\)\{\n    if\(!DEMO_BOOKING\) return;/);
-  assert.match(core, /function openPlacePopup\(\)\{\n    if\(!DEMO_BOOKING \|\| placePopup\) return;/);
   assert.match(core, /if\(DEMO_BOOKING\)\{ showDemoBookingEnd\(\); return; \}/);
   assert.doesNotMatch(index, /AJ_DEMO_BOOKING/);
 });

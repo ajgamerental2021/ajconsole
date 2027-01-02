@@ -1329,7 +1329,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     // fields for the second box, kept while the tick is off but never sent.
     returnDifferent:false, returnMaps:"", returnMapsText:"", returnMapsPlace:null,
     lineDisplayName:"", lineUserId:"", preferredContactChannel:"", idDocument:null, selfieWithId:null,
-    termsAccepted:false, termsAcceptedVersion:"", identitySkipped:false, noThaiAddress:true, addressFromProfile:false, refundBankId:"", refundAccountName:"", refundDeferred:DEMO_BOOKING, refundDeferredChosen:false, noThaiBankAccount:false, wiseEmail:"", agreementConsent:false,
+    termsAccepted:false, termsAcceptedVersion:"", identitySkipped:false, noThaiAddress:true, addressFromProfile:false, refundBankId:"", refundAccountName:"", refundDeferred:true, refundDeferredChosen:false, noThaiBankAccount:false, wiseEmail:"", agreementConsent:false,
     // "qr": a PromptPay QR picture in place of the typed account (19/12/2026), when the switch is on.
     refundMethod:"bank",
     // "" follows the page language (Thai → Thai ID, English → passport) until
@@ -1399,7 +1399,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
         if(saved.profile && key in saved.profile) demoProfile[key] = saved.profile[key];
       }
       // Kept from before "later" came ticked (02/01/2027), with no account started: ticked as for everyone.
-      if(DEMO_BOOKING && !demoProfile.refundDeferredChosen && !demoProfile.refundBankId && !demoProfile.refundAccountName && !demoProfile.noThaiBankAccount && demoProfile.refundMethod !== "qr") demoProfile.refundDeferred = true;
+      if(!demoProfile.refundDeferredChosen && !demoProfile.refundBankId && !demoProfile.refundAccountName && !demoProfile.noThaiBankAccount && demoProfile.refundMethod !== "qr") demoProfile.refundDeferred = true;
       demoProfile.noThaiAddress = true;
       demoProfile.mapsText = String(demoProfile.mapsText || "");
       demoProfile.mapsPlace = demoMapsPlace(demoProfile.mapsPlace);
@@ -4124,7 +4124,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     if(payResume.active) renderPayResume();
     else renderDemoOrderPage();
     renderDemoDeliveryQuoteBox();
-    if(DEMO_BOOKING) renderStepActions();
+    renderStepActions();
   }
   // The fee is worked out as soon as step 2 knows where to deliver, so the
   // renter sees it before deciding, not after confirming.
@@ -4432,8 +4432,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     if(profile.refundAccountNumber && !demoAgreement.account && !bankIsQr) demoAgreement.account = String(profile.refundAccountNumber).replace(/\D/g, "");
     if(profile.noThaiBankAccount === true) demoProfile.noThaiBankAccount = true;
     // "Later" comes ticked; an account already on file is used instead, unless the customer set the tick.
-    if(!DEMO_BOOKING){ if(profile.refundDeferred === true) demoProfile.refundDeferred = true; }
-    else if(!demoProfile.refundDeferredChosen) demoProfile.refundDeferred = profile.refundDeferred === true
+    if(!demoProfile.refundDeferredChosen) demoProfile.refundDeferred = profile.refundDeferred === true
       || !(qrOnFile && demoRefundQrOffered() || profile.refundAccountNumber && !bankIsQr || profile.noThaiBankAccount === true);
     for(const key of ["wiseEmail","wiseFullName","wiseCountry","wiseCurrency","wiseBankName","wiseAccountNumber","wiseSwift"]){
       if(profile[key] && !demoAgreement.wise[key]) demoAgreement.wise[key] = String(profile[key]).trim();
@@ -5564,14 +5563,14 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       </div>`;
     if(state.calc.ret && state.calc.retVerified && demoRefundFromProfile && !demoRefundEditing && demoRefundReady() && demoUsesRefundQr()){
       const qr = demoAgreement.qr;
-      return `<div class="demo-line-summary"><div class="demo-line-summary-head"><b>${en ? "PromptPay QR from your last rental" : "QR PromptPay จากการเช่าครั้งก่อน"}</b><button class="btn" type="button" id="demoRefundEdit">${en ? "Change" : "เปลี่ยน"}</button></div><div class="demo-refund-qr-row">${qr.preview ? `<img class="demo-refund-qr-thumb" id="demoRefundQrThumb" src="${esc(qr.preview)}" alt="${en ? "Your PromptPay QR" : "รูป QR PromptPay ของคุณ"}">` : ""}<p>${qr.promptpayLabel ? `${en ? "PromptPay" : "พร้อมเพย์"} ${esc(qr.promptpayLabel)}` : (en ? "QR on file" : "มีรูป QR ในระบบแล้ว")}</p></div></div>${DEMO_BOOKING ? policy : ""}`;
+      return `<div class="demo-line-summary"><div class="demo-line-summary-head"><b>${en ? "PromptPay QR from your last rental" : "QR PromptPay จากการเช่าครั้งก่อน"}</b><button class="btn" type="button" id="demoRefundEdit">${en ? "Change" : "เปลี่ยน"}</button></div><div class="demo-refund-qr-row">${qr.preview ? `<img class="demo-refund-qr-thumb" id="demoRefundQrThumb" src="${esc(qr.preview)}" alt="${en ? "Your PromptPay QR" : "รูป QR PromptPay ของคุณ"}">` : ""}<p>${qr.promptpayLabel ? `${en ? "PromptPay" : "พร้อมเพย์"} ${esc(qr.promptpayLabel)}` : (en ? "QR on file" : "มีรูป QR ในระบบแล้ว")}</p></div></div>${policy}`;
     }
     if(state.calc.ret && state.calc.retVerified && demoRefundFromProfile && !demoRefundEditing && demoRefundReady()){
       const bank = demoAgreement.banks.find(item => item.id === demoProfile.refundBankId);
       const title = demoUsesWise() ? "Wise" : (en ? bank?.en : bank?.th) || demoReturningBankName || demoProfile.refundBankId;
       const number = demoUsesWise() ? (demoAgreement.wise.wiseAccountNumber || demoAgreement.wise.wiseEmail) : demoAgreement.account;
       const masked = number.length > 4 ? `${"•".repeat(Math.min(8, number.length-4))}${number.slice(-4)}` : number;
-      return `<div class="demo-line-summary"><div class="demo-line-summary-head"><b>${en ? "Security deposit refund account from your last rental" : "บัญชีคืนค่าประกันจากการเช่าครั้งก่อน"}</b><button class="btn" type="button" id="demoRefundEdit">${en ? "Edit account" : "แก้ไขบัญชี"}</button></div><p>${esc(title)} · ${esc(masked)} · ${esc(demoUsesWise() ? demoAgreement.wise.wiseFullName : demoProfile.refundAccountName)}</p></div>${DEMO_BOOKING ? policy : ""}`;
+      return `<div class="demo-line-summary"><div class="demo-line-summary-head"><b>${en ? "Security deposit refund account from your last rental" : "บัญชีคืนค่าประกันจากการเช่าครั้งก่อน"}</b><button class="btn" type="button" id="demoRefundEdit">${en ? "Edit account" : "แก้ไขบัญชี"}</button></div><p>${esc(title)} · ${esc(masked)} · ${esc(demoUsesWise() ? demoAgreement.wise.wiseFullName : demoProfile.refundAccountName)}</p></div>${policy}`;
     }
     const wiseField = (key, label, {required = true, type = "text", wide = false, select = false} = {}) => `<div class="field${wide ? " wide" : ""}"><label class="label" for="demoWise_${key}">${esc(label)}${required ? '<span class="req">*</span>' : ""}</label>${select
       ? `<select class="input" id="demoWise_${key}" data-wise-field="${key}">${demoCurrencyOptionsHtml()}</select>`
@@ -5579,12 +5578,10 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     const payout = demoAgreement.wise.payout;
     const payoutOption = (value, label, help) => `<label class="demo-wise-payout"><input type="radio" name="demoWisePayout" value="${value}" ${payout === value ? "checked" : ""}><span>${esc(label)}</span>${help ? `<a class="btn demo-wise-help" href="${help}" target="_blank" rel="noopener noreferrer">${en ? "Read more" : "อ่านรายละเอียด"}</a>` : ""}</label>`;
     return `<h3>${en ? "Security Deposit Refund Account" : "บัญชีรับเงินค่าประกันคืน"}</h3>
-      <label class="option-row"><input type="checkbox" id="demoRefundDeferred" ${demoProfile.refundDeferred ? "checked" : ""}><div><b>${en ? "I will provide my refund account later" : "แจ้งบัญชีรับเงินค่าประกันคืนภายหลัง"}</b><div class="hint">${!DEMO_BOOKING ? (en ? "You can continue booking now. Send your refund account to AJ in chat before the deposit is returned." : "ดำเนินการจองต่อได้ แล้วแจ้งบัญชีทางแชทก่อนรับเงินค่าประกันคืน")
-        : en ? "You can continue booking now.<br>Send your refund account to AJ in chat before the deposit is returned.<br>Or add or edit your refund account in the <span class='nowrap'>My rental</span> menu."
+      <label class="option-row"><input type="checkbox" id="demoRefundDeferred" ${demoProfile.refundDeferred ? "checked" : ""}><div><b>${en ? "I will provide my refund account later" : "แจ้งบัญชีรับเงินค่าประกันคืนภายหลัง"}</b><div class="hint">${en ? "You can continue booking now.<br>Send your refund account to AJ in chat before the deposit is returned.<br>Or add or edit your refund account in the <span class='nowrap'>My rental</span> menu."
         : "ดำเนินการจองต่อได้<br>แจ้งบัญชีทางแชทก่อนรับเงินค่าประกันคืน<br>หรือ เพิ่ม/แก้ไขบัญชีคืนค่าประกันทางเมนู <span class='nowrap'>คิวเช่าของฉัน</span>"}</div></div></label>
-      ${DEMO_BOOKING ? policy : ""}
+      ${policy}
       <div data-refund-fields ${demoProfile.refundDeferred ? "hidden" : ""}>
-      ${DEMO_BOOKING ? "" : policy}
       <label class="option-row" data-refund-wise-choice><input type="checkbox" id="demoNoThaiBank" ${demoProfile.noThaiBankAccount ? "checked" : ""}><div><b>${en ? "I do not have a Thai bank account and would like to receive the security deposit refund through Wise" : "ไม่มีบัญชีธนาคารไทย และต้องการรับเงินค่าประกันคืนผ่าน Wise"}</b></div></label>
       ${demoRefundQrOffered() ? `<div data-refund-thai>
         <div class="demo-refund-method" role="radiogroup" aria-label="${en ? "How to receive the deposit refund" : "วิธีรับเงินค่าประกันคืน"}">
@@ -6393,10 +6390,47 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       return left && Date.now() - Number(left.at) < 6 * 3600000 ? left : null;
     }catch{ return null; }
   }
-  function handleReturnFromPayment(){
+  // The private payment page can be asked whether the money arrived.
+  async function payResumePaidNow(code){
+    if(!payResume.active || payResume.code !== code) return false;
+    try{
+      const response = await bookingFetch(`${CONFIG.apiBase}/api/rentals/payment-page`, {
+        method:"POST", cache:"no-store", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({rentalCode:code, token:payResume.token})
+      }, 10000);
+      const result = await response.json();
+      if(!response.ok || !result.rental?.paid) return false;
+      payResume.rental = result.rental;
+      renderPayResume();
+      return true;
+    }catch{ return false; }
+  }
+  // The booking page's own rental: the Bot refuses its "awaiting payment" email
+  // once the money has arrived. Asking again never sends a second one.
+  async function orderPagePaidNow(code){
+    if(payResume.active || state.calc.rentalCode !== code || !state.calc.demoContextToken) return false;
+    try{
+      const response = await bookingFetch(`${CONFIG.apiBase}/api/rentals/pay-later`, {
+        method:"POST", cache:"no-store", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({contextToken:state.calc.demoContextToken})
+      }, 10000);
+      return response.status === 409 && (await response.json()).error === "already_paid";
+    }catch{ return false; }
+  }
+  function showAlreadyPaid(code){
+    const en = state.lang === "en";
+    showModal(en ? "Payment received" : "ชำระเงินเรียบร้อยแล้ว", `<div class="ask-box"><p><b>${en
+      ? "You do not need to pay again." : "ไม่ต้องชำระซ้ำ"}</b></p><p>${en ? "Rental ID" : "รหัสการเช่า"}: ${esc(code)}</p><p>${en
+      ? "We will send your booking confirmation by LINE or email." : "ร้านจะส่งยืนยันการจองให้ทาง LINE หรืออีเมล"}</p><div class="queue-retry-actions"><button class="btn primary" type="button" data-payment-later>${en ? "OK" : "ตกลง"}</button></div></div>`);
+  }
+  async function handleReturnFromPayment(){
     const left = takeBeamDeparture();
     if(!left) return;
     hideDemoBusy();
+    // 02/01/2027: a customer who had paid was told "not completed, try again"
+    // on top of the page that said it was paid.
+    if(await payResumePaidNow(left.code)) return;
+    if(await orderPagePaidNow(left.code)){ showAlreadyPaid(left.code); return; }
     const en = state.lang === "en";
     const code = esc(left.code || state.calc.rentalCode || "");
     showModal(en ? "Payment not completed" : "การชำระเงินไม่สำเร็จ", `<div class="ask-box"><p>${en
@@ -6739,7 +6773,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     });
     renderStep1Total();
   }
-  // ── Step 1 with the total and the delivery place (only on /demo-booking) ──
+  // ── Step 1 with the total and the delivery place ──
   // One set of place fields serves step 2 and the pop-up: the pop-up borrows
   // step 2's own, so what is confirmed here is already filled in there.
   // Step 2 no longer asks for them (owner, 02/01/2027): its fields stay hidden
@@ -6747,7 +6781,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   // place" lands in the pop-up.
   let placePopup = null;
   const PLACE_FIELD_IDS = ["demoMaps", "demoReturnMaps", "demoDeliveryInstructions"];
-  function placesInStep1(){ return DEMO_BOOKING && !payResume.active; }
+  function placesInStep1(){ return !payResume.active; }
   /** What is still wrong with the places, or "" when step 1 may be left. */
   function step1PlaceProblem(){
     if(!placesInStep1()) return "";
@@ -6795,7 +6829,6 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       : (en ? "📍 Add your delivery address" : "📍 เพิ่มที่อยู่จัดส่ง");
   }
   function renderStep1Total(){
-    if(!DEMO_BOOKING) return;
     const sum = step1Total(), en = state.lang === "en", actions = byId("stepActions1");
     let host = byId("step1Sum");
     if(!host){
@@ -6855,7 +6888,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   /** Seen: its heading and first choice are above the floating amount. */
   function noteStep1Seen(){
     const bar = byId("stepActions1");
-    if(!DEMO_BOOKING || state.calc.step !== 1 || !bar.offsetParent || !bar.classList.contains("step1-bar")) return false;
+    if(state.calc.step !== 1 || !bar.offsetParent || !bar.classList.contains("step1-bar")) return false;
     const edge = bar.getBoundingClientRect().top, unseen = step1Unseen();
     for(const item of unseen){
       const box = item.el.getBoundingClientRect();
@@ -6883,14 +6916,14 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     if(!target) return;
     target.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"});
   }
-  if(DEMO_BOOKING){
+  {
     let frame = 0;
     const look = () => { frame ||= requestAnimationFrame(() => { frame = 0; if(noteStep1Seen()) renderStepActions(); }); };
     window.addEventListener("scroll", look, {passive:true});
     window.addEventListener("resize", look);
   }
   function openPlacePopup(){
-    if(!DEMO_BOOKING || placePopup) return;
+    if(placePopup) return;
     let modal = byId("placeModal");
     if(!modal){
       document.body.insertAdjacentHTML("beforeend", `<div class="modal-overlay place-modal" id="placeModal" role="dialog" aria-modal="true" aria-labelledby="placeModalTitle"><div class="modal-card"><div class="modal-head"><h3 id="placeModalTitle"></h3><div class="modal-head-actions"><button class="btn primary faq-lang-btn" type="button" data-place-lang></button><button class="xbtn" type="button" data-place-close>&times;</button></div></div><div class="calendar-body"><div class="demo-profile-grid" id="placeModalBody"></div></div><div class="place-foot"><button class="btn" type="button" data-place-close></button><button class="btn primary" type="button" data-place-confirm></button></div></div></div>`);
@@ -11965,6 +11998,10 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
         showDemoProgressProblem(tr("contactLineRequired"), 2, {field:"lineConnectBtn"});
         return;
       }
+      if(["already_paid", "payment_confirmed"].includes(error?.code || error?.cause?.code || error?.cause?.message)){
+        showAlreadyPaid(state.calc.rentalCode);
+        return;
+      }
       if(error?.code === "rental_details_changed"){
         showRentalChangedPopup(() => launchDemoBeamPayment());
         return;
@@ -15219,7 +15256,6 @@ We apologize for the inconvenience and hope everyone stays safe.`
       const {bundleName} = selectedConsoleRentalTerms(selected);
       const name = bundleName ? `Bundle ${cName(selected)} · ${bundleName}` : cName(selected);
       const displayName = pricingKey(name) === "nintendoswitch1" ? `<span class="pricing-tier-device-name">${esc(name)}</span>` : esc(name);
-      if(!DEMO_BOOKING) return `<div class="pricing-tiers pricing-tiers-compact"><div class="pricing-tier pricing-tier-${tone(noId)}"><span class="pricing-tier-name">${displayName}</span><span class="pricing-tier-amount">${esc(money(normal))} → ${esc(money(noId))}</span></div></div>`;
       return `<div class="pricing-tiers pricing-tiers-compact"><div class="pricing-tier pricing-tier-${tone(noId)}"><span class="pricing-tier-name">${en ? `${displayName} deposit` : `ค่าประกัน ${displayName}`}</span><span class="pricing-tier-pair"><span>${en ? "ID verified" : "ยืนยันตัวตน"} = ${esc(money(normal))}</span><span>${en ? "Not verified" : "ไม่ยืนยันตัวตน"} = ${esc(money(noId))}</span></span></div></div>`;
     }
     policy.devices.forEach(device => {
@@ -15915,14 +15951,12 @@ We apologize for the inconvenience and hope everyone stays safe.`
         }
         return;
       }
-      if(DEMO_BOOKING){
-        if(event.target.closest("[data-place-popup]")){ openPlacePopup(); return; }
-        if(event.target.closest("[data-step1-more]")){ showStep1More(); return; }
-        if(event.target.closest("[data-place-clear]")){ clearStep1Places(); return; }
-        if(event.target.closest("[data-place-close]")){ closePlacePopup(); return; }
-        if(event.target.closest("[data-place-confirm]")){ confirmPlacePopup(); return; }
-        if(event.target.closest("[data-place-lang]")){ state.lang = state.lang === "en" ? "th" : "en"; render(); return; }
-      }
+      if(event.target.closest("[data-place-popup]")){ openPlacePopup(); return; }
+      if(event.target.closest("[data-step1-more]")){ showStep1More(); return; }
+      if(event.target.closest("[data-place-clear]")){ clearStep1Places(); return; }
+      if(event.target.closest("[data-place-close]")){ closePlacePopup(); return; }
+      if(event.target.closest("[data-place-confirm]")){ confirmPlacePopup(); return; }
+      if(event.target.closest("[data-place-lang]")){ state.lang = state.lang === "en" ? "th" : "en"; render(); return; }
       const stepGo = event.target.closest("[data-step-go]");
       if(stepGo){
         if(UNIFIED_FLOW_DEMO && Number(stepGo.dataset.stepGo) > state.calc.step) void advanceDemoStep(stepGo.dataset.stepGo);

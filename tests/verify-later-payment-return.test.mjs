@@ -92,3 +92,26 @@ test('payment failed: "try again" never leads to the demo page', () => {
   assert.doesNotMatch(failed, /index-demo\.html/);
   assert.match(failed, /index\.html\?myRental=\$\{encodeURIComponent\(code\)\}&lang=\$\{lang\}/);
 });
+
+test('a customer who did pay is never told the payment was not completed', async () => {
+  const run = async (answer, active = true) => {
+    const seen = { modal: 0, drawn: 0 };
+    const fn = new Function('seen', 'answer', 'active', `
+      const payResume = {active, code:'AJ-1', token:'t', rental:null}, CONFIG = {apiBase:''}, state = {lang:'th', calc:{rentalCode:'AJ-1', demoContextToken:'c'}};
+      const takeBeamDeparture = () => ({kind:'resume', code:'AJ-1'}), hideDemoBusy = () => {}, esc = String;
+      const renderPayResume = () => { seen.drawn += 1; }, showModal = () => { seen.modal += 1; };
+      const bookingFetch = async () => { if(!answer) throw new Error('offline'); return {ok:!answer.error, status:answer.error ? 409 : 200, json:async () => answer}; }, showAlreadyPaid = () => { seen.paid = true; };
+      async ${functionSource('payResumePaidNow')}
+      async ${functionSource('orderPagePaidNow')}
+      async ${functionSource('handleReturnFromPayment')}
+      return handleReturnFromPayment();`);
+    await fn(seen, answer, active);
+    return [seen.modal, seen.drawn, ...(seen.paid ? ['paid'] : [])];
+  };
+  assert.deepEqual(await run({ rental: { paid: true } }), [0, 1], 'paid: the page shows it, no pop-up');
+  assert.deepEqual(await run({ rental: { paid: false } }), [1, 0]);
+  assert.deepEqual(await run(null), [1, 0], 'not known: the pop-up, which says a payment made is confirmed by itself');
+  assert.deepEqual(await run({ error: 'already_paid' }, false), [0, 0, 'paid'], 'the booking page says it is paid');
+  assert.deepEqual(await run({ scheduled: true }, false), [1, 0], 'the booking page, not paid');
+  assert.match(functionSource('launchDemoBeamPayment'), /"already_paid", "payment_confirmed"[\s\S]{0,120}showAlreadyPaid\(/);
+});
