@@ -30,7 +30,7 @@ test('in all three places a full queue is told, and the form posts to the Bot', 
   assert.match(cut('function renderAvailabilityHint(){', '\n  }'), /waitlistButtonHtml\(calcRentalContext\(\)\)/);
   assert.match(cut('function showQueueFullPopup(', '\n  }'), /waitlistButtonHtml\(ctx\)/);
   assert.match(cut('function renderCalendar(){', '\n  function '), /waitlistButtonHtml\(fullCtx\)/);
-  assert.match(cut('async function submitWaitlist(){', '\n  }'), /\/api\/booking\/waitlist/);
+  assert.match(cut('async function sendWaitRequest(', '\n  }'), /\/api\/booking\/waitlist/);
 });
 
 test('the "tell me" button comes before the other devices, wherever both are shown (owner, 25/12/2026)', () => {
@@ -42,7 +42,7 @@ test('the "tell me" button comes before the other devices, wherever both are sho
 });
 
 test('every word in TH and EN', () => {
-  for (const key of ['waitButton', 'waitTitle', 'waitLead', 'waitDevice', 'waitStart', 'waitDays', 'waitDaysOf', 'waitEmail', 'waitNote', 'waitSend', 'waitSending', 'waitDone', 'waitDoneText', 'waitDoneTip', 'waitAlready', 'waitFree', 'waitTooMany', 'waitBadDates', 'waitFail', 'waitOk', 'waitLinkReady']) {
+  for (const key of ['waitCardLine', 'waitCardAny', 'waitOther', 'waitOn', 'waitOnLine', 'waitOnEmail', 'waitCancel', 'waitOff', 'waitByLine', 'waitLinkLine', 'waitOrEmail', 'waitFriendTitle', 'waitFriend', 'waitFriendAdd', 'waitTooManyLine', 'waitButton', 'waitTitle', 'waitLead', 'waitDevice', 'waitStart', 'waitDays', 'waitDaysOf', 'waitEmail', 'waitNote', 'waitSend', 'waitSending', 'waitDone', 'waitDoneText', 'waitDoneTip', 'waitAlready', 'waitFree', 'waitTooMany', 'waitBadDates', 'waitFail', 'waitOk', 'waitLinkReady']) {
     assert.equal(html.match(new RegExp(`[,{]${key}:"`, 'g'))?.length, 2, key);
   }
 });

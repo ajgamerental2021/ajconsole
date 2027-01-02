@@ -25,7 +25,7 @@ for (const language of ['th', 'en']) {
     const saved = new Map();
     let serverDraft;
     const context = {
-      state:{lang:language,calc:{...originalCalc}}, demoProfile:{...originalProfile},
+      waitLineIntent:() => null, keepWaitLineIntent() {}, state:{lang:language,calc:{...originalCalc}}, demoProfile:{...originalProfile},
       demoAgreement:{account:'1234567890',wise:{payout:'bank',wiseEmail:'wise@example.com',wiseAccountNumber:'987654321'},
         qr:{ref:`q42.${'A'.repeat(32)}`,promptpayId:'0812345678',promptpayLabel:'081-234-5678',preview:'data:image/jpeg;base64,AAAA'}},
       demoReturningBankName:'Bank A',demoReturningBaseline:'verified-customer',demoContactFromLine:true,

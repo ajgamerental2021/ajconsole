@@ -23,7 +23,7 @@ function sheet({ ua = UA.iphone, touch = 5, start, lang = 'th' } = {}) {
   const page = { body: '', open: false, launched: [], errors: [], timers: [] };
   let listeners = {};
   const context = {
-    state: { lang }, CONFIG: { lineLiffId: 'liff-1' }, URL, URLSearchParams, location: { origin: 'https://ajgamerental.com' },
+    DEMO_BOOKING: false, state: { lang }, CONFIG: { lineLiffId: 'liff-1' }, URL, URLSearchParams, location: { origin: 'https://ajgamerental.com' },
     navigator: { userAgent: ua, maxTouchPoints: touch }, isInsideLineClient: () => false, lineConnectErrorKey: '',
     window: { setTimeout: fn => { page.timers.push(fn); } }, document: {},
     showModal: (_title, body) => { page.body = body; page.open = true; listeners = {}; }, closeModal: () => { page.open = false; },
@@ -98,7 +98,7 @@ function endOf(connection) {
   const context = {
     lineConnectErrorKey: '', lineConnectPollTimer: 0, lineConnectPollInFlight: false, lineConnectSheet: null,
     state: { calc: { step: 2 } }, demoProfile: {}, lineConnectSheetOpen: () => false, activeLineConnection: () => connection,
-    rememberLineConnectHandoff() {}, saveLocal() {}, byId: () => null, pendingLineConnectHandoff: () => null,
+    rememberLineConnectHandoff() {}, finishWaitLineIntent: () => false, saveLocal() {}, byId: () => null, pendingLineConnectHandoff: () => null,
     clearTimeout() {}, render: () => { seen.rendered++; }, toast: value => { seen.toasts.push(value); }, tr: key => key,
   };
   vm.runInNewContext(`${source}\nthis.run = pollLineConnectHandoff; this.error = () => lineConnectErrorKey;`, context);

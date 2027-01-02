@@ -695,7 +695,7 @@ test('connecting LINE opens the phone app directly and restores the booking step
   assert.match(connection, /location\.replace\(returnUrl\.href\)/, 'legacy direct links retain a fallback');
   assert.doesNotMatch(html, /liff\.login\(\{redirectUri:lineConnectReturnUrl\(\)\}\)/);
   const boot = html.slice(html.indexOf('async function boot(){'));
-  assert.match(boot, /if\(lineConnectReturn \|\| lineProofReturned\)\{\n      state\.calc\.step = lineConnectReturn\?\.step \|\| 2;/);
+  assert.match(boot, /if\(lineConnectReturn \|\| lineProofReturned\)\{\n      if\(!waitLineIntent\(\)\) state\.calc\.step = lineConnectReturn\?\.step \|\| 2;/);
   assert.match(boot, /if\(lineConnectReturn\) void pollLineConnectHandoff\(\)/);
   assert.match(html, /saveVerifiedLineConnection\(result\)/);
   assert.match(html, /toast\(tr\("contactLineConnected"\)\)/);

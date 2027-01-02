@@ -17,7 +17,7 @@ test('the pop-up after connecting: one green button and a close button, only on 
   assert.match(gate, /id="lineFriendGateAdd" href="https:\/\/lin\.ee\/9CIG3uzq"/);
   assert.match(gate, /id="lineFriendGateClose"/, 'a close button');
   assert.match(page, /if\(targetId === "lineFriendGateClose"\)\{ closeLineFriendGate\(\); return; \}/, 'closing is not counted as added');
-  assert.match(page, /if\(!payResume\.active && !lineFriendClicked\(\)\) void openLineFriendGateAfterReturningCheck\(\);/);
+  assert.match(page, /if\(!payResume\.active && !lineFriendClicked\(\) && !waitLineIntent\(\)\) void openLineFriendGateAfterReturningCheck\(\);/);
   assert.match(page, /if\(state\.beforeRentActive \|\| state\.calc\.step !== 2\) return;/, 'never over the home page');
   assert.match(page, /closeLineFriendGate\(\);\n      render\(\);\n      focusDemoCustomerName\(\);/, 'straight on to the name box');
   assert.ok(!page.includes('ร้านจะส่งข้อมูลการเช่าให้ทาง LINE หลังชำระเงิน'), 'the rental-details sentence is gone');

@@ -6,7 +6,7 @@ import { homeSource } from './helpers/home-source.mjs';
 const page = homeSource();
 
 test('Thai checkout requires a verified LINE connection before context and payment', () => {
-  assert.match(page, /if\(!payResume\.active && \(state\.lang === "th" \|\| demoProfile\.preferredContactChannel === "line"\)\) need\("lineConnectBtn", !!activeLineConnection\(\)/);
+  assert.match(page, /if\(!DEMO_BOOKING && !payResume\.active && \(state\.lang === "th" \|\| demoProfile\.preferredContactChannel === "line"\)\) need\("lineConnectBtn", !!activeLineConnection\(\)/);
   assert.match(page, /lineConnectionToken:UNIFIED_FLOW_DEMO \? \(bookingLineConnection\(\)\?\.token \|\| ""\) : ""/);
   assert.match(page, /bookingContextToken: UNIFIED_FLOW_DEMO \? String\(state\.calc\.demoContextToken \|\| ""\) : ""/);
   assert.match(page, /if\(UNIFIED_FLOW_DEMO\) throw error;/);

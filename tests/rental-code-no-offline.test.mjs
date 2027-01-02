@@ -17,7 +17,7 @@ const fn = (name, async = false) => {
 test('the allocator is asked again, then at the Render address, and never falls back to a made-up code', async () => {
   const calls = [];
   const ctx = vm.createContext({
-    URL, setTimeout: (f) => f(), console: { warn() {} }, localStorage: { getItem: () => null },
+    DEMO_BOOKING: false, URL, setTimeout: (f) => f(), console: { warn() {} }, localStorage: { getItem: () => null },
     CONFIG: { rentalCodeApi: 'https://app.ajgamerental.com/api/public/rental-code/allocate', rentalCodeWebApp: '' },
     RENTAL_CODE_FALLBACK_HOST: 'delivery-app-backend-68pm.onrender.com',
     bookingFetch: async (url) => {

@@ -90,6 +90,9 @@
   // The legacy contract-first path can issue a signed PDF before payment.
   // Keep every public booking on the staged-agreement checkout path.
   const UNIFIED_FLOW_DEMO = true;
+  // /demo-booking (demo-booking.html) is this page with the shop's next ideas on:
+  // the total and the delivery place already in step 1. Nothing is sent there.
+  const DEMO_BOOKING = window.AJ_DEMO_BOOKING === true;
   // While the unified flow is on trial, Beam charges ฿1. Set to false to charge
   // the real amount: the reservation (฿200 / ฿1,000) or the full amount, every
   // option through Beam except Wise, which is paid by Wise transfer.
@@ -716,7 +719,7 @@ You may ask to access, correct, object to, restrict or delete your data, or with
       availableTodayEmpty:"ยังไม่พบเครื่องที่ยืนยันได้ว่าว่างวันนี้",
       availableDateFilter:"เช็คคิวว่างวันที่",
       availableDatePick:"เช็คคิวว่างวันที่ — เลือกวันเริ่มเช่า",
-      altTitle:"รุ่นอื่นที่ว่างในวันเดียวกัน",altPrice:"เช่า {days} วัน {total}",altFullDay:"{device} ไม่ว่างสำหรับเริ่มเช่า {date}",altFullToday:"วันนี้ {device} ไม่ว่าง",altFreeThen:"รุ่นใกล้เคียงที่ว่าง",altTapHint:"💡 แตะวันที่ไม่ว่างเพื่อดูตัวเลือกอื่น",waitButton:"🔔 แจ้งเมื่อมีคิวว่าง",waitTitle:"แจ้งเมื่อมีคิวว่าง",waitLead:"ใส่อีเมลไว้ เมื่อเครื่องว่างในวันที่เลือก ร้านจะส่งอีเมลแจ้ง (ช่วง 10:00-20:00 น.)",waitDevice:"เครื่อง",waitStart:"เริ่มเช่า",waitDays:"จำนวนวัน",waitDaysOf:"{days} วัน (คืน {date})",waitEmail:"อีเมล",waitNote:"แจ้ง 1 ครั้ง ทางอีเมล และทาง LINE ด้วยหากเคยผูกบัญชี LINE กับร้านไว้ ร้านไม่ได้ล็อกคิวไว้ให้ ลูกค้าที่จองและชำระเงินก่อนจะได้คิว ใช้อีเมลนี้เพื่อแจ้งคิวเท่านั้น และลบภายใน 30 วันหลังวันเริ่มเช่า",waitSend:"แจ้งฉันเมื่อว่าง",waitSending:"กำลังบันทึก...",waitDone:"บันทึกแล้ว",waitDoneText:"เมื่อ {device} ว่างช่วง {dates} ร้านจะส่งอีเมลไปที่ {email}",waitDoneTip:"หากไม่พบอีเมล ลองดูในโฟลเดอร์สแปม",waitAlready:"คุณฝากแจ้งคิวนี้ไว้แล้ว",waitFree:"ช่วงนี้ว่างอยู่ เลือกวันนี้แล้วจองได้เลย",waitTooMany:"อีเมลนี้รอแจ้งครบ 5 รายการแล้ว หากต้องการเปลี่ยน ทักร้านทาง LINE @ajgame",waitBadDates:"วันที่เลือกใช้ไม่ได้ กรุณาเลือกวันใหม่",waitFail:"บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง หรือทักร้านทาง LINE",waitOk:"ตกลง",waitLinkReady:"เติมเครื่องและวันที่ให้แล้ว จองต่อได้เลย",altNone:"ลองเลือกวันอื่นได้เลย",altChosen:"เปลี่ยนเป็น {device} แล้ว วันเช่าเดิม",rebookReady:"เติมรุ่นและอุปกรณ์เดิมให้แล้ว เลือกวันเช่าได้เลย",rebookPartial:"เติมรุ่นเดิมให้แล้ว อุปกรณ์บางอย่างเลือกไม่ได้ตอนนี้ เลือกวันเช่าได้เลย",availableDateChip:"ว่าง {date}",
+      altTitle:"รุ่นอื่นที่ว่างวันเดียวกัน",altPrice:"เช่า {days} วัน {total}",altFullDay:"{device} ไม่ว่างสำหรับเริ่มเช่า {date}",altFullToday:"วันนี้ {device} ไม่ว่าง",altFreeThen:"รุ่นใกล้เคียงที่ว่าง",altTapHint:"💡 แตะวันที่ไม่ว่างเพื่อดูตัวเลือกอื่น",waitButton:"เปิดแจ้งเตือน",waitTitle:"แจ้งเตือนเมื่อมีคิวว่าง",waitLead:"เมื่อเครื่องว่างในวันที่เลือก\nร้านจะแจ้งให้ 1 ครั้ง ช่วง 10:00-20:00 น.",waitCardLine:"ส่งให้ 1 ครั้งทาง LINE\nเมื่อ {device} ว่างในวันที่เลือก",waitCardAny:"ส่งให้ 1 ครั้งทาง LINE หรืออีเมล\nเมื่อ {device} ว่างในวันที่เลือก",waitOther:"เปลี่ยนจำนวนวันหรือใช้อีเมล",waitOn:"เปิดแจ้งเตือนแล้ว",waitOnLine:"จะแจ้งทาง LINE เมื่อมีคิวว่าง",waitOnEmail:"จะแจ้งทางอีเมลเมื่อมีคิวว่าง",waitCancel:"ยกเลิก",waitOff:"ปิดแจ้งเตือนแล้ว",waitByLine:"เปิดแจ้งเตือนทาง LINE",waitLinkLine:"เชื่อม LINE และเปิดแจ้งเตือน",waitOrEmail:"หรือรับทางอีเมล",waitFriendTitle:"เพิ่มเพื่อน LINE ร้านก่อน",waitFriend:"LINE ส่งข้อความให้ได้เฉพาะคนที่เป็นเพื่อนกับร้าน\nกดเพิ่มเพื่อน แล้วกลับมากดเปิดแจ้งเตือนอีกครั้ง",waitFriendAdd:"เพิ่มเพื่อน LINE ร้าน",waitTooManyLine:"รอแจ้งครบ 5 รายการแล้ว\nกดยกเลิกรายการเดิมก่อน หรือทักร้านทาง LINE @ajgame",waitDevice:"เครื่อง",waitStart:"เริ่มเช่า",waitDays:"จำนวนวัน",waitDaysOf:"{days} วัน (คืน {date})",waitEmail:"อีเมล",waitNote:"ร้านไม่ได้ล็อกคิวไว้ให้\nลูกค้าที่จองและชำระเงินก่อนจะได้คิว\nใช้ข้อมูลนี้เพื่อแจ้งคิวเท่านั้น และลบภายใน 30 วันหลังวันเริ่มเช่า",waitSend:"เปิดแจ้งเตือนทางอีเมล",waitSending:"กำลังบันทึก...",waitDone:"บันทึกแล้ว",waitDoneText:"เมื่อ {device} ว่างช่วง {dates} ร้านจะส่งอีเมลไปที่ {email}",waitDoneTip:"หากไม่พบอีเมล ลองดูในโฟลเดอร์สแปม",waitAlready:"คุณฝากแจ้งคิวนี้ไว้แล้ว",waitFree:"ช่วงนี้ว่างอยู่ เลือกวันนี้แล้วจองได้เลย",waitTooMany:"อีเมลนี้รอแจ้งครบ 5 รายการแล้ว หากต้องการเปลี่ยน ทักร้านทาง LINE @ajgame",waitBadDates:"วันที่เลือกใช้ไม่ได้ กรุณาเลือกวันใหม่",waitFail:"บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง หรือทักร้านทาง LINE",waitOk:"ตกลง",waitLinkReady:"เติมเครื่องและวันที่ให้แล้ว จองต่อได้เลย",altNone:"ลองเลือกวันอื่นได้เลย",altChosen:"เปลี่ยนเป็น {device} แล้ว วันเช่าเดิม",rebookReady:"เติมรุ่นและอุปกรณ์เดิมให้แล้ว เลือกวันเช่าได้เลย",rebookPartial:"เติมรุ่นเดิมให้แล้ว อุปกรณ์บางอย่างเลือกไม่ได้ตอนนี้ เลือกวันเช่าได้เลย",availableDateChip:"ว่าง {date}",
       availableDateEmpty:"ไม่พบเครื่องที่ว่างให้เช่าได้ตั้งแต่ {date} (เช่าได้ 3 วันขึ้นไป)",
       availableDateClear:"ล้างวันที่",
       availableDateCalHint:"แตะวันเริ่มเช่า · แสดงเฉพาะเครื่องที่ว่างเช่าได้ 3 วันขึ้นไป",
@@ -932,7 +935,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       availableTodayEmpty:"No consoles confirmed available today",
       availableDateFilter:"Check a date",
       availableDatePick:"Check availability — pick a start date",
-      altTitle:"Other devices free for the same dates",altPrice:"{days} {total}",altFullDay:"{device} is full for rentals starting {date}.",altFullToday:"{device} is full today",altFreeThen:"similar devices free",altTapHint:"💡 Tap a full day to see your other options",waitButton:"🔔 Tell me when it is free",waitTitle:"Tell me when it is free",waitLead:"Leave your email. We will write to you when the device is free for these dates (10:00-20:00).",waitDevice:"Device",waitStart:"Start date",waitDays:"Rental length",waitDaysOf:"{days} days (return {date})",waitEmail:"Email",waitNote:"We tell you once by email, and on LINE too if your LINE account is linked with us. Nothing is reserved: the first customer to complete the booking and payment gets it. We use this email only for this message and delete it within 30 days after the start date.",waitSend:"Tell me when it is free",waitSending:"Saving...",waitDone:"Saved",waitDoneText:"When {device} is free for {dates}, we will email {email}.",waitDoneTip:"If you cannot find our email, please check your spam folder.",waitAlready:"You already asked us about these dates.",waitFree:"These dates are free now. Choose them and book.",waitTooMany:"This email already has 5 requests waiting. To change one, message us on LINE @ajgame.",waitBadDates:"These dates cannot be used. Please choose other dates.",waitFail:"We could not save your request. Please try again, or message us on LINE.",waitOk:"OK",waitLinkReady:"Your device and dates are filled in. Continue to book.",altNone:"Please try another date.",altChosen:"Switched to {device}. Your dates are kept.",rebookReady:"Your last device and add-ons are filled in. Just choose your dates.",rebookPartial:"Your last device is filled in. Some add-ons are not available now. Just choose your dates.",availableDateChip:"Free {date}",
+      altTitle:"Other devices free for the same dates",altPrice:"{days} {total}",altFullDay:"{device} is full for rentals starting {date}.",altFullToday:"{device} is full today",altFreeThen:"similar devices free",altTapHint:"💡 Tap a full day to see your other options",waitButton:"Notify me",waitTitle:"Tell me when it is free",waitLead:"When the device is free for your dates,\nwe tell you once, between 10:00 and 20:00.",waitCardLine:"One message on LINE\nwhen {device} is free for your dates",waitCardAny:"One message on LINE or by email\nwhen {device} is free for your dates",waitOther:"Change the length or use email",waitOn:"Notification is on",waitOnLine:"We will tell you on LINE when it is free",waitOnEmail:"We will email you when it is free",waitCancel:"Cancel",waitOff:"Notification is off",waitByLine:"Notify me on LINE",waitLinkLine:"Connect LINE and notify me",waitOrEmail:"Or get an email",waitFriendTitle:"Add the shop on LINE first",waitFriend:"LINE delivers our message only to people who added the shop.\nAdd us, then come back and tap Notify me again.",waitFriendAdd:"Add AJ on LINE",waitTooManyLine:"You already have 5 notifications waiting.\nCancel one first, or message us on LINE @ajgame.",waitDevice:"Device",waitStart:"Start date",waitDays:"Rental length",waitDaysOf:"{days} days (return {date})",waitEmail:"Email",waitNote:"Nothing is reserved.\nThe first customer to complete the booking and payment gets it.\nWe use this only to tell you, and delete it within 30 days after the start date.",waitSend:"Notify me by email",waitSending:"Saving...",waitDone:"Saved",waitDoneText:"When {device} is free for {dates}, we will email {email}.",waitDoneTip:"If you cannot find our email, please check your spam folder.",waitAlready:"You already asked us about these dates.",waitFree:"These dates are free now. Choose them and book.",waitTooMany:"This email already has 5 requests waiting. To change one, message us on LINE @ajgame.",waitBadDates:"These dates cannot be used. Please choose other dates.",waitFail:"We could not save your request. Please try again, or message us on LINE.",waitOk:"OK",waitLinkReady:"Your device and dates are filled in. Continue to book.",altNone:"Please try another date.",altChosen:"Switched to {device}. Your dates are kept.",rebookReady:"Your last device and add-ons are filled in. Just choose your dates.",rebookPartial:"Your last device is filled in. Some add-ons are not available now. Just choose your dates.",availableDateChip:"Free {date}",
       availableDateEmpty:"No consoles free to rent from {date} (3 days or more)",
       availableDateClear:"Clear date",
       availableDateCalHint:"Tap a start date. Only consoles free for 3 days or more from that day are shown.",
@@ -3735,6 +3738,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       state.calc.step = 2;
     }
     renderDemoAddressAssist();
+    mountPlacePopup();
     settleDemoMapsBox();
     settleDemoMapsBox("return");
     renderDemoRefundSection();
@@ -4117,6 +4121,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     if(payResume.active) renderPayResume();
     else renderDemoOrderPage();
     renderDemoDeliveryQuoteBox();
+    if(DEMO_BOOKING) renderStepActions();
   }
   // The fee is worked out as soon as step 2 knows where to deliver, so the
   // renter sees it before deciding, not after confirming.
@@ -6125,7 +6130,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     const need = (id, ok, message) => { if(!ok) problems.push({id, message}); };
     if(coveredExpiryNeeded()) need("demoCoveredExpiry", /^\d{4}-\d{2}-\d{2}$/.test(String(demoProfile.identityExpiry || "")), tr("coveredExpiryRequired"));
     const identity = String(demoProfile.identityNumber || "").trim();
-    if(!payResume.active && (state.lang === "th" || demoProfile.preferredContactChannel === "line")) need("lineConnectBtn", !!activeLineConnection(), tr("contactLineRequired"));
+    if(!DEMO_BOOKING && !payResume.active && (state.lang === "th" || demoProfile.preferredContactChannel === "line")) need("lineConnectBtn", !!activeLineConnection(), tr("contactLineRequired"));
     // Connected, the customer must also open "add friend": LINE only delivers
     // the rental details to someone who has added the shop.
     if(!payResume.active && bookingLineConnection() && !lineFriendExempt()) need("lineFriendBtn", lineFriendClicked(), tr("lineFriendRequired"));
@@ -6715,6 +6720,144 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
       const host = byId(`stepActions${step}`);
       if(host) host.innerHTML = buttons(step);
     });
+    renderStep1Total();
+  }
+  // ── Step 1 with the total and the delivery place (only on /demo-booking) ──
+  // One set of place fields serves step 2 and the pop-up: the pop-up borrows
+  // step 2's own, so what is confirmed here is already filled in there.
+  let placePopup = null;
+  const PLACE_POPUP_FIELDS = ["maps","mapsText","mapsPlace","returnDifferent","returnMaps","returnMapsText","returnMapsPlace","deliveryInstructions","deliveryNoteLocation"];
+  function placeName(box){
+    const fields = demoPlaceBox(box), place = demoProfile[fields.place];
+    return place && window.AJPlaceSearch ? window.AJPlaceSearch.label(place) : String(demoProfile[fields.text] || demoProfile[fields.link] || "");
+  }
+  /** What step 1 adds up: every line, the total without delivery, and the fare once known. */
+  function step1Total(){
+    const c = consoleById(state.calc.consoleId), s = calcSummary(), en = state.lang === "en";
+    if(!c || !(s.days >= 3)) return null;
+    const days = `${s.days} ${en ? "days" : "วัน"}`;
+    const row = (label, amount, tone = "") => ({label, amount, tone});
+    const lines = [
+      row(`${en ? "Rental" : "ค่าเช่า"} ${s.bundleName || cName(c)} × ${days}`, s.regularRental),
+      ...(s.extras || []).map(item => row(en ? item.en : item.th, accessoryRentalCost(item, s.days))),
+      ...(s.bgSubtotal ? [row(tr("boardGameRental"), s.bgSubtotal)] : []),
+      ...(s.specialSurcharge ? [row(s.specialLabel, s.specialSurcharge)] : []),
+      ...[[s.vipRentalDisc, en ? "VIP rental rate discount" : "ส่วนลดราคาเช่า VIP"], [s.afterWorkDisc, afterWorkPromotionLabel(s.afterWorkPrice, s.promotionName)], [s.promoDisc, tr("consoleDiscount")],
+        [s.reviewGoogleDisc, tr("reviewGoogleDiscount")], [s.reviewFacebookDisc, tr("reviewFacebookDiscount")], [s.retDisc, tr("returningDiscount")], [s.bgDisc, tr("boardGameDiscount")]]
+        .filter(([amount]) => amount > 0).map(([amount, label]) => row(label, -amount, "off")),
+      row(en ? "Security deposit" : "ค่าประกัน", s.consoleDeposit + s.bgDeposit, "deposit")
+    ];
+    const known = demoDelivery.status === "ready" && demoDelivery.key === demoDeliveryQuoteKey() ? demoDelivery.quote : null;
+    const before = s.totalBeforeDelivery;
+    return {lines, before, quote:known, total:before + (known ? Number(known.total) || 0 : 0), cardFee:s.paymentFee > 0};
+  }
+  function renderStep1Total(){
+    if(!DEMO_BOOKING) return;
+    const sum = step1Total(), en = state.lang === "en", actions = byId("stepActions1");
+    let host = byId("step1Sum");
+    if(!host){
+      host = document.createElement("div");
+      host.id = "step1Sum";
+      byId("availabilityHint").insertAdjacentElement("beforebegin", host);
+    }
+    host.hidden = !sum;
+    actions.classList.toggle("step1-bar", !!sum);
+    if(!sum){ host.innerHTML = ""; return; }
+    const line = (label, value, cls = "") => `<div class="s1-row ${cls}"><span>${label}</span><b>${value}</b></div>`;
+    const quote = sum.quote, placed = validDemoMapsLink(demoProfile.maps) || demoReturnMissing();
+    const loading = placed && !quote && ["loading", "idle"].includes(demoDelivery.status);
+    const title = quote ? (en ? "Total · delivery included" : "สรุปยอด · รวมค่าจัดส่งแล้ว") : (en ? "Total · delivery not included yet" : "สรุปยอด · ยังไม่รวมค่าจัดส่ง");
+    const note = text => `<div class="s1-delivery"><span>${esc(text)}</span>`;
+    const delivery = quote ? ""
+      : loading ? `${note(en ? "Working out the delivery fee with Lalamove" : "กำลังคำนวณค่าจัดส่งกับ Lalamove")}</div>`
+      : placed ? `<div class="s1-delivery is-problem"><span>⚠️ ${esc(deliveryQuoteStatusText())}</span></div>`
+      : `${note(en ? "Delivery about ฿230 · worked out from your address" : "ค่าจัดส่ง ประมาณ ฿230 · คำนวณหลังใส่ที่อยู่")}<button class="s1-link" type="button" data-step1-quote>${en ? "Details" : "ดูรายละเอียด"}</button></div>`;
+    const place = (label, box) => `<p class="s1-place"><b>${label}</b><a href="${esc(safeHref(demoProfile[demoPlaceBox(box).link]))}" target="_blank" rel="noopener">${esc(placeName(box))}</a></p>`;
+    const places = !validDemoMapsLink(demoProfile.maps) ? "" : `<div class="s1-places">${place(en ? "📍 Deliver to" : "📍 สถานที่จัดส่ง", "delivery")}${
+      demoReturnSeparate() && !demoReturnMissing() ? place(en ? "📍 Collect from" : "📍 สถานที่รับคืน", "return") : `<p class="s1-place"><b>${en ? "📍 Collect from" : "📍 สถานที่รับคืน"}</b><span>${en ? "Same as the delivery place" : "ที่เดียวกับสถานที่จัดส่ง"}</span></p>`}</div>`;
+    host.innerHTML = `<section class="s1-box" aria-live="polite">
+      <h4>${title}</h4><p class="s1-note">${en ? "Estimated price (returning-customer and review discounts apply when you confirm)" : "ราคาโดยประมาณ (ส่วนลดลูกค้าเก่า/รีวิว ใช้ได้ตอนยืนยัน)"}</p>
+      ${sum.lines.map(item => line(`${esc(item.label)}${item.tone === "deposit" ? ` <small>(${en ? "refunded after return" : "คืนเมื่อคืนเครื่อง"})</small>` : ""}`, `${item.amount < 0 ? "-" : ""}${money(Math.abs(item.amount))}`, item.tone ? `is-${item.tone}` : "")).join("")}
+      ${quote ? deliveryFareRows(quote, en).map(item => line(esc(item.label), item.value, item.tone === "discount" ? "is-off" : item.tone === "total" ? "is-sub" : "")).join("") : ""}
+      ${line(en ? "Amount to prepare" : "รวมที่ต้องเตรียม", money(sum.total), "is-total")}
+      ${delivery}${places}
+      ${sum.cardFee ? `<p class="s1-note">${en ? "Card and e-wallet fees are not included" : "ยังไม่รวมค่าธรรมเนียมบัตรเครดิต / e-Wallet"}</p>` : ""}
+      <button class="btn s1-place-btn" type="button" data-place-popup>${placed ? (en ? "📍 Change the delivery address" : "📍 แก้ไขที่อยู่จัดส่ง") : (en ? "📍 Add your delivery address" : "📍 เพิ่มที่อยู่จัดส่ง")}</button>
+    </section>`;
+    // The amount stays in view with the button while the page scrolls.
+    actions.querySelector(":scope > span")?.remove();
+    if(stepReadiness(1).tone === "ready") actions.querySelector(".step-readiness")?.remove();
+    actions.querySelector("[data-step-go]")?.insertAdjacentHTML("beforebegin", `<div class="s1-amount"><b>${money(sum.total)}</b><small>${quote ? (en ? "delivery included" : "รวมค่าจัดส่งแล้ว") : loading ? (en ? "working out delivery" : "กำลังคำนวณค่าจัดส่ง") : (en ? "delivery not included" : "ไม่รวมค่าจัดส่ง")}</small></div>`);
+  }
+  function openPlacePopup(){
+    if(!DEMO_BOOKING || placePopup) return;
+    let modal = byId("placeModal");
+    if(!modal){
+      document.body.insertAdjacentHTML("beforeend", `<div class="modal-overlay place-modal" id="placeModal" role="dialog" aria-modal="true" aria-labelledby="placeModalTitle"><div class="modal-card"><div class="modal-head"><h3 id="placeModalTitle"></h3><div class="modal-head-actions"><button class="btn primary faq-lang-btn" type="button" data-place-lang></button><button class="xbtn" type="button" data-place-close>&times;</button></div></div><div class="calendar-body"><div class="demo-profile-grid" id="placeModalBody"></div></div><div class="place-foot"><button class="btn" type="button" data-place-close></button><button class="btn primary" type="button" data-place-confirm></button></div></div></div>`);
+      modal = byId("placeModal");
+    }
+    placePopup = {profile:Object.fromEntries(PLACE_POPUP_FIELDS.map(key => [key, demoProfile[key]])), maps:state.calc.maps, quote:{...demoDelivery}};
+    modal.classList.add("open");
+    mountPlacePopup();
+    byId("demoMaps")?.focus({preventScroll:true});
+  }
+  /** Moves step 2's freshly drawn place fields into the open pop-up, keeping the cursor. */
+  function mountPlacePopup(){
+    if(!placePopup) return;
+    const en = state.lang === "en", modal = byId("placeModal"), body = byId("placeModalBody");
+    const field = byId("demoMaps")?.closest(".field"), back = byId("demoReturnPlace");
+    if(!field || !back) return;
+    const active = body.contains(document.activeElement) ? document.activeElement : null;
+    const cursor = active && {id:active.id, at:active.selectionStart};
+    if(field.parentElement !== body) body.replaceChildren(field, back);
+    if(cursor?.id){ const again = byId(cursor.id); again?.focus({preventScroll:true}); try{ again?.setSelectionRange(cursor.at, cursor.at); }catch{} }
+    byId("placeModalTitle").textContent = en ? "Delivery address" : "ที่อยู่จัดส่ง";
+    setLangButton(modal.querySelector("[data-place-lang]"), state.lang);
+    modal.querySelector(".xbtn").setAttribute("aria-label", en ? "Close" : "ปิด");
+    modal.querySelector(".place-foot [data-place-close]").textContent = en ? "Close" : "ปิด";
+    modal.querySelector("[data-place-confirm]").textContent = en ? "Confirm" : "ยืนยัน";
+  }
+  /** Close keeps the earlier place; Confirm keeps the new one. */
+  function closePlacePopup(keep = false){
+    if(!placePopup) return;
+    const before = placePopup;
+    placePopup = null;
+    if(!keep){
+      Object.assign(demoProfile, before.profile);
+      state.calc.maps = before.maps;
+      // An answer still on its way is for the place just dropped.
+      clearTimeout(demoDelivery.slowTimer);
+      Object.assign(demoDelivery, before.quote, {requestId:(demoDelivery.requestId || 0) + 1});
+      if(demoDelivery.status === "loading") Object.assign(demoDelivery, {status:"idle", key:""});
+    }
+    saveDemoProfile({now:true});
+    byId("placeModalBody").replaceChildren();
+    byId("placeModal").classList.remove("open");
+    renderCalc();
+    saveLocal();
+  }
+  function confirmPlacePopup(){
+    const en = state.lang === "en";
+    const problems = demoStep2Problems().filter(problem => ["demoMaps", "demoReturnMaps"].includes(problem.id));
+    for(const id of ["demoMaps", "demoReturnMaps"]) clearDemoFieldError(id);
+    for(const problem of problems){
+      const input = byId(problem.id);
+      input?.classList.add("is-invalid");
+      input?.insertAdjacentHTML("afterend", `<p class="field-error">${esc(problem.message)}</p>`);
+    }
+    if(problems.length){ byId(problems[0].id)?.focus(); return; }
+    if(demoDelivery.key === demoDeliveryQuoteKey() && ["needs_pin", "needs_return_pin", "out_of_area"].includes(demoDelivery.status)){
+      byId("demoDeliveryQuoteBox")?.scrollIntoView({block:"center", behavior:"smooth"});
+      return;
+    }
+    closePlacePopup(true);
+    if(!confirmedDemoDeliveryQuote() && demoDelivery.status !== "loading") void fetchDemoDeliveryQuote();
+    toast(en ? "Delivery address saved" : "บันทึกที่อยู่จัดส่งแล้ว");
+  }
+  /** /demo-booking stops here: nothing is booked, held or charged. */
+  function showDemoBookingEnd(){
+    const en = state.lang === "en";
+    showModal(en ? "This is a demo" : "นี่คือหน้าตัวอย่าง", `<div class="queue-retry-actions demo-end"><p>${en ? "You have reached the end of the demo.<br>No booking was made and nothing was charged." : "ถึงขั้นตอนสุดท้ายของหน้าตัวอย่างแล้ว<br>ไม่มีการจองจริง และไม่มีการเก็บเงิน"}</p><a class="btn primary" href="/?booking=1&lang=${en ? "en" : "th"}">${en ? "Go to the real booking page" : "ไปหน้าจองจริง"}</a></div>`);
   }
   function stepReadiness(step){
     if(step === 1){
@@ -8545,15 +8688,137 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
     const aliases = availabilityAliases(c);
     return state.availability.rows.find(row => aliases.has(norm(row.deviceName)))?.deviceName || "";
   }
-  function waitlistButtonHtml(ctx){
-    return waitlistDevice(ctx)
-      ? `<button class="btn primary wait-open" type="button" data-wait-open data-wait-start="${esc(fmtIso(parseDate(ctx.start)))}" data-wait-end="${esc(fmtIso(parseDate(ctx.end)))}">${esc(tr("waitButton"))}</button>` : "";
+  /** What this browser switched on: [{token, device, start, end, via}]. The token switches it off. */
+  const WAIT_ON_KEY = "aj_waitlist_on_v1";
+  let waitOnList = null, waitOnChecked = false, waitBusy = "";
+  function waitOns(){
+    if(!waitOnList){
+      try{ waitOnList = JSON.parse(localStorage.getItem(WAIT_ON_KEY) || "[]"); }catch{}
+      if(!Array.isArray(waitOnList)) waitOnList = [];
+      waitOnList = waitOnList.filter(item => item && typeof item === "object" && /^\d{4}-\d{2}-\d{2}$/.test(item.start) && item.start >= bangkokNow().iso);
+    }
+    return waitOnList;
   }
-  const waitlist = {consoleId:"", start:"", days:0, email:"", sending:false, error:"", done:null};
-  function openWaitlist(start, end){
-    const days = diffDays(parseDate(start), parseDate(end));
+  function saveWaitOns(list){
+    waitOnList = list;
+    try{ localStorage.setItem(WAIT_ON_KEY, JSON.stringify(list.filter(item => item.token).slice(-20))); }catch{}
+  }
+  function waitKey(item){ return [item.device, item.start, item.end].join("|"); }
+  /** Told already, or withdrawn from the email's link: the green line goes. Asked once a visit. */
+  async function checkWaitOns(){
+    const tokens = waitOns().map(item => item.token).filter(Boolean);
+    if(waitOnChecked || !tokens.length) return;
+    waitOnChecked = true;
+    try{
+      const response = await bookingFetch(`${CONFIG.apiBase}/api/booking/waitlist/manage`, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:"status", tokens})}, 20000);
+      const answer = await response.json();
+      if(!response.ok || !answer.ok) return;
+      saveWaitOns(waitOns().filter(item => !tokens.includes(item.token) || answer.waiting.includes(item.token)));
+      refreshWaitBoxes();
+    }catch(error){ console.warn("Waitlist status unread", error); }
+  }
+  /** The bell card (owner's picture, 02/01/2027), and the green line once it is on. */
+  function waitlistButtonHtml(ctx){
+    const device = waitlistDevice(ctx);
+    return device ? waitBoxHtml(device, cName(consoleById(ctx.consoleId)), fmtIso(parseDate(ctx.start)), fmtIso(parseDate(ctx.end))) : "";
+  }
+  function waitBoxHtml(device, name, start, end){
+    const lines = text => esc(text).replace(/\n/g, "<br>");
+    const mine = {device, start, end}, on = waitOns().find(item => waitKey(item) === waitKey(mine));
+    if(on?.token) window.setTimeout(checkWaitOns, 0);
+    const days = diffDays(parseDate(start), parseDate(end)), busy = waitBusy === waitKey(mine);
+    const facts = `${displayDate(parseDate(start))} - ${displayDate(parseDate(end))} (${state.lang === "en" ? dayCountEn(days) : `${days} วัน`})`;
+    const bell = `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>`;
+    return `<div class="wait-box" data-wait-box data-wait-device="${esc(device)}" data-wait-name="${esc(name)}" data-wait-start="${esc(start)}" data-wait-end="${esc(end)}">
+      <div class="wait-card"><span class="wait-bell">${bell}</span><div class="wait-words"><b>${esc(tr("waitTitle"))}</b><span>${lines(tr(activeLineConnection() ? "waitCardLine" : "waitCardAny").replace("{device}", name))}</span><small>${esc(facts)}</small></div>
+      ${on ? "" : `<button class="wait-open" type="button" data-wait-open${busy ? " disabled aria-busy=\"true\"" : ""}>${esc(tr(busy ? "waitSending" : "waitButton"))}</button>`}</div>
+      ${on ? `<p class="wait-on" role="status"><span aria-hidden="true">✓</span><span><b>${esc(tr("waitOn"))}</b><i> · </i>${esc(tr(on.via === "line" ? "waitOnLine" : "waitOnEmail"))}${on.token ? ` <button type="button" data-wait-cancel${busy ? " disabled" : ""}>${esc(tr("waitCancel"))}</button>` : ""}</span></p>`
+        : activeLineConnection() ? `<button class="wait-other" type="button" data-wait-form>${esc(tr("waitOther"))}</button>` : ""}</div>`;
+  }
+  function refreshWaitBoxes(){
+    for(const box of $$("[data-wait-box]")){
+      const {waitDevice, waitName, waitStart, waitEnd} = box.dataset;
+      box.outerHTML = waitBoxHtml(waitDevice, waitName, waitStart, waitEnd);
+    }
+  }
+  function waitRowOf(el){
+    const data = el.closest("[data-wait-box]")?.dataset;
+    return data ? {device:data.waitDevice, name:data.waitName, start:data.waitStart, end:data.waitEnd} : null;
+  }
+  async function cancelWaitNotice(row){
+    const on = waitOns().find(item => waitKey(item) === waitKey(row));
+    if(!on?.token || waitBusy) return;
+    waitBusy = waitKey(row); refreshWaitBoxes();
+    try{
+      const response = await bookingFetch(`${CONFIG.apiBase}/api/booking/waitlist/manage`, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:"cancel", token:on.token})}, 20000);
+      if(!response.ok) throw new Error(`HTTP ${response.status}`);
+      saveWaitOns(waitOns().filter(item => item !== on));
+      toast(tr("waitOff"));
+    }catch(error){ console.warn("Waitlist not cancelled", error); toast(tr("waitFail"), 5000); }
+    waitBusy = ""; refreshWaitBoxes();
+  }
+  async function sendWaitRequest(row, contact){
+    const response = await bookingFetch(`${CONFIG.apiBase}/api/booking/waitlist`, {method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({deviceName:row.device, startDate:row.start, returnDate:row.end, language:state.lang === "en" ? "en" : "th", ...contact})}, 30000);
+    const answer = await response.json().catch(() => ({}));
+    if(!response.ok || !answer.ok) return {error:String(answer.error || "unavailable")};
+    saveWaitOns([...waitOns().filter(item => waitKey(item) !== waitKey(row)), {device:row.device, start:row.start, end:row.end, via:contact.email ? "email" : "line", token:String(answer.token || "")}]);
+    trackAnalytics("waitlist_joined", {deviceId:String(state.calc.consoleId || ""), deviceName:row.name || row.device, value:String(diffDays(parseDate(row.start), parseDate(row.end)))});
+    return {already:Boolean(answer.already)};
+  }
+  /** One tap for a customer whose LINE is connected. */
+  async function joinWaitByLine(row){
+    const line = activeLineConnection();
+    if(!line || waitBusy) return;
+    waitBusy = waitKey(row); refreshWaitBoxes();
+    const result = await sendWaitRequest(row, {lineConnectionToken:line.token}).catch(() => ({error:"unavailable"}));
+    waitBusy = "";
+    refreshWaitBoxes();
+    if(!result.error){ if(byId("waitForm")) closeModal(); toast(tr("waitOn"), 4000); return; }
+    if(result.error === "line_expired"){
+      localStorage.removeItem(LINE_CONNECTION_KEY);
+      refreshWaitBoxes();
+      openWaitlist(row);
+      return;
+    }
+    const lines = key => esc(tr(key)).replace(/\n/g, "<br>");
+    if(result.error === "not_friend"){
+      const draw = () => {
+        showModal(tr("waitFriendTitle"), `<div class="wait-form"><p>${lines("waitFriend")}</p><a class="btn primary line-connect-go" href="${esc(LINE_FRIEND_URL)}" target="_blank" rel="noopener">${contactBrandIcon("line")}${esc(tr("waitFriendAdd"))}</a><button class="btn" type="button" id="waitFriendRetry">${esc(tr("waitButton"))}</button></div>`, {relocalize:draw});
+        byId("waitFriendRetry").addEventListener("click", () => { closeModal(); void joinWaitByLine(row); });
+      };
+      draw();
+      return;
+    }
+    showModal(tr("waitTitle"), `<p role="alert">${lines({too_many:"waitTooManyLine", invalid_dates:"waitBadDates"}[result.error] || "waitFail")}</p><div class="start-passed-actions"><button class="btn primary" type="button" data-wait-close>${esc(tr("waitOk"))}</button></div>`);
+  }
+  // Connecting LINE for a notification: the tap is remembered while LINE is
+  // open, and finished when the customer is back, in this tab or a new one.
+  const WAIT_INTENT_KEY = "aj_waitlist_line_intent_v1";
+  function waitLineIntent(){
+    try{
+      const saved = JSON.parse(localStorage.getItem(WAIT_INTENT_KEY) || "null");
+      return saved && saved.device && Date.now() - Number(saved.at) < 15 * 60000 ? saved : null;
+    }catch{ return null; }
+  }
+  function keepWaitLineIntent(row){
+    try{
+      if(row) localStorage.setItem(WAIT_INTENT_KEY, JSON.stringify({device:String(row.device), name:String(row.name || ""), start:String(row.start), end:String(row.end), at:Number(row.at) || Date.now()}));
+      else localStorage.removeItem(WAIT_INTENT_KEY);
+    }catch{}
+  }
+  function finishWaitLineIntent(){
+    const row = waitLineIntent();
+    if(!row || !activeLineConnection()) return false;
+    keepWaitLineIntent(null);
+    void joinWaitByLine(row);
+    return true;
+  }
+  const waitlist = {device:"", name:"", consoleId:"", start:"", days:0, email:"", sending:false, error:"", done:null};
+  function openWaitlist(row){
+    const days = diffDays(parseDate(row.start), parseDate(row.end));
     if(!consoleById(state.calc.consoleId) || !(days > 0)) return;
-    Object.assign(waitlist, {consoleId:String(state.calc.consoleId), start, days, email:waitlist.email || String(demoProfile.email || "").trim(), sending:false, error:"", done:null});
+    Object.assign(waitlist, {device:row.device, name:row.name, consoleId:String(state.calc.consoleId), start:row.start, days, email:waitlist.email || String(demoProfile.email || "").trim(), sending:false, error:"", done:null});
     renderWaitlist();
   }
   function waitlistContext(){
@@ -8563,50 +8828,61 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   function renderWaitlist(){
     const device = consoleById(waitlist.consoleId), start = parseDate(waitlist.start);
     if(!device || !start) return;
-    const name = cName(device);
+    const name = cName(device), lines = key => esc(tr(key)).replace(/\n/g, "<br>");
     if(waitlist.done){
       const text = tr("waitDoneText").replace("{device}", name).replace("{dates}", `${displayDate(start)} - ${displayDate(addDays(start, waitlist.days))}`).replace("{email}", waitlist.email);
       showModal(tr("waitTitle"), `<div class="wait-form" role="status"><p><b>✅ ${esc(tr(waitlist.done.already ? "waitAlready" : "waitDone"))}</b></p><p>${esc(text)}</p><p class="hint">${esc(tr("waitDoneTip"))}</p><button class="btn primary" type="button" data-wait-close>${esc(tr("waitOk"))}</button></div>`, {relocalize:renderWaitlist});
       return;
     }
     const lengths = [...new Set([...Array.from({length:28}, (_, i) => i + MIN_RENTAL_DAYS), 45, 60, 90, waitlist.days])].filter(n => n >= MIN_RENTAL_DAYS).sort((a,b) => a - b);
-    showModal(tr("waitTitle"), `<form class="wait-form" id="waitForm" novalidate><p>${esc(tr("waitLead"))}</p>
+    showModal(tr("waitTitle"), `<form class="wait-form" id="waitForm" novalidate><p>${lines("waitLead")}</p>
       <div class="wait-facts"><div><span>${esc(tr("waitDevice"))}</span><b>${esc(name)}</b></div><div><span>${esc(tr("waitStart"))}</span><b>${esc(displayDate(start))}</b></div></div>
       <label>${esc(tr("waitDays"))}<select id="waitDays">${lengths.map(n => `<option value="${n}"${n === waitlist.days ? " selected" : ""}>${esc(tr("waitDaysOf").replace("{days}", n).replace("{date}", displayDate(addDays(start, n))))}</option>`).join("")}</select></label>
-      <label>${esc(tr("waitEmail"))}<input id="waitEmail" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="name@gmail.com" value="${esc(waitlist.email)}"></label>
-      <p class="hint">${esc(tr("waitNote"))}</p>
+      <button class="btn primary line-connect-go wait-line" type="button" id="waitLineBtn"${waitlist.sending ? " disabled" : ""}>${contactBrandIcon("line")}${esc(tr(activeLineConnection() ? "waitByLine" : "waitLinkLine"))}</button>
+      <label class="wait-email">${esc(tr("waitOrEmail"))}<input id="waitEmail" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="name@gmail.com" value="${esc(waitlist.email)}"></label>
       <p role="alert" id="waitError">${esc(waitlist.error)}</p>
-      <button class="btn primary" type="submit"${waitlist.sending ? " disabled" : ""}>${esc(tr(waitlist.sending ? "waitSending" : "waitSend"))}</button></form>`, {relocalize:() => { keepWaitlistFields(); waitlist.error = ""; renderWaitlist(); }});
+      <button class="btn" type="submit"${waitlist.sending ? " disabled" : ""}>${esc(tr(waitlist.sending ? "waitSending" : "waitSend"))}</button>
+      <p class="hint">${lines("waitNote")}</p></form>`, {relocalize:() => { keepWaitlistFields(); waitlist.error = ""; renderWaitlist(); }});
   }
   function keepWaitlistFields(){
     if(byId("waitEmail")) waitlist.email = byId("waitEmail").value.trim();
     if(byId("waitDays")) waitlist.days = Number(byId("waitDays").value) || waitlist.days;
   }
+  /** The form's device and days, or "" with the reason shown. */
+  function waitlistFormRow(fail){
+    const ctx = waitlistContext();
+    if(evaluateAvailability(ctx).mode === "ok"){ fail(tr("waitFree")); return null; }
+    const device = waitlistDevice(ctx);
+    if(!device){ fail(tr("waitBadDates")); return null; }
+    return {device, name:cName(consoleById(ctx.consoleId)), start:ctx.start, end:ctx.end};
+  }
+  function submitWaitlistLine(event){
+    if(waitlist.sending) return;
+    keepWaitlistFields();
+    const row = waitlistFormRow(message => { waitlist.error = message; renderWaitlist(); });
+    if(!row) return;
+    if(activeLineConnection()){ void joinWaitByLine(row); return; }
+    keepWaitLineIntent(row);
+    connectLine(event);
+  }
   async function submitWaitlist(){
     if(waitlist.sending) return;
     keepWaitlistFields();
-    const ctx = waitlistContext();
     const fail = message => { waitlist.sending = false; waitlist.error = message; renderWaitlist(); byId("waitEmail")?.focus(); };
     if(!demoEmailValid(waitlist.email)) return fail(waitlist.email ? (state.lang === "en" ? "This email address is not valid. Check it, for example name@gmail.com." : "รูปแบบอีเมลไม่ถูกต้อง กรุณาตรวจสอบ เช่น name@gmail.com") : (state.lang === "en" ? "Please enter your email." : "กรุณากรอกอีเมล"));
-    if(evaluateAvailability(ctx).mode === "ok") return fail(tr("waitFree"));
-    const deviceName = waitlistDevice(ctx);
-    if(!deviceName) return fail(tr("waitBadDates"));
+    const row = waitlistFormRow(fail);
+    if(!row) return;
     waitlist.sending = true; waitlist.error = "";
     renderWaitlist();
-    const mine = JSON.stringify(ctx) + waitlist.email;
-    const same = () => byId("waitForm") && JSON.stringify(waitlistContext()) + waitlist.email === mine;
-    try{
-      const response = await bookingFetch(`${CONFIG.apiBase}/api/booking/waitlist`, {method:"POST", headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({deviceName, startDate:ctx.start, returnDate:ctx.end, email:waitlist.email, language:state.lang === "en" ? "en" : "th"})}, 30000);
-      const answer = await response.json().catch(() => ({}));
-      waitlist.sending = false;
-      if(!same()) return;
-      if(response.ok && answer.ok){ waitlist.done = {already:Boolean(answer.already)}; trackAnalytics("waitlist_joined", {deviceId:waitlist.consoleId, deviceName:cName(consoleById(waitlist.consoleId)), value:String(waitlist.days)}); renderWaitlist(); return; }
-      fail(tr({too_many:"waitTooMany", invalid_dates:"waitBadDates"}[answer.error] || "waitFail"));
-    }catch(error){
-      waitlist.sending = false;
-      if(same()) fail(tr("waitFail"));
-    }
+    const mine = JSON.stringify(row) + waitlist.email;
+    const same = () => byId("waitForm") && JSON.stringify(waitlistContext()).includes(row.start) && JSON.stringify(row) + waitlist.email === mine;
+    const result = await sendWaitRequest(row, {email:waitlist.email}).catch(() => ({error:"unavailable"}));
+    waitlist.sending = false;
+    refreshWaitBoxes();
+    if(!same()) return;
+    if(result.error) return fail(tr({too_many:"waitTooMany", invalid_dates:"waitBadDates"}[result.error] || "waitFail"));
+    waitlist.done = {already:result.already};
+    renderWaitlist();
   }
   /** Take one instead: the dates stay, the device changes as if picked in the device box. */
   function chooseFreeAlternative(id){
@@ -9682,6 +9958,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
    * never be handed the same code.
    */
   async function reserveRentalCode(ymd){
+    if(DEMO_BOOKING) return "";
     const api = String(localStorage.getItem("aj_rental_code_api_url") || CONFIG.rentalCodeApi || "").trim();
     const script = String(localStorage.getItem("aj_rental_code_webapp_url") || CONFIG.rentalCodeWebApp || "").trim();
     const endpoint = api || script;
@@ -9828,6 +10105,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   }
   function scheduleRentalCodePreview(summary=calcSummary()){
     if(typeof payResume !== "undefined" && payResume.active) return;
+    if(DEMO_BOOKING) return;
     if(rentalCodePreviewBusy || rentalCodePreviewTimer) return;
     if(!summary || !Number.isFinite(summary.days) || summary.days < 3 || !state.calc.consoleId) return;
     rentalCodePreviewTimer = window.setTimeout(async () => {
@@ -10982,6 +11260,7 @@ lineHelpTitle:"วิธีส่งข้อมูลจองผ่าน LINE
   }
   async function confirmDemoOrder(){
     const en = state.lang === "en";
+    if(DEMO_BOOKING){ showDemoBookingEnd(); return; }
     demoReturningRetryAction = () => confirmDemoOrder();
     showDemoBusy(en ? "Checking availability and preparing payment…" : "กำลังเช็คคิวและเตรียมข้อมูลไปหน้าชำระเงิน…", {queueRecovery:true});
     try{
@@ -13780,7 +14059,7 @@ We apologize for the inconvenience and hope everyone stays safe.`
     render();
     // Check prior rental history before asking for an add-friend step in either
     // language. English customers can still choose WhatsApp instead of LINE.
-    if(!payResume.active && !lineFriendClicked()) void openLineFriendGateAfterReturningCheck();
+    if(!payResume.active && !lineFriendClicked() && !waitLineIntent()) void openLineFriendGateAfterReturningCheck();
     return true;
   }
   // ── Customers who have rented before ──────────────────────────────────────
@@ -14031,6 +14310,7 @@ We apologize for the inconvenience and hope everyone stays safe.`
     if(lineConnectSheetOpen()) closeModal();
     lineConnectSheet = null;
     lineConnectErrorKey = "";
+    if(finishWaitLineIntent()) return;
     state.calc.step = step;
     state.beforeRentActive = false;
     saveLocal();
@@ -14195,7 +14475,8 @@ We apologize for the inconvenience and hope everyone stays safe.`
       returningBaseline:demoReturningBaseline,
       contactFromLine:demoContactFromLine,
       // The new tab has no storage of this one: the special rate goes with the draft.
-      specialToken:specialRate.token || ""
+      specialToken:specialRate.token || "",
+      waitlist:waitLineIntent()
     };
   }
   async function saveLineBookingDraft(pending, draft){
@@ -14239,7 +14520,8 @@ We apologize for the inconvenience and hope everyone stays safe.`
       demoReturningBaseline = "";
       demoContactFromLine = false;
     }
-    state.calc.step = 2;
+    if(draft.waitlist && typeof draft.waitlist === "object") keepWaitLineIntent(draft.waitlist);
+    state.calc.step = waitLineIntent() ? Number(draft.calc.step) || 1 : 2;
     state.calc.datesTouched = !!state.calc.start && !!state.calc.end;
     try{ saveLocal(); }catch{}
     saveDemoProfile({now:true});
@@ -14263,6 +14545,7 @@ We apologize for the inconvenience and hope everyone stays safe.`
     return !!lineConnectSheet && !!byId("lineConnectSheet") && !!byId("simpleModal")?.classList.contains("open");
   }
   function connectLine(event){
+    if(DEMO_BOOKING){ toast(state.lang === "en" ? "Demo page: LINE is not needed here" : "หน้าตัวอย่าง ไม่ต้องเชื่อม LINE"); return; }
     event.preventDefault();
     lineConnectSheet = {status:"preparing", pending:null, error:"", opened:false, other:!!event.target.closest("#lineConnectFallback"), qr:""};
     lineConnectErrorKey = "";
@@ -14368,7 +14651,7 @@ We apologize for the inconvenience and hope everyone stays safe.`
       const device = lineConnectDevice();
       const direct = (device.android ? lineConnectionAndroidUrl : lineConnectionAppUrl)(lang, origin, id, selection);
       panel.innerHTML = `<h1 style="font-size:22px;margin:0 0 12px">${en ? "Connect LINE" : "เชื่อม LINE"}</h1>
-        ${failed ? `<p role="alert" style="color:var(--aj-danger);margin:0 0 12px">${words("contactLineFailed")}</p>` : ""}
+        ${failed ? `<p role="alert" style="color:var(--danger);margin:0 0 12px">${words("contactLineFailed")}</p>` : ""}
         <p style="color:var(--aj-primary, #344054);margin:0 0 20px">${words("contactLinePopupBody")}</p>
         ${device.desktop ? "" : `<a class="btn line-share" id="lineConnectOpenApp" href="${esc(direct)}" style="background:var(--aj-ok-solid, #06c755);color:var(--aj-on-solid, #fff);display:flex;justify-content:center;min-height:48px;margin-bottom:12px">${en ? "Open the LINE app" : "เปิดแอป LINE"}</a>`}
         <button class="btn" id="lineConnectWebLogin" type="button" style="display:flex;justify-content:center;width:100%;min-height:48px;margin-bottom:14px">${words("contactLineWebLogin")}</button>
@@ -15472,6 +15755,13 @@ We apologize for the inconvenience and hope everyone stays safe.`
         }
         return;
       }
+      if(DEMO_BOOKING){
+        if(event.target.closest("[data-place-popup]")){ openPlacePopup(); return; }
+        if(event.target.closest("[data-step1-quote]")){ openQuotePopup("step1", state.calc.consoleId); return; }
+        if(event.target.closest("[data-place-close]")){ closePlacePopup(); return; }
+        if(event.target.closest("[data-place-confirm]")){ confirmPlacePopup(); return; }
+        if(event.target.closest("[data-place-lang]")){ state.lang = state.lang === "en" ? "th" : "en"; render(); return; }
+      }
       const stepGo = event.target.closest("[data-step-go]");
       if(stepGo){
         if(UNIFIED_FLOW_DEMO && Number(stepGo.dataset.stepGo) > state.calc.step) void advanceDemoStep(stepGo.dataset.stepGo);
@@ -15501,8 +15791,16 @@ We apologize for the inconvenience and hope everyone stays safe.`
       if(fullCell){ state.calendar.fullDay = fullCell.dataset.calFull; renderCalendar(); byId("calendarAlternatives")?.scrollIntoView({block:"nearest", behavior:"smooth"}); return; }
       const freeAlt = event.target.closest("[data-free-alt]");
       if(freeAlt){ chooseFreeAlternative(freeAlt.dataset.freeAlt); return; }
-      const waitOpen = event.target.closest("[data-wait-open]");
-      if(waitOpen){ openWaitlist(waitOpen.dataset.waitStart, waitOpen.dataset.waitEnd); return; }
+      const waitTap = event.target.closest("[data-wait-open],[data-wait-form],[data-wait-cancel]");
+      if(waitTap){
+        const row = waitRowOf(waitTap);
+        if(!row) return;
+        if(waitTap.hasAttribute("data-wait-cancel")) void cancelWaitNotice(row);
+        else if(waitTap.hasAttribute("data-wait-open") && activeLineConnection()) void joinWaitByLine(row);
+        else openWaitlist(row);
+        return;
+      }
+      if(event.target.closest("#waitLineBtn")){ submitWaitlistLine(event); return; }
       if(event.target.closest("[data-wait-close]")){ closeModal(); return; }
       const guideAction = event.target.closest("[data-guide-action]");
       if(guideAction){ handleGuideAction(guideAction.dataset.guideAction); return; }
@@ -16755,7 +17053,7 @@ We apologize for the inconvenience and hope everyone stays safe.`
     // part-way through the demo: then the customer returns to where they were.
     if(directBookingEntry && !(UNIFIED_FLOW_DEMO && (demoProfileRestored || lineSelectionRestored))) state.calc.step = 1;
     if(lineConnectReturn || lineProofReturned){
-      state.calc.step = lineConnectReturn?.step || 2;
+      if(!waitLineIntent()) state.calc.step = lineConnectReturn?.step || 2;
       siteAnnouncementDismissed = true;
       if(lineProofReturned){ rememberLineConnectHandoff(null); saveDemoProfile({now:true}); }
     }
@@ -16893,6 +17191,7 @@ We apologize for the inconvenience and hope everyone stays safe.`
     // login, then the customer is told LINE is connected on the same step.
     const shouldVerifyLine = !lineConnectReturn && (state.lang === "th" || demoProfile.preferredContactChannel === "line");
     const keepManualReturning = state.calc.retVerified && state.calc.retVerificationMethod === "manual";
+    if(lineProofReturned) finishWaitLineIntent();
     (shouldVerifyLine ? verifyCurrentLineSession().catch(error => { console.warn("LINE connection check skipped", error); return false; }) : Promise.resolve(false))
       .then(() => { if(lineConnectReturn) void pollLineConnectHandoff(); })
       .then(() => keepManualReturning ? false : detectLineReturningEligibility().catch(() => false));

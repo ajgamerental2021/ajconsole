@@ -21,7 +21,7 @@ test('editing on the payment-link page never asks for the refund account the pag
 test('the name already on the rental passes on the payment-link page in either language', () => {
   const problems = (lang, fullName, active = true) => {
     const ctx = vm.createContext({
-      state: {lang}, payResume: {active, rental: {customerName: 'สมชาย ใจดี'}},
+      DEMO_BOOKING: false, state: {lang}, payResume: {active, rental: {customerName: 'สมชาย ใจดี'}},
       demoProfile: {fullName, phone: '0812345678', email: 'a@b.co', maps: 'https://maps.app.goo.gl/x', mapsText: '', termsAccepted: true, preferredContactChannel: ''},
       tr: (key) => key, activeLineConnection: () => null, bookingLineConnection: () => null, lineFriendExempt: () => true, lineFriendClicked: () => true,
       demoLegalNameValid: (name) => (lang === 'en' ? /^[A-Za-z .'-]+$/ : /^[฀-๿ .'-]+$/).test(name),

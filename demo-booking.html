@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>ตัวอย่างหน้าจอง · AJ Game Rental</title>
+<style>body{margin:0;padding:48px 20px;font:16px/1.6 sans-serif;text-align:center;background:#f6f6f6;color:#101010}</style>
+<!--
+  https://ajgamerental.com/demo-booking — the real booking page with the shop's
+  next ideas on (core.js: DEMO_BOOKING). It loads the live index.html, so it can
+  never fall behind it. Nothing leaves this page: every request that would
+  change something is answered here, and what is typed is stored apart from the
+  real booking page's own draft.
+-->
+<script>
+(function(){
+  "use strict";
+  // The guard goes in front of the page's own scripts.
+  function guard(){
+    window.AJ_DEMO_BOOKING = true;
+    document.documentElement.dataset.ajDemoBooking = "1";
+    // Typed details are kept under their own names.
+    var own = "demo-booking:";
+    ["getItem", "setItem", "removeItem"].forEach(function(name){
+      var real = Storage.prototype[name];
+      if(real.ajDemo) return;
+      Storage.prototype[name] = function(key){
+        var args = Array.prototype.slice.call(arguments);
+        args[0] = own + key;
+        return real.apply(this, args);
+      };
+      Storage.prototype[name].ajDemo = true;
+    });
+    // Reading is allowed, and two questions that change nothing. The rest gets a refusal from here.
+    var ask = window.fetch.bind(window), asks = ["/api/delivery/quote", "/api/places/search"];
+    window.fetch = function(input, options){
+      var url = new URL(typeof input === "string" || input instanceof URL ? String(input) : input.url, location.href);
+      var method = String((options && options.method) || (input && input.method) || "GET").toUpperCase();
+      // Asking for a rental number takes one, though it only reads.
+      if(method === "GET" && !/allocate/i.test(url.pathname + url.search)) return ask(input, options);
+      if(asks.indexOf(url.pathname) >= 0){
+        // The shop is not told about a demo's fare: no name, phone or rental.
+        var body = {};
+        try{ body = JSON.parse(options.body); }catch(error){}
+        ["phone", "customerName", "rentalCode", "stage"].forEach(function(key){ delete body[key]; });
+        return ask(input, Object.assign({}, options, {body:JSON.stringify(body)}));
+      }
+      return Promise.resolve(new Response(JSON.stringify({ok:false, error:"demo_booking"}), {status:403, headers:{"Content-Type":"application/json"}}));
+    };
+    navigator.sendBeacon = function(){ return true; };
+    document.addEventListener("DOMContentLoaded", function(){
+      document.body.dataset.demoBooking = "1";
+      var en = function(){ return document.documentElement.lang === "en"; };
+      var note = document.createElement("div");
+      note.className = "demo-page-note";
+      var words = function(){ note.innerHTML = en() ? "<b>Demo page</b>Try every step. No booking is made and nothing is charged." : "<b>หน้าตัวอย่าง</b>ลองกดได้ทุกขั้นตอน ไม่เกิดการจองจริง และไม่มีการเก็บเงิน"; };
+      words();
+      new MutationObserver(words).observe(document.documentElement, {attributes:true, attributeFilter:["lang"]});
+      var shell = document.querySelector(".calc-shell");
+      if(shell) shell.parentNode.insertBefore(note, shell);
+    });
+  }
+  var query = new URLSearchParams(location.search);
+  if(query.get("booking") !== "1"){
+    query.set("booking", "1");
+    history.replaceState(null, "", location.pathname + "?" + query + location.hash);
+  }
+  fetch("/index.html", {cache:"no-store"}).then(function(response){
+    if(!response.ok) throw new Error(response.status);
+    return response.text();
+  }).then(function(html){
+    var page = html.replace(/<head>/i, function(head){
+      return head + '<meta name="robots" content="noindex,nofollow"><script>(' + guard + ')()<\/script>';
+    });
+    if(page === html) throw new Error("head");
+    document.open();
+    document.write(page);
+    document.close();
+  }).catch(function(){
+    document.addEventListener("DOMContentLoaded", show);
+    if(document.readyState !== "loading") show();
+    function show(){ document.body.innerHTML = "<p>เปิดหน้าตัวอย่างไม่สำเร็จ กรุณาโหลดหน้าใหม่<br>The demo could not be opened. Please reload the page.</p>"; }
+  });
+})();
+</script>
+</head>
+<body><p>กำลังเปิดหน้าตัวอย่าง<br>Opening the demo page</p></body>
+</html>
